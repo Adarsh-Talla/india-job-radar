@@ -13,13 +13,12 @@ from __future__ import annotations
 
 import html
 import json
-import os
 import re
 import shutil
 import ssl
 import urllib.error
-import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,7 +30,6 @@ PUBLIC_DATA_DIR = ROOT_DIR / "public" / "data"
 
 COMPANIES_FILE = DATA_DIR / "companies.json"
 WATCHLIST_SRC = DATA_DIR / "manual_watchlist.json"
-ADZUNA_QUERIES_FILE = DATA_DIR / "adzuna_queries.json"
 JOBS_OUT = PUBLIC_DATA_DIR / "jobs.json"
 META_OUT = PUBLIC_DATA_DIR / "scrape_meta.json"
 WATCHLIST_OUT = PUBLIC_DATA_DIR / "manual_watchlist.json"
@@ -539,13 +537,164 @@ def fetch_workday(company: dict[str, Any]) -> list[dict[str, Any]]:
     return results
 
 
+def fetch_workable(company: dict[str, Any]) -> list[dict[str, Any]]:
+    slug = company["slug"]
+    url = f"https://apply.workable.com/api/v1/widget/accounts/{slug}"
+    _, data = http_json(url)
+    jobs = data.get("jobs", []) if isinstance(data, dict) else []
+    results = []
+    for j in jobs:
+        loc_obj = j.get("location") or {}
+        parts = [loc_obj.get("city") or "", loc_obj.get("country") or ""]
+        loc = ", ".join(p for p in parts if p)
+        if loc_obj.get("telecommuting") or j.get("telecommuting"):
+            loc = f"{loc} (Remote)".strip()
+        shortcode = str(j.get("shortcode") or "")
+        apply_url = j.get("url") or (f"https://apply.workable.com/{slug}/j/{shortcode}/" if shortcode else "")
+        results.append(
+            {
+                "raw_id": shortcode or slugify(j.get("title") or ""),
+                "title": j.get("title") or "",
+                "location": loc,
+                "apply_url": apply_url,
+                "jd_text": j.get("department") or "",
+                "posted_at": j.get("published_on") or "",
+            }
+        )
+    return results
+
+
+def fetch_recruitee(company: dict[str, Any]) -> list[dict[str, Any]]:
+    slug = company["slug"]
+    url = f"https://{slug}.recruitee.com/api/offers/"
+    _, data = http_json(url)
+    offers = data.get("offers", []) if isinstance(data, dict) else []
+    results = []
+    for j in offers:
+        loc = j.get("location") or ", ".join(p for p in (j.get("city"), j.get("country")) if p)
+        if j.get("remote") and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        results.append(
+            {
+                "raw_id": str(j.get("id") or ""),
+                "title": j.get("title") or "",
+                "location": loc,
+                "apply_url": j.get("careers_url") or "",
+                "jd_text": strip_html(j.get("description") or ""),
+                "posted_at": j.get("published_at") or "",
+            }
+        )
+    return results
+
+
 FETCHERS = {
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
     "ashby": fetch_ashby,
     "smartrecruiters": fetch_smartrecruiters,
     "workday": fetch_workday,
+    "workable": fetch_workable,
+    "recruitee": fetch_recruitee,
 }
+
+
+INDUSTRY_KEYWORDS: list[tuple[str, list[str]]] = [
+    (
+        "Fintech & Banking",
+        [
+            "razorpay", "phonepe", "cred", "groww", "stripe", "paypal", "coinbase",
+            "citi", "blackrock", "fidelity", "wells fargo", "bank of america",
+            "deutsche bank", "state street", "northern trust", "bureau", "smallcase",
+            "wise", "revolut", "adyen", "visa", "mastercard", "american express",
+            "jupiter", "fi.money", "slice", "bharatpe", "pinelabs", "pine labs",
+            "cashfree", "juspay", "yubi", "navi", "kkr", "blackstone", "affirm",
+            "brex", "plaid", "mercury", "ramp", "carta", "scapia", "dezerv",
+            "synchrony", "discover", "capital one", "natwest", "invesco", "t. rowe",
+        ],
+    ),
+    (
+        "E-Commerce & Consumer",
+        [
+            "swiggy", "zomato", "zepto", "meesho", "flipkart", "blinkit", "urban company",
+            "nykaa", "lenskart", "cars24", "bigbasket", "myntra", "firstcry", "mamaearth",
+            "cult.fit", "curefit", "bookmyshow", "airbnb", "expedia", "booking.com",
+            "agoda", "walmart", "target", "lowe's", "nike", "puma", "decathlon",
+            "ikea", "h&m", "doordash", "instacart", "lyft", "uber", "grab", "gojek",
+            "headout", "klook", "skyscanner", "hopper", "omio", "getyourguide",
+            "licious", "rebel foods", "spinny", "cardekho", "nobroker", "livspace",
+        ],
+    ),
+    (
+        "Supply Chain, Logistics & Manufacturing",
+        [
+            "delhivery", "porter", "shiprocket", "ather", "ola", "rapido", "maersk",
+            "dhl", "fedex", "fourkites", "kinaxis", "blue yonder", "manhattan",
+            "schneider", "abb", "bosch", "continental", "caterpillar", "ge aerospace",
+            "philips", "3m", "rockwell", "saint-gobain", "flexport", "project44",
+            "shipbob", "wisetech", "locus", "fareye", "shipsy", "o9 solutions",
+            "euler", "exponent", "yulu", "zypp", "shadowfax", "blackbuck",
+            "qualcomm", "intel", "micron", "applied materials", "nvidia", "dell", "hp",
+        ],
+    ),
+    (
+        "Consulting, Analytics & Research",
+        [
+            "accenture", "deloitte", "pwc", "ey", "kpmg", "mckinsey", "bcg", "bain",
+            "oliver wyman", "zs associates", "fractal", "tiger analytics", "tredence",
+            "exl", "wns", "gartner", "forrester", "nielsen", "kantar", "s&p global",
+            "moody's", "fitch", "msci", "morningstar", "factset", "lseg",
+            "alvarez", "fti consulting", "aon", "marsh", "wtw", "mercer", "protiviti",
+            "publicis sapient", "thoughtworks", "dun & bradstreet", "acuity", "evalueserve",
+        ],
+    ),
+    (
+        "FMCG, Pharma & Healthcare",
+        [
+            "p&g", "procter", "unilever", "hul", "mondelez", "coca-cola", "diageo",
+            "ab inbev", "kraft heinz", "general mills", "mars", "kimberly-clark",
+            "johnson & johnson", "pfizer", "astrazeneca", "gsk", "sanofi", "roche",
+            "abbott", "medtronic", "1mg", "pristyn care", "loop health", "even",
+            "orange health", "qure", "sigtuple", "plum", "acko", "turtlemint",
+        ],
+    ),
+    (
+        "AI, Media & EdTech",
+        [
+            "openai", "anthropic", "perplexity", "hugging face", "scale ai", "elevenlabs",
+            "cursor", "anysphere", "physicswallah", "unacademy", "upgrad", "coursera",
+            "udemy", "duolingo", "dream11", "sharechat", "inmobi", "kuku fm", "pocket fm",
+            "pratilipi", "eruditus", "scaler", "quizizz", "toddle", "cuemath", "apna",
+        ],
+    ),
+    (
+        "SaaS & Enterprise Tech",
+        [
+            "atlassian", "rippling", "deel", "salesforce", "servicenow", "adobe", "intuit",
+            "postman", "browserstack", "chargebee", "freshworks", "databricks", "snowflake",
+            "confluent", "cloudflare", "mongodb", "elastic", "datadog", "figma", "notion",
+            "linear", "vercel", "supabase", "airtable", "asana", "gitlab", "github",
+            "twilio", "okta", "crowdstrike", "zscaler", "palo alto", "rubrik", "cohesity",
+            "nutanix", "broadcom", "workday", "autodesk", "splunk", "hubspot", "zendesk",
+            "docusign", "dropbox", "box", "zoom", "canva", "grammarly", "tekion", "atlan",
+            "hasura", "appsmith", "sprinto", "vanta", "drata", "whatfix", "clevertap",
+            "moengage", "icertis", "druva", "gupshup", "zenoti", "harness", "snyk", "wiz",
+        ],
+    ),
+]
+
+
+def infer_industry(company: str, track: str) -> str:
+    comp_l = company.lower()
+    for industry, keywords in INDUSTRY_KEYWORDS:
+        if any(kw in comp_l for kw in keywords):
+            return industry
+    if track in ("Finance & Markets",):
+        return "Fintech & Banking"
+    if track in ("Supply Chain & Ops",):
+        return "Supply Chain, Logistics & Manufacturing"
+    if track in ("Strategy & Consulting",):
+        return "Consulting, Analytics & Research"
+    return "SaaS & Technology"
 
 
 def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dict[str, Any]], str]:
@@ -595,6 +744,7 @@ def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dic
                 "ats": ats,
                 "title": title,
                 "track": track,
+                "industry": infer_industry(name, track),
                 "experience_level": exp_tag,
                 "location": location,
                 "work_mode": work_mode,
@@ -609,86 +759,157 @@ def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dic
     return True, matched, ""
 
 
-def fetch_adzuna_jobs(run_ts: str) -> list[dict[str, Any]]:
-    """
-    Optional enrichment from Adzuna India API using data/adzuna_queries.json.
-    Runs only when ADZUNA_APP_ID and ADZUNA_APP_KEY env vars are set.
-    """
-    app_id = os.environ.get("ADZUNA_APP_ID", "").strip()
-    app_key = os.environ.get("ADZUNA_APP_KEY", "").strip()
-    if not app_id or not app_key:
-        print("[INFO] ADZUNA_APP_ID/ADZUNA_APP_KEY not set; skipping Adzuna enrichment.")
-        return []
-    if not ADZUNA_QUERIES_FILE.exists():
-        return []
+REMOTE_APAC_KEYWORDS = [
+    "worldwide",
+    "anywhere",
+    "global",
+    "apac",
+    "asia",
+    "remote - anywhere",
+]
 
-    cfg = json.loads(ADZUNA_QUERIES_FILE.read_text(encoding="utf-8"))
-    country = cfg.get("country", "in")
-    queries = cfg.get("queries", [])
+
+def is_remote_apac_or_india(location: str) -> bool:
+    loc = location.lower()
+    return is_india_location(loc) or any(kw in loc for kw in REMOTE_APAC_KEYWORDS)
+
+
+def http_text(url: str) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def normalize_remote_feed_job(
+    source: str,
+    raw_id: str,
+    company: str,
+    title: str,
+    location: str,
+    apply_url: str,
+    jd_text: str,
+    posted_at: str,
+    run_ts: str,
+) -> dict[str, Any] | None:
+    title = title.strip()
+    location = (location or "Worldwide").strip()
+    apply_url = apply_url.strip()
+    if not title or not apply_url:
+        return None
+    if not is_remote_apac_or_india(location):
+        return None
+    passes_exp, exp_tag = passes_experience_filter(title, jd_text)
+    if not passes_exp:
+        return None
+    track = classify_track(title, jd_text)
+    work_mode = "Remote"
+    return {
+        "id": f"{source}_{slugify(company)}_{raw_id or slugify(title)}",
+        "company": company,
+        "ats": source,
+        "title": title,
+        "track": track,
+        "industry": infer_industry(company, track),
+        "experience_level": exp_tag,
+        "location": location,
+        "work_mode": work_mode,
+        "apply_url": apply_url,
+        "posted_at": posted_at,
+        "first_seen_at": run_ts,
+        "last_seen_at": run_ts,
+        "is_active": True,
+    }
+
+
+def fetch_remotive_jobs(run_ts: str) -> list[dict[str, Any]]:
     matched: list[dict[str, Any]] = []
-
-    for q in queries:
-        what = (q.get("what") or "").strip()
-        hint_track = q.get("track") or "Other Early-Career"
-        if not what:
-            continue
-        params = urllib.parse.urlencode(
-            {
-                "app_id": app_id,
-                "app_key": app_key,
-                "results_per_page": 25,
-                "what": what,
-                "content-type": "application/json",
-            }
-        )
-        url = f"https://api.adzuna.com/v1/api/jobs/{country}/search/1?{params}"
-        try:
-            _, data = http_json(url)
-        except Exception as exc:
-            print(f"[WARN] Adzuna query '{what}': {exc}")
-            continue
-
-        for item in (data or {}).get("results", []):
-            title = (item.get("title") or "").strip()
-            company = ((item.get("company") or {}).get("display_name") or "Unknown").strip()
-            location = ((item.get("location") or {}).get("display_name") or "India").strip()
-            apply_url = (item.get("redirect_url") or "").strip()
-            jd_text = strip_html(item.get("description") or "")
-            raw_id = str(item.get("id") or slugify(title))
-
-            if not title or not apply_url:
-                continue
-            if not is_india_location(location):
-                continue
-
-            passes_exp, exp_tag = passes_experience_filter(title, jd_text)
-            if not passes_exp:
-                continue
-
-            track = classify_track(title, jd_text)
-            if track == "Other Early-Career" and hint_track:
-                track = hint_track
-
-            matched.append(
-                {
-                    "id": f"adzuna_{slugify(company)}_{raw_id}",
-                    "company": company,
-                    "ats": "adzuna",
-                    "title": title,
-                    "track": track,
-                    "experience_level": exp_tag,
-                    "location": location,
-                    "work_mode": detect_work_mode(location, title, jd_text),
-                    "apply_url": apply_url,
-                    "posted_at": item.get("created") or "",
-                    "first_seen_at": run_ts,
-                    "last_seen_at": run_ts,
-                    "is_active": True,
-                }
+    try:
+        _, data = http_json("https://remotive.com/api/remote-jobs")
+        for item in (data or {}).get("jobs", []):
+            job = normalize_remote_feed_job(
+                "remotive",
+                str(item.get("id") or ""),
+                (item.get("company_name") or "Remote Company").strip(),
+                item.get("title") or "",
+                item.get("candidate_required_location") or "Worldwide",
+                item.get("url") or "",
+                strip_html(item.get("description") or ""),
+                item.get("publication_date") or "",
+                run_ts,
             )
-
-    print(f"Adzuna enrichment matched {len(matched)} India early-career jobs.")
+            if job:
+                matched.append(job)
+        print(f"Remotive matched {len(matched)} India/APAC/Worldwide early-career jobs.")
+    except Exception as exc:
+        print(f"[WARN] Remotive feed failed: {exc}")
     return matched
+
+
+def fetch_jobicy_jobs(run_ts: str) -> list[dict[str, Any]]:
+    matched: list[dict[str, Any]] = []
+    try:
+        _, data = http_json("https://jobicy.com/api/v2/remote-jobs?count=50")
+        for item in (data or {}).get("jobs", []):
+            job = normalize_remote_feed_job(
+                "jobicy",
+                str(item.get("id") or ""),
+                (item.get("companyName") or "Remote Company").strip(),
+                item.get("jobTitle") or "",
+                item.get("jobGeo") or "Worldwide",
+                item.get("url") or "",
+                strip_html(item.get("jobDescription") or item.get("jobExcerpt") or ""),
+                item.get("pubDate") or "",
+                run_ts,
+            )
+            if job:
+                matched.append(job)
+        print(f"Jobicy matched {len(matched)} India/APAC/Worldwide early-career jobs.")
+    except Exception as exc:
+        print(f"[WARN] Jobicy feed failed: {exc}")
+    return matched
+
+
+def fetch_wwr_jobs(run_ts: str) -> list[dict[str, Any]]:
+    matched: list[dict[str, Any]] = []
+    try:
+        xml_raw = http_text("https://weworkremotely.com/remote-jobs.rss")
+        root = ET.fromstring(xml_raw)
+        for idx, item in enumerate(root.findall("./channel/item")):
+            full_title = (item.findtext("title") or "").strip()
+            if ":" in full_title:
+                company, title = [part.strip() for part in full_title.split(":", 1)]
+            else:
+                company, title = "We Work Remotely", full_title
+            link = (item.findtext("link") or "").strip()
+            region = (item.findtext("region") or "Anywhere in the World").strip()
+            desc = strip_html(item.findtext("description") or "")
+            pub_date = (item.findtext("pubDate") or "").strip()
+            raw_id = link.rstrip("/").split("/")[-1] or str(idx)
+            job = normalize_remote_feed_job(
+                "weworkremotely",
+                raw_id,
+                company,
+                title,
+                region,
+                link,
+                desc,
+                pub_date,
+                run_ts,
+            )
+            if job:
+                matched.append(job)
+        print(f"We Work Remotely matched {len(matched)} India/APAC/Worldwide early-career jobs.")
+    except Exception as exc:
+        print(f"[WARN] We Work Remotely RSS failed: {exc}")
+    return matched
+
+
+def fetch_free_remote_feeds(run_ts: str) -> list[dict[str, Any]]:
+    return (
+        fetch_remotive_jobs(run_ts)
+        + fetch_jobicy_jobs(run_ts)
+        + fetch_wwr_jobs(run_ts)
+    )
 
 
 def main() -> None:
@@ -730,7 +951,7 @@ def main() -> None:
                     job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
                 fresh_jobs.append(job)
 
-    for job in fetch_adzuna_jobs(run_ts):
+    for job in fetch_free_remote_feeds(run_ts):
         jid = job["id"]
         if jid in seen_ids:
             continue

@@ -1,5 +1,16 @@
 [
   {
+    "name": "Amplitude",
+    "ats": "ashby",
+    "slug": "amplitude",
+    "total_jobs_found": 51,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:28Z"
+  },
+  {
     "name": "Atlan",
     "ats": "ashby",
     "slug": "atlan",
@@ -8,7 +19,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:57Z"
+    "verified_at": "2026-12-17T20:04:19Z"
   },
   {
     "name": "Bounce",
@@ -20,7 +31,7 @@
       "Business Analytics & Strategy",
       "Product Management"
     ],
-    "verified_at": "2026-12-17T17:31:03Z"
+    "verified_at": "2026-12-17T20:04:26Z"
   },
   {
     "name": "Bureau",
@@ -32,7 +43,29 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:57Z"
+    "verified_at": "2026-12-17T20:04:18Z"
+  },
+  {
+    "name": "ClickUp",
+    "ats": "ashby",
+    "slug": "clickup",
+    "total_jobs_found": 42,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:37Z"
+  },
+  {
+    "name": "Dovetail",
+    "ats": "ashby",
+    "slug": "dovetail",
+    "total_jobs_found": 1,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:34Z"
   },
   {
     "name": "Drata",
@@ -43,7 +76,63 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:57Z"
+    "verified_at": "2026-12-17T20:04:18Z"
+  },
+  {
+    "name": "ElevenLabs",
+    "ats": "ashby",
+    "slug": "elevenlabs",
+    "total_jobs_found": 91,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:31Z"
+  },
+  {
+    "name": "GetYourGuide",
+    "ats": "ashby",
+    "slug": "getyourguide",
+    "total_jobs_found": 77,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:33Z"
+  },
+  {
+    "name": "Headout",
+    "ats": "ashby",
+    "slug": "headout",
+    "total_jobs_found": 16,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Supply Chain & Operations"
+    ],
+    "verified_at": "2026-12-17T20:04:34Z"
+  },
+  {
+    "name": "Hopper",
+    "ats": "ashby",
+    "slug": "hopper",
+    "total_jobs_found": 49,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:32Z"
+  },
+  {
+    "name": "Kong",
+    "ats": "ashby",
+    "slug": "kong",
+    "total_jobs_found": 131,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:32Z"
   },
   {
     "name": "Linear",
@@ -54,7 +143,18 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:34Z"
+    "verified_at": "2026-12-17T20:03:46Z"
+  },
+  {
+    "name": "Miro",
+    "ats": "ashby",
+    "slug": "miro",
+    "total_jobs_found": 10,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:36Z"
   },
   {
     "name": "Navi",
@@ -66,18 +166,40 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:16Z"
+    "verified_at": "2026-12-17T20:03:27Z"
   },
   {
     "name": "Notion",
     "ats": "ashby",
     "slug": "notion",
-    "total_jobs_found": 171,
+    "total_jobs_found": 170,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:35Z"
+    "verified_at": "2026-12-17T20:03:48Z"
+  },
+  {
+    "name": "OpenAI",
+    "ats": "ashby",
+    "slug": "openai",
+    "total_jobs_found": 896,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:34Z"
+  },
+  {
+    "name": "Perplexity",
+    "ats": "ashby",
+    "slug": "perplexity",
+    "total_jobs_found": 146,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:30Z"
   },
   {
     "name": "Plaid",
@@ -89,7 +211,41 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:40Z"
+    "verified_at": "2026-12-17T20:03:53Z"
+  },
+  {
+    "name": "Plane",
+    "ats": "ashby",
+    "slug": "plane",
+    "total_jobs_found": 37,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:35Z"
+  },
+  {
+    "name": "PostHog",
+    "ats": "ashby",
+    "slug": "posthog",
+    "total_jobs_found": 10,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:34Z"
+  },
+  {
+    "name": "Ramp",
+    "ats": "ashby",
+    "slug": "ramp",
+    "total_jobs_found": 182,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Finance"
+    ],
+    "verified_at": "2026-12-17T20:04:36Z"
   },
   {
     "name": "Scaler",
@@ -100,18 +256,40 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:36Z"
+    "verified_at": "2026-12-17T20:03:37Z"
+  },
+  {
+    "name": "SigNoz",
+    "ats": "ashby",
+    "slug": "signoz",
+    "total_jobs_found": 17,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:33Z"
   },
   {
     "name": "Snowflake",
     "ats": "ashby",
     "slug": "snowflake",
-    "total_jobs_found": 407,
+    "total_jobs_found": 405,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:33Z"
+    "verified_at": "2026-12-17T20:03:45Z"
+  },
+  {
+    "name": "Snyk",
+    "ats": "ashby",
+    "slug": "snyk",
+    "total_jobs_found": 35,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:30Z"
   },
   {
     "name": "Supabase",
@@ -122,7 +300,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:35Z"
+    "verified_at": "2026-12-17T20:03:46Z"
   },
   {
     "name": "Tekion",
@@ -133,7 +311,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:58Z"
+    "verified_at": "2026-12-17T20:04:19Z"
   },
   {
     "name": "Thoughtworks",
@@ -144,7 +322,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:48Z"
+    "verified_at": "2026-12-17T20:04:04Z"
   },
   {
     "name": "Vanta",
@@ -155,31 +333,65 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:56Z"
+    "verified_at": "2026-12-17T20:04:17Z"
+  },
+  {
+    "name": "Webflow",
+    "ats": "ashby",
+    "slug": "webflow",
+    "total_jobs_found": 20,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:37Z"
+  },
+  {
+    "name": "Xero",
+    "ats": "ashby",
+    "slug": "xero",
+    "total_jobs_found": 84,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Finance"
+    ],
+    "verified_at": "2026-12-17T20:04:37Z"
+  },
+  {
+    "name": "Zapier",
+    "ats": "ashby",
+    "slug": "zapier",
+    "total_jobs_found": 2,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:36Z"
   },
   {
     "name": "Adyen",
     "ats": "greenhouse",
     "slug": "adyen",
-    "total_jobs_found": 219,
+    "total_jobs_found": 220,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:52Z"
   },
   {
     "name": "Affirm",
     "ats": "greenhouse",
     "slug": "affirm",
-    "total_jobs_found": 216,
+    "total_jobs_found": 215,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:51Z"
   },
   {
     "name": "Agoda",
@@ -190,18 +402,18 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:39Z"
+    "verified_at": "2026-12-17T20:03:53Z"
   },
   {
     "name": "Airbnb",
     "ats": "greenhouse",
     "slug": "airbnb",
-    "total_jobs_found": 179,
+    "total_jobs_found": 182,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:31Z"
+    "verified_at": "2026-12-17T20:03:42Z"
   },
   {
     "name": "Airtable",
@@ -212,7 +424,29 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:34Z"
+    "verified_at": "2026-12-17T20:03:46Z"
+  },
+  {
+    "name": "Algolia",
+    "ats": "greenhouse",
+    "slug": "algolia",
+    "total_jobs_found": 20,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
+  },
+  {
+    "name": "Anthropic",
+    "ats": "greenhouse",
+    "slug": "anthropic",
+    "total_jobs_found": 720,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:30Z"
   },
   {
     "name": "Asana",
@@ -223,30 +457,41 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:35Z"
+    "verified_at": "2026-12-17T20:03:46Z"
   },
   {
     "name": "BlueStone",
     "ats": "greenhouse",
     "slug": "bluestone",
-    "total_jobs_found": 38,
+    "total_jobs_found": 37,
     "domain_focus": [
       "Supply Chain & Operations",
       "Business Analytics & Strategy",
       "Product Management"
     ],
-    "verified_at": "2026-12-17T17:30:56Z"
+    "verified_at": "2026-12-17T20:04:16Z"
   },
   {
     "name": "Box",
     "ats": "greenhouse",
     "slug": "boxinc",
-    "total_jobs_found": 134,
+    "total_jobs_found": 133,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:36Z"
+    "verified_at": "2026-12-17T20:03:50Z"
+  },
+  {
+    "name": "Braze",
+    "ats": "greenhouse",
+    "slug": "braze",
+    "total_jobs_found": 388,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "Brex",
@@ -258,19 +503,65 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:51Z"
   },
   {
-    "name": "Chime",
+    "name": "Buildkite",
     "ats": "greenhouse",
-    "slug": "chime",
-    "total_jobs_found": 77,
+    "slug": "buildkite",
+    "total_jobs_found": 18,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:28Z"
+  },
+  {
+    "name": "Carta",
+    "ats": "greenhouse",
+    "slug": "carta",
+    "total_jobs_found": 63,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:04:36Z"
+  },
+  {
+    "name": "ChargePoint",
+    "ats": "greenhouse",
+    "slug": "chargepoint",
+    "total_jobs_found": 38,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Supply Chain & Operations"
+    ],
+    "verified_at": "2026-12-17T20:04:26Z"
+  },
+  {
+    "name": "Chime",
+    "ats": "greenhouse",
+    "slug": "chime",
+    "total_jobs_found": 78,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Finance"
+    ],
+    "verified_at": "2026-12-17T20:03:52Z"
+  },
+  {
+    "name": "CircleCI",
+    "ats": "greenhouse",
+    "slug": "circleci",
+    "total_jobs_found": 18,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:28Z"
   },
   {
     "name": "Cloudflare",
@@ -281,52 +572,63 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:32Z"
+    "verified_at": "2026-12-17T20:03:45Z"
   },
   {
     "name": "Coinbase",
     "ats": "greenhouse",
     "slug": "coinbase",
-    "total_jobs_found": 225,
+    "total_jobs_found": 224,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:31Z"
+    "verified_at": "2026-12-17T20:03:43Z"
+  },
+  {
+    "name": "Contentful",
+    "ats": "greenhouse",
+    "slug": "contentful",
+    "total_jobs_found": 44,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "Coursera",
     "ats": "greenhouse",
     "slug": "coursera",
-    "total_jobs_found": 9,
+    "total_jobs_found": 8,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:51Z"
   },
   {
     "name": "Databricks",
     "ats": "greenhouse",
     "slug": "databricks",
-    "total_jobs_found": 774,
+    "total_jobs_found": 775,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:32Z"
+    "verified_at": "2026-12-17T20:03:45Z"
   },
   {
     "name": "Datadog",
     "ats": "greenhouse",
     "slug": "datadog",
-    "total_jobs_found": 403,
+    "total_jobs_found": 404,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:34Z"
+    "verified_at": "2026-12-17T20:03:46Z"
   },
   {
     "name": "Discord",
@@ -337,18 +639,18 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:37Z"
+    "verified_at": "2026-12-17T20:03:50Z"
   },
   {
     "name": "Dropbox",
     "ats": "greenhouse",
     "slug": "dropbox",
-    "total_jobs_found": 83,
+    "total_jobs_found": 82,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:36Z"
+    "verified_at": "2026-12-17T20:03:50Z"
   },
   {
     "name": "Druva",
@@ -359,29 +661,29 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:25Z"
+    "verified_at": "2026-12-17T20:03:35Z"
   },
   {
     "name": "Duolingo",
     "ats": "greenhouse",
     "slug": "duolingo",
-    "total_jobs_found": 60,
+    "total_jobs_found": 61,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:37Z"
+    "verified_at": "2026-12-17T20:03:50Z"
   },
   {
     "name": "Elastic",
     "ats": "greenhouse",
     "slug": "elastic",
-    "total_jobs_found": 309,
+    "total_jobs_found": 310,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:34Z"
+    "verified_at": "2026-12-17T20:03:46Z"
   },
   {
     "name": "Figma",
@@ -392,7 +694,19 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:33Z"
+    "verified_at": "2026-12-17T20:03:46Z"
+  },
+  {
+    "name": "Flexport",
+    "ats": "greenhouse",
+    "slug": "flexport",
+    "total_jobs_found": 228,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Product Management"
+    ],
+    "verified_at": "2026-12-17T20:04:31Z"
   },
   {
     "name": "FourKites",
@@ -404,18 +718,18 @@
       "Business Analytics & Strategy",
       "Product Management"
     ],
-    "verified_at": "2026-12-17T17:30:58Z"
+    "verified_at": "2026-12-17T20:04:20Z"
   },
   {
     "name": "GitLab",
     "ats": "greenhouse",
     "slug": "gitlab",
-    "total_jobs_found": 236,
+    "total_jobs_found": 237,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:34Z"
+    "verified_at": "2026-12-17T20:03:47Z"
   },
   {
     "name": "Glance",
@@ -426,7 +740,29 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:24Z"
+    "verified_at": "2026-12-17T20:03:34Z"
+  },
+  {
+    "name": "Glean",
+    "ats": "greenhouse",
+    "slug": "gleanwork",
+    "total_jobs_found": 109,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:30Z"
+  },
+  {
+    "name": "Grafana Labs",
+    "ats": "greenhouse",
+    "slug": "grafanalabs",
+    "total_jobs_found": 121,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "Groww",
@@ -438,7 +774,18 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:13Z"
+    "verified_at": "2026-12-17T20:03:22Z"
+  },
+  {
+    "name": "HackerRank",
+    "ats": "greenhouse",
+    "slug": "hackerrank",
+    "total_jobs_found": 29,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:41Z"
   },
   {
     "name": "InMobi",
@@ -449,19 +796,41 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:23Z"
+    "verified_at": "2026-12-17T20:03:34Z"
   },
   {
     "name": "Instacart",
     "ats": "greenhouse",
     "slug": "instacart",
-    "total_jobs_found": 102,
+    "total_jobs_found": 99,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Supply Chain & Operations"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:52Z"
+  },
+  {
+    "name": "Intercom",
+    "ats": "greenhouse",
+    "slug": "intercom",
+    "total_jobs_found": 155,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:35Z"
+  },
+  {
+    "name": "LaunchDarkly",
+    "ats": "greenhouse",
+    "slug": "launchdarkly",
+    "total_jobs_found": 31,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "Lyft",
@@ -472,40 +841,74 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:52Z"
+  },
+  {
+    "name": "Mercury",
+    "ats": "greenhouse",
+    "slug": "mercury",
+    "total_jobs_found": 63,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Finance"
+    ],
+    "verified_at": "2026-12-17T20:04:36Z"
+  },
+  {
+    "name": "Mixpanel",
+    "ats": "greenhouse",
+    "slug": "mixpanel",
+    "total_jobs_found": 37,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "MongoDB",
     "ats": "greenhouse",
     "slug": "mongodb",
-    "total_jobs_found": 453,
+    "total_jobs_found": 449,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:33Z"
+    "verified_at": "2026-12-17T20:03:46Z"
+  },
+  {
+    "name": "observe.ai",
+    "ats": "greenhouse",
+    "slug": "observeai",
+    "total_jobs_found": 8,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:31Z"
   },
   {
     "name": "Okta",
     "ats": "greenhouse",
     "slug": "okta",
-    "total_jobs_found": 336,
+    "total_jobs_found": 338,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:35Z"
+    "verified_at": "2026-12-17T20:03:47Z"
   },
   {
     "name": "Pinterest",
     "ats": "greenhouse",
     "slug": "pinterest",
-    "total_jobs_found": 132,
+    "total_jobs_found": 133,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:37Z"
+    "verified_at": "2026-12-17T20:03:50Z"
   },
   {
     "name": "Porter",
@@ -517,7 +920,19 @@
       "Business Analytics & Strategy",
       "Product Management"
     ],
-    "verified_at": "2026-12-17T17:30:13Z"
+    "verified_at": "2026-12-17T20:03:22Z"
+  },
+  {
+    "name": "Project44",
+    "ats": "greenhouse",
+    "slug": "project44",
+    "total_jobs_found": 9,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Product Management"
+    ],
+    "verified_at": "2026-12-17T20:04:31Z"
   },
   {
     "name": "Razorpay",
@@ -529,7 +944,7 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:13Z"
+    "verified_at": "2026-12-17T20:03:22Z"
   },
   {
     "name": "RazorpayX",
@@ -541,18 +956,18 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:27Z"
+    "verified_at": "2026-12-17T20:03:37Z"
   },
   {
     "name": "Reddit",
     "ats": "greenhouse",
     "slug": "reddit",
-    "total_jobs_found": 180,
+    "total_jobs_found": 179,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:37Z"
+    "verified_at": "2026-12-17T20:03:50Z"
   },
   {
     "name": "Robinhood",
@@ -564,18 +979,52 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:52Z"
   },
   {
     "name": "Rubrik",
     "ats": "greenhouse",
     "slug": "rubrik",
-    "total_jobs_found": 236,
+    "total_jobs_found": 230,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:35Z"
+    "verified_at": "2026-12-17T20:03:47Z"
+  },
+  {
+    "name": "Samsara",
+    "ats": "greenhouse",
+    "slug": "samsara",
+    "total_jobs_found": 304,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Supply Chain & Operations"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
+  },
+  {
+    "name": "Scale AI",
+    "ats": "greenhouse",
+    "slug": "scaleai",
+    "total_jobs_found": 156,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:28Z"
+  },
+  {
+    "name": "Segment (Twilio)",
+    "ats": "greenhouse",
+    "slug": "twilio",
+    "total_jobs_found": 107,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "Slice",
@@ -587,30 +1036,41 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:14Z"
+    "verified_at": "2026-12-17T20:03:23Z"
   },
   {
     "name": "Stripe",
     "ats": "greenhouse",
     "slug": "stripe",
-    "total_jobs_found": 740,
+    "total_jobs_found": 743,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:30Z"
+    "verified_at": "2026-12-17T20:03:42Z"
   },
   {
     "name": "Toast",
     "ats": "greenhouse",
     "slug": "toast",
-    "total_jobs_found": 305,
+    "total_jobs_found": 304,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:51Z"
+  },
+  {
+    "name": "Toast India",
+    "ats": "greenhouse",
+    "slug": "toast",
+    "total_jobs_found": 304,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "Tower Research Capital",
@@ -621,7 +1081,7 @@
       "Finance",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:51Z"
+    "verified_at": "2026-12-17T20:04:09Z"
   },
   {
     "name": "TripAdvisor",
@@ -632,29 +1092,51 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:53Z"
+  },
+  {
+    "name": "Turing",
+    "ats": "greenhouse",
+    "slug": "turing",
+    "total_jobs_found": 29,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:42Z"
   },
   {
     "name": "Twilio",
     "ats": "greenhouse",
     "slug": "twilio",
-    "total_jobs_found": 106,
+    "total_jobs_found": 107,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:34Z"
+    "verified_at": "2026-12-17T20:03:47Z"
+  },
+  {
+    "name": "Typeform",
+    "ats": "greenhouse",
+    "slug": "typeform",
+    "total_jobs_found": 6,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:35Z"
   },
   {
     "name": "Vercel",
     "ats": "greenhouse",
     "slug": "vercel",
-    "total_jobs_found": 79,
+    "total_jobs_found": 80,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:33Z"
+    "verified_at": "2026-12-17T20:03:46Z"
   },
   {
     "name": "WorldQuant",
@@ -665,7 +1147,7 @@
       "Finance",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:51Z"
+    "verified_at": "2026-12-17T20:04:09Z"
   },
   {
     "name": "Zenoti",
@@ -676,7 +1158,18 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:26Z"
+    "verified_at": "2026-12-17T20:03:35Z"
+  },
+  {
+    "name": "Zeta Global",
+    "ats": "greenhouse",
+    "slug": "zetaglobal",
+    "total_jobs_found": 94,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:26Z"
   },
   {
     "name": "Zolo",
@@ -688,18 +1181,30 @@
       "Business Analytics & Strategy",
       "Product Management"
     ],
-    "verified_at": "2026-12-17T17:30:31Z"
+    "verified_at": "2026-12-17T20:03:50Z"
   },
   {
     "name": "Zscaler",
     "ats": "greenhouse",
     "slug": "zscaler",
-    "total_jobs_found": 344,
+    "total_jobs_found": 346,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:35Z"
+    "verified_at": "2026-12-17T20:03:47Z"
+  },
+  {
+    "name": "Coupa",
+    "ats": "lever",
+    "slug": "coupa",
+    "total_jobs_found": 37,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Product Management"
+    ],
+    "verified_at": "2026-12-17T20:04:24Z"
   },
   {
     "name": "CRED",
@@ -711,7 +1216,18 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:16Z"
+    "verified_at": "2026-12-17T20:03:25Z"
+  },
+  {
+    "name": "Hevo",
+    "ats": "lever",
+    "slug": "hevo",
+    "total_jobs_found": 1,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:36Z"
   },
   {
     "name": "Hevo Data",
@@ -722,18 +1238,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:31:06Z"
-  },
-  {
-    "name": "LinkedIn",
-    "ats": "lever",
-    "slug": "linkedin",
-    "total_jobs_found": 23,
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy"
-    ],
-    "verified_at": "2026-12-17T17:30:44Z"
+    "verified_at": "2026-12-17T20:04:23Z"
   },
   {
     "name": "Meesho",
@@ -745,7 +1250,7 @@
       "Business Analytics & Strategy",
       "Supply Chain & Operations"
     ],
-    "verified_at": "2026-12-17T17:30:16Z"
+    "verified_at": "2026-12-17T20:03:25Z"
   },
   {
     "name": "Mindtickle",
@@ -756,7 +1261,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:59Z"
+    "verified_at": "2026-12-17T20:04:20Z"
   },
   {
     "name": "Oliver Wyman",
@@ -767,7 +1272,7 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:48Z"
+    "verified_at": "2026-12-17T20:04:04Z"
   },
   {
     "name": "Paytm",
@@ -779,7 +1284,18 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:26Z"
+    "verified_at": "2026-12-17T20:03:32Z"
+  },
+  {
+    "name": "Pocket FM",
+    "ats": "lever",
+    "slug": "pocketfm",
+    "total_jobs_found": 10,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:36Z"
   },
   {
     "name": "Zeta",
@@ -791,7 +1307,18 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:31Z"
+    "verified_at": "2026-12-17T20:03:43Z"
+  },
+  {
+    "name": "Make (Integromat)",
+    "ats": "recruitee",
+    "slug": "make",
+    "total_jobs_found": 3,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:37Z"
   },
   {
     "name": "Arista Networks",
@@ -802,19 +1329,19 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:40Z"
+    "verified_at": "2026-12-17T20:03:54Z"
   },
   {
     "name": "Bosch India",
     "ats": "smartrecruiters",
     "slug": "BoschGroup",
-    "total_jobs_found": 5007,
+    "total_jobs_found": 5008,
     "domain_focus": [
       "Supply Chain & Operations",
       "Business Analytics & Strategy",
       "Product Management"
     ],
-    "verified_at": "2026-12-17T17:30:44Z"
+    "verified_at": "2026-12-17T20:03:59Z"
   },
   {
     "name": "Canva",
@@ -825,7 +1352,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:51Z"
   },
   {
     "name": "Continental India",
@@ -836,7 +1363,7 @@
       "Supply Chain & Operations",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:44Z"
+    "verified_at": "2026-12-17T20:03:59Z"
   },
   {
     "name": "Freshworks",
@@ -847,7 +1374,7 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:14Z"
+    "verified_at": "2026-12-17T20:03:22Z"
   },
   {
     "name": "Gap Inc. India",
@@ -859,40 +1386,40 @@
       "Business Analytics & Strategy",
       "Supply Chain & Operations"
     ],
-    "verified_at": "2026-12-17T17:30:40Z"
+    "verified_at": "2026-12-17T20:03:55Z"
   },
   {
     "name": "Grab",
     "ats": "smartrecruiters",
     "slug": "Grab",
-    "total_jobs_found": 413,
+    "total_jobs_found": 412,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Supply Chain & Operations"
     ],
-    "verified_at": "2026-12-17T17:30:39Z"
+    "verified_at": "2026-12-17T20:03:53Z"
   },
   {
     "name": "H&M India",
     "ats": "smartrecruiters",
     "slug": "HMGroup",
-    "total_jobs_found": 1432,
+    "total_jobs_found": 1418,
     "domain_focus": [
       "Supply Chain & Operations",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:41Z"
+    "verified_at": "2026-12-17T20:03:56Z"
   },
   {
     "name": "NielsenIQ",
     "ats": "smartrecruiters",
     "slug": "NielsenIQ",
-    "total_jobs_found": 419,
+    "total_jobs_found": 414,
     "domain_focus": [
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:47Z"
+    "verified_at": "2026-12-17T20:04:03Z"
   },
   {
     "name": "Roland Berger",
@@ -903,7 +1430,7 @@
       "Business Analytics & Strategy",
       "Supply Chain & Operations"
     ],
-    "verified_at": "2026-12-17T17:30:45Z"
+    "verified_at": "2026-12-17T20:04:00Z"
   },
   {
     "name": "Saint-Gobain India",
@@ -915,7 +1442,7 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:45Z"
+    "verified_at": "2026-12-17T20:04:00Z"
   },
   {
     "name": "ServiceNow",
@@ -926,19 +1453,56 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:31Z"
+    "verified_at": "2026-12-17T20:03:43Z"
+  },
+  {
+    "name": "Sutherland Global",
+    "ats": "smartrecruiters",
+    "slug": "Sutherland",
+    "total_jobs_found": 460,
+    "domain_focus": [
+      "Business Analytics & Strategy",
+      "Supply Chain & Operations"
+    ],
+    "verified_at": "2026-12-17T20:04:44Z"
   },
   {
     "name": "Wise",
     "ats": "smartrecruiters",
     "slug": "Wise",
-    "total_jobs_found": 315,
+    "total_jobs_found": 314,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:52Z"
+  },
+  {
+    "name": "1mg (Tata 1mg)",
+    "ats": "workable",
+    "slug": "1mgtata1mg",
+    "total_jobs_found": 2,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Supply Chain & Operations"
+    ],
+    "verified_at": "2026-12-17T20:03:37Z"
+  },
+  {
+    "name": "3M India",
+    "ats": "workday",
+    "tenant": "3m",
+    "wd": "wd1",
+    "board": "Search",
+    "india_jobs_found": 120,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Finance"
+    ],
+    "verified_at": "2026-12-17T20:04:01Z"
   },
   {
     "name": "A.P. Moller - Maersk",
@@ -946,96 +1510,52 @@
     "tenant": "maersk",
     "wd": "wd3",
     "board": "Maersk_Careers",
-    "india_jobs_found": 251,
+    "india_jobs_found": 242,
     "domain_focus": [
       "Supply Chain & Operations",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:44Z"
+    "verified_at": "2026-12-17T20:03:58Z"
   },
   {
-    "name": "ABB",
+    "name": "Autodesk",
     "ats": "workday",
-    "tenant": "abb",
-    "wd": "wd3",
-    "board": "External_Career_Page",
-    "india_jobs_found": 227,
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "verified_at": "2026-12-17T17:30:45Z"
-  },
-  {
-    "name": "Adobe",
-    "ats": "workday",
-    "tenant": "adobe",
-    "wd": "wd5",
-    "board": "external_experienced",
-    "india_jobs_found": 59,
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "verified_at": "2026-12-17T17:30:32Z"
-  },
-  {
-    "name": "AstraZeneca India",
-    "ats": "workday",
-    "tenant": "astrazeneca",
-    "wd": "wd3",
-    "board": "Careers",
-    "india_jobs_found": 36,
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "verified_at": "2026-12-17T17:31:03Z"
-  },
-  {
-    "name": "Gartner",
-    "ats": "workday",
-    "tenant": "gartner",
-    "wd": "wd5",
-    "board": "EXT",
-    "india_jobs_found": 61,
-    "domain_focus": [
-      "Business Analytics & Strategy",
-      "Product Management"
-    ],
-    "verified_at": "2026-12-17T17:30:47Z"
-  },
-  {
-    "name": "HP Inc.",
-    "ats": "workday",
-    "tenant": "hp",
-    "wd": "wd5",
-    "board": "ExternalCareerSite",
-    "india_jobs_found": 89,
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "verified_at": "2026-12-17T17:30:40Z"
-  },
-  {
-    "name": "Intel",
-    "ats": "workday",
-    "tenant": "intel",
+    "tenant": "autodesk",
     "wd": "wd1",
-    "board": "External",
-    "india_jobs_found": 109,
+    "board": "Ext",
+    "india_jobs_found": 1,
     "domain_focus": [
       "Product Management",
-      "Business Analytics & Strategy",
-      "Supply Chain & Operations"
+      "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:41Z"
+    "verified_at": "2026-12-17T20:03:49Z"
+  },
+  {
+    "name": "Diageo India",
+    "ats": "workday",
+    "tenant": "diageo",
+    "wd": "wd3",
+    "board": "Diageo_Careers",
+    "india_jobs_found": 53,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Finance"
+    ],
+    "verified_at": "2026-12-17T20:03:58Z"
+  },
+  {
+    "name": "Kantar",
+    "ats": "workday",
+    "tenant": "kantar",
+    "wd": "wd3",
+    "board": "Kantar",
+    "india_jobs_found": 5,
+    "domain_focus": [
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:04:04Z"
   },
   {
     "name": "LSEG (Refinitiv)",
@@ -1043,12 +1563,12 @@
     "tenant": "lseg",
     "wd": "wd3",
     "board": "Careers",
-    "india_jobs_found": 200,
+    "india_jobs_found": 193,
     "domain_focus": [
       "Finance",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:53Z"
+    "verified_at": "2026-12-17T20:04:06Z"
   },
   {
     "name": "Micron Technology",
@@ -1062,7 +1582,35 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:41Z"
+    "verified_at": "2026-12-17T20:03:54Z"
+  },
+  {
+    "name": "Mondelez International",
+    "ats": "workday",
+    "tenant": "mdlz",
+    "wd": "wd3",
+    "board": "External",
+    "india_jobs_found": 101,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Finance"
+    ],
+    "verified_at": "2026-12-17T20:03:58Z"
+  },
+  {
+    "name": "Nike India",
+    "ats": "workday",
+    "tenant": "nike",
+    "wd": "wd1",
+    "board": "NKE",
+    "india_jobs_found": 80,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Product Management"
+    ],
+    "verified_at": "2026-12-17T20:03:56Z"
   },
   {
     "name": "PayPal",
@@ -1076,21 +1624,21 @@
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:33Z"
+    "verified_at": "2026-12-17T20:03:45Z"
   },
   {
-    "name": "Roche India",
+    "name": "Pfizer India",
     "ats": "workday",
-    "tenant": "roche",
-    "wd": "wd3",
-    "board": "roche-ext",
-    "india_jobs_found": 70,
+    "tenant": "pfizer",
+    "wd": "wd1",
+    "board": "PfizerCareers",
+    "india_jobs_found": 42,
     "domain_focus": [
       "Supply Chain & Operations",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:31:04Z"
+    "verified_at": "2026-12-17T20:04:27Z"
   },
   {
     "name": "Salesforce",
@@ -1098,13 +1646,68 @@
     "tenant": "salesforce",
     "wd": "wd12",
     "board": "External_Career_Site",
-    "india_jobs_found": 227,
+    "india_jobs_found": 221,
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
     ],
-    "verified_at": "2026-12-17T17:30:32Z"
+    "verified_at": "2026-12-17T20:03:44Z"
+  },
+  {
+    "name": "Target India",
+    "ats": "workday",
+    "tenant": "target",
+    "wd": "wd5",
+    "board": "targetcareers",
+    "india_jobs_found": 230,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy",
+      "Supply Chain & Operations"
+    ],
+    "verified_at": "2026-12-17T20:03:45Z"
+  },
+  {
+    "name": "Unilever (HUL)",
+    "ats": "workday",
+    "tenant": "unilever",
+    "wd": "wd3",
+    "board": "Unilever_Experienced_Professionals",
+    "india_jobs_found": 23,
+    "domain_focus": [
+      "Supply Chain & Operations",
+      "Business Analytics & Strategy",
+      "Finance",
+      "Product Management"
+    ],
+    "verified_at": "2026-12-17T20:03:57Z"
+  },
+  {
+    "name": "Vmware (Broadcom)",
+    "ats": "workday",
+    "tenant": "broadcom",
+    "wd": "wd1",
+    "board": "External_Career",
+    "india_jobs_found": 6,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:03:48Z"
+  },
+  {
+    "name": "Zendesk",
+    "ats": "workday",
+    "tenant": "zendesk",
+    "wd": "wd1",
+    "board": "zendesk",
+    "india_jobs_found": 13,
+    "domain_focus": [
+      "Product Management",
+      "Business Analytics & Strategy"
+    ],
+    "verified_at": "2026-12-17T20:03:49Z"
   },
   {
     "name": "Zoom",
@@ -1117,6 +1720,6 @@
       "Product Management",
       "Business Analytics & Strategy"
     ],
-    "verified_at": "2026-12-17T17:30:38Z"
+    "verified_at": "2026-12-17T20:03:51Z"
   }
 ]

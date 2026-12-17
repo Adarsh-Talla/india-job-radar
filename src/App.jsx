@@ -21,8 +21,10 @@ import CloudSyncModal from './components/CloudSyncModal';
 import EmptyState from './components/EmptyState';
 import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import {
+  addCustomWatchlistCompany,
   exportBackupData,
   getApplications,
+  getCustomWatchlist,
   getWatchlistChecks,
   importBackupData,
   markWatchlistChecked,
@@ -92,6 +94,7 @@ export default function App() {
   // Persisted tracker state
   const [applications, setApplications] = useState(() => getApplications());
   const [watchlistChecks, setWatchlistChecks] = useState(() => getWatchlistChecks());
+  const [customWatchlist, setCustomWatchlist] = useState(() => getCustomWatchlist());
   const [backupNotice, setBackupNotice] = useState('');
   const [cloudUser, setCloudUser] = useState(null);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
@@ -99,6 +102,7 @@ export default function App() {
 
   // Job Feed filters (remembered track & hideAppliedIgnored preferences)
   const [trackFilter, setTrackFilter] = useState(() => loadSavedPrefs().trackFilter || 'All');
+  const [industryFilter, setIndustryFilter] = useState('All');
   const [expFilter, setExpFilter] = useState('All');
   const [freshnessFilter, setFreshnessFilter] = useState('All Active');
   const [workModeFilter, setWorkModeFilter] = useState('All');
@@ -254,6 +258,21 @@ export default function App() {
     return list;
   }, [categoryCounts]);
 
+  const visibleIndustries = useMemo(() => {
+    const counts = {};
+    for (const j of jobs) {
+      if (!j.is_active || !j.industry) continue;
+      counts[j.industry] = (counts[j.industry] || 0) + 1;
+    }
+    return ['All', ...Object.keys(counts).sort((a, b) => counts[b] - counts[a])];
+  }, [jobs]);
+
+  const combinedWatchlist = useMemo(() => {
+    const existingNames = new Set(watchlist.map((w) => w.name.toLowerCase()));
+    const extras = customWatchlist.filter((c) => !existingNames.has(c.name.toLowerCase()));
+    return [...extras, ...watchlist];
+  }, [customWatchlist, watchlist]);
+
   const filteredFeedJobs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const freshObj = FRESHNESS_OPTIONS.find((f) => f.label === freshnessFilter);
@@ -262,6 +281,7 @@ export default function App() {
     return jobs.filter((job) => {
       if (!job.is_active) return false;
       if (trackFilter !== 'All' && job.track !== trackFilter) return false;
+      if (industryFilter !== 'All' && job.industry !== industryFilter) return false;
       if (expFilter !== 'All' && job.experience_level !== expFilter) return false;
       if (workModeFilter !== 'All' && job.work_mode !== workModeFilter) return false;
       if (freshHours !== null && !isWithinHours(job.first_seen_at, freshHours)) return false;
@@ -284,6 +304,7 @@ export default function App() {
   }, [
     jobs,
     trackFilter,
+    industryFilter,
     expFilter,
     freshnessFilter,
     workModeFilter,
@@ -328,6 +349,10 @@ export default function App() {
     setWatchlistChecks(markWatchlistChecked(companyName));
   }
 
+  function handleAddWatchlistCompany(entry) {
+    setCustomWatchlist(addCustomWatchlistCompany(entry));
+  }
+
   function handleExportBackup() {
     const data = exportBackupData();
     const blob = new Blob([data], { type: 'application/json' });
@@ -363,7 +388,7 @@ export default function App() {
   const navTabs = [
     { id: 'feed', label: 'Job Feed', count: stats.totalActive, icon: Briefcase },
     { id: 'applications', label: 'My Applications', count: myApplicationJobs.length, icon: BookmarkCheck },
-    { id: 'watchlist', label: 'Manual Watchlist', count: watchlist.length, icon: Building },
+    { id: 'watchlist', label: 'Manual Watchlist', count: combinedWatchlist.length, icon: Building },
   ];
 
   return (
@@ -623,6 +648,19 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <select
+                      aria-label="Industry filter"
+                      value={industryFilter}
+                      onChange={(e) => setIndustryFilter(e.target.value)}
+                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                    >
+                      {visibleIndustries.map((ind) => (
+                        <option key={ind} value={ind} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                          {ind === 'All' ? 'Industry: All' : ind}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
                       aria-label="Experience filter"
                       value={expFilter}
                       onChange={(e) => setExpFilter(e.target.value)}
@@ -686,6 +724,7 @@ export default function App() {
                   actionLabel="Reset All Filters"
                   onAction={() => {
                     setTrackFilter('All');
+                    setIndustryFilter('All');
                     setExpFilter('All');
                     setFreshnessFilter('All Active');
                     setWorkModeFilter('All');
@@ -761,9 +800,10 @@ export default function App() {
 
           {!loading && !loadError && activeTab === 'watchlist' && (
             <WatchlistTab
-              watchlist={watchlist}
+              watchlist={combinedWatchlist}
               checks={watchlistChecks}
               onMarkChecked={handleMarkWatchlistChecked}
+              onAddCompany={handleAddWatchlistCompany}
             />
           )}
         </main>

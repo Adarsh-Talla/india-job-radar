@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient';
 
 const APPS_KEY = 'india_job_tracker_apps_v1';
 const WATCHLIST_KEY = 'india_job_tracker_watchlist_v1';
+const CUSTOM_WATCHLIST_KEY = 'india_job_tracker_custom_watchlist_v1';
 
 export const JOB_STATUSES = [
   'New',
@@ -235,6 +236,36 @@ export function markWatchlistChecked(companyName) {
   safeWrite(WATCHLIST_KEY, checks);
   pushWatchlistToSupabase(companyName, now);
   return { ...checks };
+}
+
+export function getCustomWatchlist() {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_WATCHLIST_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addCustomWatchlistCompany(company) {
+  const current = getCustomWatchlist();
+  const exists = current.some(
+    (c) => c.name.trim().toLowerCase() === company.name.trim().toLowerCase()
+  );
+  if (exists) return current;
+  const next = [
+    {
+      name: company.name.trim(),
+      careers_url: company.careers_url.trim(),
+      domain_focus: company.domain_focus.length ? company.domain_focus : ['General'],
+      reason: 'custom-added',
+    },
+    ...current,
+  ];
+  safeWrite(CUSTOM_WATCHLIST_KEY, next);
+  return next;
 }
 
 export function exportBackupData() {

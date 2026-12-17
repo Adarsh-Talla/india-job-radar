@@ -86,7 +86,12 @@ function resolveDomain(name, url) {
         host.includes('lever.co') ||
         host.includes('ashbyhq.com') ||
         host.includes('smartrecruiters.com') ||
-        host.includes('myworkdayjobs.com');
+        host.includes('myworkdayjobs.com') ||
+        host.includes('workable.com') ||
+        host.includes('recruitee.com') ||
+        host.includes('remotive.com') ||
+        host.includes('jobicy.com') ||
+        host.includes('weworkremotely.com');
       if (!isAtsHost && host.includes('.')) {
         return host;
       }

@@ -23,10 +23,15 @@ jobs:
           python-version: '3.12'
 
       - name: Run Multi-ATS Job Scraper
-        env:
-          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
-          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: python scripts/scrape_jobs.py
+
+      - name: Keep Supabase Project Awake (Free-Tier Ping)
+        if: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
+        run: |
+          curl -s -o /dev/null -w "Supabase keep-alive HTTP %{http_code}\n" \
+            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
+            "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/applications?select=id&limit=1"
 
       - name: Commit and push updated job data
         run: |

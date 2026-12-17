@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, ExternalLink, CheckCircle2, Clock } from 'lucide-react';
+import { Search, ExternalLink, CheckCircle2, Clock, Plus } from 'lucide-react';
 import { formatRelativeTime, formatShortDate } from '../utils/time';
 import CompanyAvatar from './CompanyAvatar';
 import EmptyState from './EmptyState';
@@ -13,10 +13,27 @@ const DOMAIN_OPTIONS = [
   'Finance',
 ];
 
-export default function WatchlistTab({ watchlist, checks, onMarkChecked }) {
+export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCompany }) {
   const [query, setQuery] = useState('');
   const [domain, setDomain] = useState('All');
   const [onlyUnchecked, setOnlyUnchecked] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newUrl, setNewUrl] = useState('');
+  const [newDomain, setNewDomain] = useState('Product Management');
+
+  function handleAddSubmit(e) {
+    e.preventDefault();
+    if (!newName.trim() || !newUrl.trim()) return;
+    onAddCompany?.({
+      name: newName.trim(),
+      careers_url: newUrl.trim().startsWith('http') ? newUrl.trim() : `https://${newUrl.trim()}`,
+      domain_focus: [newDomain],
+    });
+    setNewName('');
+    setNewUrl('');
+    setShowAddForm(false);
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -80,8 +97,58 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked }) {
               />
               Unchecked Only
             </label>
+
+            <button
+              type="button"
+              onClick={() => setShowAddForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-white dark:text-slate-950 dark:hover:bg-indigo-400"
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+              Add Company
+            </button>
           </div>
         </div>
+
+        {showAddForm && (
+          <form
+            onSubmit={handleAddSubmit}
+            className="mt-3 grid grid-cols-1 gap-2.5 border-t border-slate-900/10 pt-3 dark:border-white/10 sm:grid-cols-4"
+          >
+            <input
+              type="text"
+              required
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Company name (e.g., Zerodha)"
+              className="glass-input rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:text-white"
+            />
+            <input
+              type="text"
+              required
+              value={newUrl}
+              onChange={(e) => setNewUrl(e.target.value)}
+              placeholder="Careers URL (https://...)"
+              className="glass-input rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:text-white"
+            />
+            <select
+              value={newDomain}
+              onChange={(e) => setNewDomain(e.target.value)}
+              className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+            >
+              {DOMAIN_OPTIONS.filter((d) => d !== 'All').map((opt) => (
+                <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                  {opt}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+            >
+              Save to Watchlist
+            </button>
+          </form>
+        )}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums dark:text-slate-400">
           <span>

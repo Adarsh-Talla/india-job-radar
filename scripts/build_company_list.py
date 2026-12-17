@@ -122,6 +122,26 @@ def verify_smartrecruiters(slug: str) -> dict[str, Any] | None:
     return None
 
 
+def verify_workable(slug: str) -> dict[str, Any] | None:
+    url = f"https://apply.workable.com/api/v1/widget/accounts/{slug}"
+    status, data = http_json(url)
+    if status == 200 and isinstance(data, dict):
+        jobs = data.get("jobs")
+        if isinstance(jobs, list) and len(jobs) > 0:
+            return {"ats": "workable", "slug": slug, "total_jobs_found": len(jobs)}
+    return None
+
+
+def verify_recruitee(slug: str) -> dict[str, Any] | None:
+    url = f"https://{slug}.recruitee.com/api/offers/"
+    status, data = http_json(url)
+    if status == 200 and isinstance(data, dict):
+        offers = data.get("offers")
+        if isinstance(offers, list) and len(offers) > 0:
+            return {"ats": "recruitee", "slug": slug, "total_jobs_found": len(offers)}
+    return None
+
+
 def verify_workday(
     tenants: list[str],
     wds: list[str],
@@ -170,6 +190,8 @@ def c(
     lever: list[str] | None = None,
     ashby: list[str] | None = None,
     sr: list[str] | None = None,
+    workable: list[str] | None = None,
+    recruitee: list[str] | None = None,
     wd_tenants: list[str] | None = None,
     wd_wds: list[str] | None = None,
     wd_boards: list[str] | None = None,
@@ -184,6 +206,8 @@ def c(
         "lever": lever or [],
         "ashby": ashby or [],
         "sr": sr or [],
+        "workable": workable or [],
+        "recruitee": recruitee or [],
         "wd_tenants": wd_tenants or [],
         "wd_wds": wd_wds or ["wd1", "wd3", "wd5"],
         "wd_boards": wd_boards or ["External", "Careers", "Global", "India_Careers"],
@@ -805,6 +829,182 @@ SEED_COMPANIES: list[dict[str, Any]] = [
     c("Roche India", [SC, BA, FIN], "https://careers.roche.com/", wd_tenants=["roche"], wd_wds=["wd3"], wd_boards=["roche-ext"]),
     c("Abbott India", [SC, BA, FIN], "https://www.jobs.abbott/", wd_tenants=["abbott"], wd_wds=["wd5"], wd_boards=["abbottcareers"]),
     c("Medtronic India", [SC, BA, FIN], "https://jobs.medtronic.com/", wd_tenants=["medtronic"], wd_wds=["wd1"], wd_boards=["MedtronicCareers"]),
+
+    # === 7. EXPANDED 150+ INDIA-HIRING COMPANIES (SAAS, STARTUPS, FINTECH, CONSULTING, LOGISTICS, E-COMMERCE) ===
+    c("Zeta Global", [PM, BA], "https://www.zetaglobal.com/careers/", gh=["zetaglobal"]),
+    c("Khoros", [PM, BA], "https://khoros.com/about/careers", gh=["khoros"]),
+    c("ChargePoint", [PM, BA, SC], "https://www.chargepoint.com/about/opportunities", gh=["chargepoint"]),
+    c("Samsara", [PM, BA, SC], "https://www.samsara.com/company/careers", gh=["samsara"]),
+    c("Toast India", [PM, BA], "https://careers.toasttab.com/", gh=["toast"]),
+    c("Procore", [PM, BA], "https://www.procore.com/jobs", gh=["procore"]),
+    c("Braze", [PM, BA], "https://www.braze.com/company/careers", gh=["braze"]),
+    c("Amplitude", [PM, BA], "https://amplitude.com/careers", gh=["amplitude"]),
+    c("Mixpanel", [PM, BA], "https://mixpanel.com/jobs/", gh=["mixpanel"]),
+    c("Segment (Twilio)", [PM, BA], "https://www.twilio.com/en-us/company/jobs", gh=["twilio"]),
+    c("Contentful", [PM, BA], "https://www.contentful.com/careers/", gh=["contentful"]),
+    c("Algolia", [PM, BA], "https://www.algolia.com/careers/", gh=["algolia"]),
+    c("LaunchDarkly", [PM, BA], "https://launchdarkly.com/careers/", gh=["launchdarkly"]),
+    c("Snyk", [PM, BA], "https://snyk.io/careers/", gh=["snyk"]),
+    c("Wiz", [PM, BA], "https://www.wiz.io/careers", ashby=["wiz"]),
+    c("Lacework", [PM, BA], "https://www.lacework.com/careers/", gh=["lacework"]),
+    c("SentinelOne", [PM, BA], "https://www.sentinelone.com/jobs/", gh=["sentinelone"]),
+    c("Harness", [PM, BA], "https://www.harness.io/company/careers", lever=["harness"], gh=["harness"]),
+    c("Postman India", [PM, BA], "https://www.postman.com/company/careers/", gh=["postman"]),
+    c("Kong", [PM, BA], "https://konghq.com/careers", gh=["kong"]),
+    c("Grafana Labs", [PM, BA], "https://grafana.com/about/careers/", gh=["grafanalabs"]),
+    c("HashiCorp", [PM, BA], "https://www.hashicorp.com/careers", gh=["hashicorp"]),
+    c("CircleCI", [PM, BA], "https://circleci.com/careers/", gh=["circleci"]),
+    c("Buildkite", [PM, BA], "https://buildkite.com/careers", gh=["buildkite"]),
+    c("Sourcegraph", [PM, BA], "https://about.sourcegraph.com/jobs", gh=["sourcegraph"]),
+    c("Retool", [PM, BA], "https://retool.com/careers", gh=["retool"]),
+    c("Weights & Biases", [PM, BA], "https://wandb.ai/site/careers", gh=["wandb"]),
+    c("Scale AI", [PM, BA], "https://scale.com/careers", gh=["scaleai"]),
+    c("Hugging Face", [PM, BA], "https://huggingface.co/jobs", workable=["huggingface"]),
+    c("Anthropic", [PM, BA], "https://www.anthropic.com/careers", gh=["anthropic"]),
+    c("OpenAI", [PM, BA], "https://openai.com/careers/", ashby=["openai"]),
+    c("Perplexity", [PM, BA], "https://www.perplexity.ai/hub/careers", ashby=["perplexity"]),
+    c("Cursor (Anysphere)", [PM, BA], "https://www.cursor.com/careers", ashby=["anysphere"]),
+    c("ElevenLabs", [PM, BA], "https://elevenlabs.io/careers", ashby=["elevenlabs"]),
+    c("Glean", [PM, BA], "https://www.glean.com/careers", gh=["gleanwork"]),
+    c("Moveworks", [PM, BA], "https://www.moveworks.com/company/careers", gh=["moveworks"]),
+    c("observe.ai", [PM, BA], "https://www.observe.ai/careers", gh=["observeai"], lever=["observeai"]),
+    c("Kore.ai", [PM, BA], "https://kore.ai/careers/", gh=["koreai"], workable=["koreai"]),
+    c("Mad Street Den", [PM, BA], "https://www.madstreetden.com/careers/", workable=["madstreetden"]),
+    c("Kuku FM", [PM, BA], "https://kukufm.com/careers", lever=["kukufm"]),
+    c("Pocket FM", [PM, BA], "https://www.pocketfm.com/careers", lever=["pocketfm"], gh=["pocketfm"]),
+    c("Pratilipi", [PM, BA], "https://www.pratilipi.com/careers", lever=["pratilipi"]),
+    c("Headout", [PM, BA, SC], "https://www.headout.com/careers/", lever=["headout"], workable=["headout"]),
+    c("Klook", [PM, BA], "https://www.klook.com/careers/", gh=["klook"]),
+    c("Skyscanner", [PM, BA], "https://www.skyscanner.net/jobs", gh=["skyscanner"]),
+    c("Hopper", [PM, BA], "https://www.hopper.com/careers", ashby=["hopper"], lever=["hopper"]),
+    c("Omio", [PM, BA], "https://www.omio.com/jobs", gh=["omio"]),
+    c("GetYourGuide", [PM, BA], "https://www.getyourguide.careers/", gh=["getyourguide"]),
+    c("WiseTech Global", [SC, BA, PM], "https://www.wisetechglobal.com/careers/", workable=["wisetechglobal"]),
+    c("Project44", [SC, BA, PM], "https://www.project44.com/careers/", gh=["project44"]),
+    c("Flexport", [SC, BA, PM], "https://www.flexport.com/careers/", gh=["flexport"]),
+    c("Convoy", [SC, BA], "https://convoy.com/careers/", gh=["convoy"]),
+    c("ShipBob", [SC, BA, PM], "https://www.shipbob.com/careers/", gh=["shipbob"]),
+    c("Delhivery Tech", [SC, BA, PM], "https://www.delhivery.com/careers/", workable=["delhivery"]),
+    c("Shadowfax Tech", [SC, BA, PM], "https://www.shadowfax.in/careers", workable=["shadowfax"]),
+    c("Porter Tech", [SC, BA, PM], "https://porter.in/careers", workable=["porter"]),
+    c("Shiprocket Tech", [SC, BA, PM], "https://www.shiprocket.in/careers/", workable=["shiprocket"]),
+    c("Keka HR", [PM, BA], "https://www.keka.com/careers", workable=["keka"]),
+    c("GreytHR", [PM, BA], "https://www.greythr.com/careers/", workable=["greythr"]),
+    c("Zoho Corp", [PM, BA], "https://www.zoho.com/careers/", non_api=True),
+    c("Wingify", [PM, BA], "https://wingify.com/careers/", workable=["wingify"]),
+    c("VWO", [PM, BA], "https://vwo.com/careers/", workable=["vwo"]),
+    c("Hevo", [PM, BA], "https://hevodata.com/careers/", workable=["hevodata"]),
+    c("SigNoz", [PM, BA], "https://signoz.io/careers/", ashby=["signoz"]),
+    c("Chatwoot", [PM, BA], "https://www.chatwoot.com/careers/", ashby=["chatwoot"]),
+    c("Cal.com", [PM, BA], "https://cal.com/jobs", ashby=["cal"]),
+    c("PostHog", [PM, BA], "https://posthog.com/careers", ashby=["posthog"]),
+    c("Plane", [PM, BA], "https://plane.so/careers", ashby=["plane"]),
+    c("Dovetail", [PM, BA], "https://dovetail.com/careers/", ashby=["dovetail"]),
+    c("Miro", [PM, BA], "https://miro.com/careers/", gh=["realtimeboard"]),
+    c("Monday.com", [PM, BA], "https://monday.com/careers", gh=["monday"]),
+    c("ClickUp", [PM, BA], "https://clickup.com/careers", gh=["clickup"]),
+    c("Loom", [PM, BA], "https://www.loom.com/careers", gh=["loom"]),
+    c("Webflow", [PM, BA], "https://webflow.com/careers", gh=["webflow"]),
+    c("Zapier", [PM, BA], "https://zapier.com/jobs", gh=["zapier"]),
+    c("Make (Integromat)", [PM, BA], "https://www.make.com/en/careers", recruitee=["make"]),
+    c("Pipedrive", [PM, BA], "https://www.pipedrive.com/en/jobs", recruitee=["pipedrive"], gh=["pipedrive"]),
+    c("Hotjar", [PM, BA], "https://careers.hotjar.com/", recruitee=["hotjar"]),
+    c("Typeform", [PM, BA], "https://www.typeform.com/careers/", gh=["typeform"]),
+    c("Intercom", [PM, BA], "https://www.intercom.com/careers", gh=["intercom"]),
+    c("Freshbooks", [PM, BA, FIN], "https://www.freshbooks.com/careers", gh=["freshbooks"]),
+    c("Xero", [PM, BA, FIN], "https://www.xero.com/careers/", gh=["xero"]),
+    c("Wave Financial", [PM, BA, FIN], "https://www.waveapps.com/careers", gh=["wave"]),
+    c("Mercury", [PM, BA, FIN], "https://mercury.com/jobs", gh=["mercury"]),
+    c("Ramp", [PM, BA, FIN], "https://ramp.com/careers", ashby=["ramp"]),
+    c("Carta", [PM, BA, FIN], "https://carta.com/careers/", gh=["carta"]),
+    c("Rippling India", [PM, BA, FIN], "https://www.rippling.com/careers", ashby=["rippling"]),
+    c("Remote.com", [PM, BA], "https://remote.com/careers", gh=["remotecom"]),
+    c("Oyster HR", [PM, BA], "https://www.oysterhr.com/careers", gh=["oyster"]),
+    c("Papaya Global", [PM, BA, FIN], "https://www.papayaglobal.com/careers/", gh=["papayaglobal"]),
+    c("Multiplier", [PM, BA], "https://www.usemultiplier.com/careers", lever=["multiplier"], ashby=["multiplier"]),
+    c("Skuad", [PM, BA], "https://www.skuad.io/careers", workable=["skuad"]),
+    c("Keka Technologies", [PM, BA], "https://www.keka.com/careers", non_api=True),
+    c("Razorpay POS (Ezetap)", [PM, BA, FIN], "https://corp.ezetap.com/careers", lever=["ezetap"]),
+    c("Paytm Payments", [PM, BA, FIN], "https://paytm.com/careers/", non_api=True),
+    c("Pine Labs Tech", [PM, BA, FIN], "https://www.pinelabs.com/careers", workable=["pinelabs"]),
+    c("M2P Fintech", [PM, BA, FIN], "https://m2pfintech.com/careers", workable=["m2pfintech"]),
+    c("Yubi", [PM, BA, FIN], "https://www.go-yubi.com/careers/", workable=["yubi"]),
+    c("Lendingkart Tech", [PM, BA, FIN], "https://www.lendingkart.com/careers/", workable=["lendingkart"]),
+    c("InCred Finance", [FIN, BA], "https://www.incred.com/careers/", non_api=True),
+    c("Kisetsu Saison Finance", [FIN, BA], "https://creditsaison.in/careers/", lever=["creditsaison"]),
+    c("Navi Technologies", [PM, BA, FIN], "https://www.navi.com/careers", workable=["navi"]),
+    c("PayNearby", [PM, BA, FIN], "https://paynearby.in/careers/", non_api=True),
+    c("Spice Money", [PM, BA, FIN], "https://www.spicemoney.com/careers", non_api=True),
+    c("Fino Payments Bank", [FIN, BA], "https://www.finobank.com/careers", non_api=True),
+    c("Airtel Payments Bank", [PM, BA, FIN], "https://www.airtel.in/bank/careers", non_api=True),
+    c("Jio Financial Services", [FIN, BA, PM], "https://www.jfs.in/careers/", non_api=True),
+    c("Groww Broking", [PM, BA, FIN], "https://groww.in/careers", workable=["groww"]),
+    c("DhanHQ", [PM, BA, FIN], "https://dhan.co/careers", workable=["dhan"]),
+    c("Kite (Zerodha Tech)", [PM, BA], "https://zerodha.com/careers/", non_api=True),
+    c("Sensibull", [PM, BA, FIN], "https://sensibull.com/careers", lever=["sensibull"]),
+    c("Streak Tech", [PM, BA, FIN], "https://www.streak.tech/careers", non_api=True),
+    c("Tijori Finance", [FIN, BA], "https://www.tijorifinance.com/careers", non_api=True),
+    c("Screener.in", [FIN, BA], "https://www.screener.in/", non_api=True),
+    c("Tickertape", [PM, BA, FIN], "https://www.smallcase.com/careers/", lever=["smallcase"]),
+    c("StockGro", [PM, BA, FIN], "https://www.stockgro.club/careers", lever=["stockgro"]),
+    c("Jar App", [PM, BA, FIN], "https://www.myjar.app/careers", workable=["jar"]),
+    c("Gullak Money", [PM, BA, FIN], "https://gullak.money/careers", lever=["gullak"]),
+    c("Fi.Money", [PM, BA, FIN], "https://fi.money/careers", ashby=["epifi"]),
+    c("Niyo Solutions", [PM, BA, FIN], "https://goniyo.com/careers/", workable=["niyo"]),
+    c("Scapia", [PM, BA, FIN], "https://www.scapia.cards/careers", lever=["scapia"], ashby=["scapia"]),
+    c("One97 Communications", [PM, BA], "https://paytm.com/careers/", non_api=True),
+    c("Meesho Tech", [PM, BA, SC], "https://www.meesho.io/jobs", workable=["meesho"]),
+    c("DealsShare", [SC, BA], "https://www.dealshare.in/careers", lever=["dealshare"]),
+    c("CityMall", [SC, BA, PM], "https://www.citymall.live/careers", lever=["citymall"]),
+    c("Apna", [PM, BA], "https://apna.co/careers", lever=["apna"], gh=["apna"]),
+    c("WorkIndia", [PM, BA], "https://www.workindia.in/careers/", lever=["workindia"]),
+    c("Cuemath", [PM, BA], "https://www.cuemath.com/careers/", lever=["cuemath"]),
+    c("Toppr", [PM, BA], "https://www.toppr.com/jobs/", non_api=True),
+    c("Lead School", [PM, BA, SC], "https://leadschool.in/careers/", lever=["leadschool"]),
+    c("Classplus", [PM, BA], "https://classplusapp.com/careers", lever=["classplus"]),
+    c("Teachmint", [PM, BA], "https://www.teachmint.com/careers", lever=["teachmint"]),
+    c("Toddle", [PM, BA], "https://www.toddleapp.com/careers", lever=["toddle"], ashby=["toddle"]),
+    c("Quizizz", [PM, BA], "https://quizizz.com/jobs", lever=["quizizz"], gh=["quizizz"]),
+    c("Kahoot!", [PM, BA], "https://kahoot.com/careers/", workable=["kahoot"]),
+    c("BrightChamps", [PM, BA], "https://brightchamps.com/careers", lever=["brightchamps"]),
+    c("Masai School", [PM, BA], "https://www.masaischool.com/careers", lever=["masaischool"]),
+    c("Newton School", [PM, BA], "https://www.newtonschool.co/careers", lever=["newtonschool"]),
+    c("Crio.Do", [PM, BA], "https://www.crio.do/careers/", lever=["crio"]),
+    c("GeeksforGeeks", [PM, BA], "https://www.geeksforgeeks.org/careers/", non_api=True),
+    c("HackerRank", [PM, BA], "https://www.hackerrank.com/careers", gh=["hackerrank"]),
+    c("HackerEarth", [PM, BA], "https://www.hackerearth.com/careers/", workable=["hackerearth"]),
+    c("Codility", [PM, BA], "https://www.codility.com/company/careers/", gh=["codility"]),
+    c("Turing", [PM, BA], "https://www.turing.com/careers", gh=["turing"]),
+    c("Andela", [PM, BA], "https://www.andela.com/careers", gh=["andela"]),
+    c("Crossover", [PM, BA], "https://www.crossover.com/", non_api=True),
+    c("Bain Capability Network", [BA, FIN, SC], "https://www.bain.com/careers/", non_api=True),
+    c("BCG Knowledge Center", [BA, FIN, SC], "https://careers.bcg.com/", non_api=True),
+    c("McKinsey Knowledge Center", [BA, FIN, SC], "https://www.mckinsey.com/careers", non_api=True),
+    c("Alvarez & Marsal India", [BA, FIN, SC], "https://www.alvarezandmarsal.com/careers", wd_tenants=["alvarezandmarsal"], wd_wds=["wd1"], wd_boards=["External"]),
+    c("FTI Consulting", [BA, FIN], "https://www.fticonsulting.com/careers", wd_tenants=["fticonsulting"], wd_wds=["wd1"], wd_boards=["External"]),
+    c("Aon India", [BA, FIN], "https://jobs.aon.com/", wd_tenants=["aon"], wd_wds=["wd1"], wd_boards=["aon_external"]),
+    c("Marsh McLennan India", [BA, FIN], "https://careers.marshmclennan.com/", wd_tenants=["mmc"], wd_wds=["wd1"], wd_boards=["global"]),
+    c("Willis Towers Watson (WTW)", [BA, FIN], "https://careers.wtwco.com/", wd_tenants=["wtw"], wd_wds=["wd3"], wd_boards=["External"]),
+    c("Mercer India", [BA, FIN], "https://careers.marshmclennan.com/", wd_tenants=["mmc"], wd_wds=["wd1"], wd_boards=["mercer"]),
+    c("Protiviti India", [BA, FIN], "https://www.protiviti.com/in-en/careers", wd_tenants=["rhi"], wd_wds=["wd1"], wd_boards=["Protiviti"]),
+    c("Grant Thornton India", [BA, FIN], "https://www.grantthornton.in/careers/", non_api=True),
+    c("BDO India", [BA, FIN], "https://www.bdo.in/en-gb/careers", non_api=True),
+    c("RSM India", [BA, FIN], "https://www.rsm.global/india/careers", non_api=True),
+    c("Mazars India", [BA, FIN], "https://www.forvismazars.com/in/en/careers", non_api=True),
+    c("Sutherland Global", [BA, SC], "https://jobs.sutherlandglobal.com/", sr=["Sutherland"]),
+    c("Concentrix", [BA, SC], "https://jobs.concentrix.com/", wd_tenants=["concentrix"], wd_wds=["wd1"], wd_boards=["External"]),
+    c("Teleperformance India", [BA, SC], "https://www.teleperformance.com/en-us/careers/", non_api=True),
+    c("Firstsource", [BA, FIN], "https://www.firstsource.com/careers/", non_api=True),
+    c("Mphasis", [BA, PM], "https://www.mphasis.com/home/corporate/careers.html", non_api=True),
+    c("Persistent Systems", [PM, BA], "https://www.persistent.com/careers/", sr=["PersistentSystems"]),
+    c("Coforge", [PM, BA], "https://www.coforge.com/careers", non_api=True),
+    c("Birlasoft", [PM, BA], "https://www.birlasoft.com/careers", non_api=True),
+    c("Zensar Technologies", [PM, BA], "https://www.zensar.com/careers", non_api=True),
+    c("Cyient", [SC, BA], "https://www.cyient.com/careers", non_api=True),
+    c("KPIT Technologies", [SC, BA], "https://www.kpit.com/careers/", non_api=True),
+    c("Tata Elxsi", [PM, BA], "https://www.tataelxsi.com/careers", non_api=True),
+    c("Happiest Minds", [PM, BA], "https://www.happiestminds.com/careers/", non_api=True),
+    c("Sonata Software", [PM, BA], "https://www.sonata-software.com/careers", non_api=True),
 ]
 
 
@@ -849,12 +1049,22 @@ def verify_company(entry: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         if res:
             return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
 
+    for slug in entry["workable"]:
+        res = verify_workable(slug)
+        if res:
+            return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
+
+    for slug in entry["recruitee"]:
+        res = verify_recruitee(slug)
+        if res:
+            return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
+
     if entry["wd_tenants"]:
         res = verify_workday(entry["wd_tenants"], entry["wd_wds"], entry["wd_boards"])
         if res:
             return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
 
-    # 2. Fallback slug probe on Greenhouse / Lever / Ashby if not already tried
+    # 2. Fallback slug probe on Greenhouse / Lever / Ashby / Workable / Recruitee
     base_slug = slugify(name)
     if base_slug:
         if base_slug not in entry["gh"]:
@@ -867,6 +1077,14 @@ def verify_company(entry: dict[str, Any]) -> tuple[str, dict[str, Any]]:
                 return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
         if base_slug not in entry["ashby"]:
             res = verify_ashby(base_slug)
+            if res:
+                return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
+        if base_slug not in entry["workable"]:
+            res = verify_workable(base_slug)
+            if res:
+                return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
+        if base_slug not in entry["recruitee"]:
+            res = verify_recruitee(base_slug)
             if res:
                 return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
 
@@ -930,6 +1148,8 @@ def main() -> None:
         "ashby": 0,
         "smartrecruiters": 0,
         "workday": 0,
+        "workable": 0,
+        "recruitee": 0,
     }
     for row in verified:
         ats = row["ats"]
@@ -938,7 +1158,7 @@ def main() -> None:
     print("\n" + "=" * 52)
     print(f"{'ATS Platform / Output':<32} | {'Verified Count':>15}")
     print("-" * 52)
-    for platform in ("greenhouse", "lever", "ashby", "smartrecruiters", "workday"):
+    for platform in ("greenhouse", "lever", "ashby", "smartrecruiters", "workday", "workable", "recruitee"):
         print(f"{platform:<32} | {counts[platform]:>15}")
     print("-" * 52)
     print(f"{'Total Verified (companies.json)':<32} | {len(verified):>15}")
