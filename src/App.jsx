@@ -10,6 +10,8 @@ import {
   Cloud,
   Sun,
   Moon,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
@@ -33,6 +35,18 @@ import {
 import { isWithinHours } from './utils/time';
 
 const THEME_KEY = 'india_job_tracker_theme_v1';
+const PREFS_KEY = 'india_job_tracker_prefs_v1';
+
+function loadSavedPrefs() {
+  try {
+    const raw = window.localStorage.getItem(PREFS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 const ALL_CATEGORIES = [
   'Product Management',
@@ -83,15 +97,29 @@ export default function App() {
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState(null);
 
-  // Job Feed filters
-  const [trackFilter, setTrackFilter] = useState('All');
+  // Job Feed filters (remembered track & hideAppliedIgnored preferences)
+  const [trackFilter, setTrackFilter] = useState(() => loadSavedPrefs().trackFilter || 'All');
   const [expFilter, setExpFilter] = useState('All');
   const [freshnessFilter, setFreshnessFilter] = useState('All Active');
   const [workModeFilter, setWorkModeFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [hideAppliedIgnored, setHideAppliedIgnored] = useState(false);
+  const [hideAppliedIgnored, setHideAppliedIgnored] = useState(
+    () => Boolean(loadSavedPrefs().hideAppliedIgnored)
+  );
 
   const fileInputRef = useRef(null);
+  const categoryStripRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        PREFS_KEY,
+        JSON.stringify({ trackFilter, hideAppliedIgnored })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [trackFilter, hideAppliedIgnored]);
 
   // Sync theme class on <html>
   useEffect(() => {
@@ -142,9 +170,9 @@ export default function App() {
     async function loadAll() {
       try {
         const [jobsRes, metaRes, watchRes] = await Promise.all([
-          fetch('./data/jobs.json'),
-          fetch('./data/scrape_meta.json').catch(() => null),
-          fetch('./data/manual_watchlist.json').catch(() => null),
+          fetch('./data/jobs.json', { cache: 'no-store' }),
+          fetch('./data/scrape_meta.json', { cache: 'no-store' }).catch(() => null),
+          fetch('./data/manual_watchlist.json', { cache: 'no-store' }).catch(() => null),
         ]);
         if (!jobsRes.ok) {
           throw new Error(`Failed to load jobs.json (${jobsRes.status})`);
@@ -497,9 +525,23 @@ export default function App() {
             <section>
               {/* Frosted Filter Panel */}
               <div className="glass-panel mb-5 space-y-3.5 rounded-2xl p-4">
-                {/* Horizontally Scrollable Category Pill Strip + Quick-Jump Dropdown */}
-                <div className="flex items-center gap-2.5">
-                  <div className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">
+                {/* Horizontally Scrollable Category Pill Strip + Chevrons + Quick-Jump Dropdown */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Scroll categories left"
+                    onClick={() =>
+                      categoryStripRef.current?.scrollBy({ left: -240, behavior: 'smooth' })
+                    }
+                    className="glass-input hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:text-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+
+                  <div
+                    ref={categoryStripRef}
+                    className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]"
+                  >
                     {visibleCategories.map((track) => {
                       const active = trackFilter === track;
                       const count = categoryCounts[track] || 0;
@@ -537,6 +579,17 @@ export default function App() {
                       );
                     })}
                   </div>
+
+                  <button
+                    type="button"
+                    aria-label="Scroll categories right"
+                    onClick={() =>
+                      categoryStripRef.current?.scrollBy({ left: 240, behavior: 'smooth' })
+                    }
+                    className="glass-input hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:text-white"
+                  >
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
 
                   <select
                     aria-label="All Categories"

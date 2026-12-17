@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import shutil
 import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -29,6 +31,7 @@ PUBLIC_DATA_DIR = ROOT_DIR / "public" / "data"
 
 COMPANIES_FILE = DATA_DIR / "companies.json"
 WATCHLIST_SRC = DATA_DIR / "manual_watchlist.json"
+ADZUNA_QUERIES_FILE = DATA_DIR / "adzuna_queries.json"
 JOBS_OUT = PUBLIC_DATA_DIR / "jobs.json"
 META_OUT = PUBLIC_DATA_DIR / "scrape_meta.json"
 WATCHLIST_OUT = PUBLIC_DATA_DIR / "manual_watchlist.json"
@@ -606,6 +609,88 @@ def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dic
     return True, matched, ""
 
 
+def fetch_adzuna_jobs(run_ts: str) -> list[dict[str, Any]]:
+    """
+    Optional enrichment from Adzuna India API using data/adzuna_queries.json.
+    Runs only when ADZUNA_APP_ID and ADZUNA_APP_KEY env vars are set.
+    """
+    app_id = os.environ.get("ADZUNA_APP_ID", "").strip()
+    app_key = os.environ.get("ADZUNA_APP_KEY", "").strip()
+    if not app_id or not app_key:
+        print("[INFO] ADZUNA_APP_ID/ADZUNA_APP_KEY not set; skipping Adzuna enrichment.")
+        return []
+    if not ADZUNA_QUERIES_FILE.exists():
+        return []
+
+    cfg = json.loads(ADZUNA_QUERIES_FILE.read_text(encoding="utf-8"))
+    country = cfg.get("country", "in")
+    queries = cfg.get("queries", [])
+    matched: list[dict[str, Any]] = []
+
+    for q in queries:
+        what = (q.get("what") or "").strip()
+        hint_track = q.get("track") or "Other Early-Career"
+        if not what:
+            continue
+        params = urllib.parse.urlencode(
+            {
+                "app_id": app_id,
+                "app_key": app_key,
+                "results_per_page": 25,
+                "what": what,
+                "content-type": "application/json",
+            }
+        )
+        url = f"https://api.adzuna.com/v1/api/jobs/{country}/search/1?{params}"
+        try:
+            _, data = http_json(url)
+        except Exception as exc:
+            print(f"[WARN] Adzuna query '{what}': {exc}")
+            continue
+
+        for item in (data or {}).get("results", []):
+            title = (item.get("title") or "").strip()
+            company = ((item.get("company") or {}).get("display_name") or "Unknown").strip()
+            location = ((item.get("location") or {}).get("display_name") or "India").strip()
+            apply_url = (item.get("redirect_url") or "").strip()
+            jd_text = strip_html(item.get("description") or "")
+            raw_id = str(item.get("id") or slugify(title))
+
+            if not title or not apply_url:
+                continue
+            if not is_india_location(location):
+                continue
+
+            passes_exp, exp_tag = passes_experience_filter(title, jd_text)
+            if not passes_exp:
+                continue
+
+            track = classify_track(title, jd_text)
+            if track == "Other Early-Career" and hint_track:
+                track = hint_track
+
+            matched.append(
+                {
+                    "id": f"adzuna_{slugify(company)}_{raw_id}",
+                    "company": company,
+                    "ats": "adzuna",
+                    "title": title,
+                    "track": track,
+                    "experience_level": exp_tag,
+                    "location": location,
+                    "work_mode": detect_work_mode(location, title, jd_text),
+                    "apply_url": apply_url,
+                    "posted_at": item.get("created") or "",
+                    "first_seen_at": run_ts,
+                    "last_seen_at": run_ts,
+                    "is_active": True,
+                }
+            )
+
+    print(f"Adzuna enrichment matched {len(matched)} India early-career jobs.")
+    return matched
+
+
 def main() -> None:
     PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -644,6 +729,15 @@ def main() -> None:
                 if jid in existing_by_id:
                     job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
                 fresh_jobs.append(job)
+
+    for job in fetch_adzuna_jobs(run_ts):
+        jid = job["id"]
+        if jid in seen_ids:
+            continue
+        seen_ids.add(jid)
+        if jid in existing_by_id:
+            job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
+        fresh_jobs.append(job)
 
     # Auto-expiry: retain previously seen jobs that were not in this run as is_active=False
     expired_jobs: list[dict[str, Any]] = []

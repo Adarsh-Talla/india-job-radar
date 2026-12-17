@@ -23,6 +23,9 @@ jobs:
           python-version: '3.12'
 
       - name: Run Multi-ATS Job Scraper
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: python scripts/scrape_jobs.py
 
       - name: Commit and push updated job data
