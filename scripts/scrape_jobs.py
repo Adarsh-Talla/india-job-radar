@@ -72,19 +72,6 @@ INDIA_LOCATION_KEYWORDS = [
     "haryana",
 ]
 
-UNRELATED_TITLE_RE = re.compile(
-    r"\b("
-    r"devops|sre|site reliability|kubernetes|cloud infrastructure|"
-    r"software engineer|software developer|sde|frontend|front-end|backend|back-end|"
-    r"full\s*stack|ios developer|android developer|mobile developer|"
-    r"qa engineer|sdet|test engineer|automation engineer|"
-    r"sdr|bdr|cold call|telecaller|inside sales|account executive|"
-    r"field sales|sales executive|recruiter|talent acquisition|hrbp|"
-    r"human resources|payroll|graphic designer|ui/ux designer|ux researcher"
-    r")\b",
-    re.IGNORECASE,
-)
-
 TRACK_RULES: list[tuple[str, list[str]]] = [
     (
         "Product Management",
@@ -102,22 +89,55 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
         ],
     ),
     (
-        "Business Analytics",
+        "Strategy & Consulting",
+        [
+            "management consulting",
+            "associate consultant",
+            "strategy analyst",
+            "corporate strategy",
+            "transformation",
+            "advisory",
+            "chief of staff",
+            "strategy associate",
+            "business strategy",
+        ],
+    ),
+    (
+        "Business & Data Analytics",
         [
             "business analyst",
             "data analyst",
-            "strategy analyst",
-            "operations analyst",
             "bi analyst",
             "business intelligence",
-            "founder's office",
-            "founders office",
             "decision scientist",
-            "chief of staff",
-            "strategy & ops",
-            "strategy and operations",
+            "pricing analyst",
+            "revenue ops",
+            "revenue operations",
+            "mis analyst",
+            "operations analyst",
             "analytics associate",
             "research analyst",
+        ],
+    ),
+    (
+        "Finance & Markets",
+        [
+            "financial analyst",
+            "fp&a",
+            "fpa",
+            "corporate finance",
+            "equity research",
+            "investment banking",
+            "investment analyst",
+            "valuation",
+            "risk analyst",
+            "credit analyst",
+            "treasury",
+            "accounting",
+            "finance analyst",
+            "finance associate",
+            "audit associate",
+            "tax analyst",
         ],
     ),
     (
@@ -127,10 +147,12 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
             "operations associate",
             "logistics",
             "procurement",
-            "program associate",
-            "program coordinator",
             "category associate",
+            "program coordinator",
+            "program associate",
             "inventory",
+            "quality",
+            "manufacturing",
             "fulfillment",
             "warehouse",
             "supply planning",
@@ -141,23 +163,100 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
         ],
     ),
     (
-        "Finance",
+        "Software, Tech & AI",
         [
-            "financial analyst",
-            "fp&a",
-            "fpa",
-            "corporate finance",
-            "equity research",
-            "investment analyst",
-            "risk analyst",
-            "treasury",
-            "credit analyst",
-            "valuation",
-            "finance analyst",
-            "finance associate",
-            "investment banking",
-            "audit associate",
-            "tax analyst",
+            "sde",
+            "software engineer",
+            "software developer",
+            "frontend",
+            "front-end",
+            "backend",
+            "back-end",
+            "full stack",
+            "fullstack",
+            "ai/ml",
+            "machine learning",
+            "ai engineer",
+            "ml engineer",
+            "data engineer",
+            "cloud engineer",
+            "devops",
+            "sre",
+            "sdet",
+            "qa engineer",
+            "test engineer",
+            "solutions engineer",
+            "it analyst",
+            "android developer",
+            "ios developer",
+        ],
+    ),
+    (
+        "Marketing & Growth",
+        [
+            "brand management",
+            "brand manager",
+            "digital marketing",
+            "performance marketing",
+            "growth analyst",
+            "growth marketing",
+            "product marketing",
+            "gtm",
+            "go-to-market",
+            "content",
+            "social media",
+            "market research",
+            "marketing analyst",
+            "marketing associate",
+        ],
+    ),
+    (
+        "Sales & Business Dev",
+        [
+            "business development",
+            "bdr",
+            "sdr",
+            "inside sales",
+            "account executive",
+            "partnerships",
+            "key accounts",
+            "pre-sales",
+            "presales",
+            "client servicing",
+            "sales associate",
+            "sales analyst",
+        ],
+    ),
+    (
+        "HR & People Ops",
+        [
+            "hr associate",
+            "talent acquisition",
+            "recruiter",
+            "hrbp",
+            "people operations",
+            "people ops",
+            "l&d",
+            "learning & development",
+            "campus hiring",
+            "compensation & benefits",
+            "human resources",
+        ],
+    ),
+    (
+        "Admin, Support & General Mgmt",
+        [
+            "management trainee",
+            "founder's office",
+            "founders office",
+            "general management",
+            "executive assistant",
+            "admin associate",
+            "office operations",
+            "customer success",
+            "customer support",
+            "business support",
+            "technical support",
         ],
     ),
 ]
@@ -239,41 +338,24 @@ def detect_work_mode(location: str, title: str, jd_text: str) -> str:
     return "On-site"
 
 
-def classify_track(title: str, jd_text: str) -> str | None:
+def classify_track(title: str, jd_text: str) -> str:
     title_l = title.lower()
-    # Allow explicit product/business/data analyst even if SWE words appear in JD
-    has_core_target_in_title = any(
-        kw in title_l
-        for kw in (
-            "product analyst",
-            "business analyst",
-            "data analyst",
-            "associate product manager",
-            "product manager",
-            "supply chain",
-            "financial analyst",
-            "founder's office",
-            "founders office",
-        )
-    )
-    if not has_core_target_in_title and UNRELATED_TITLE_RE.search(title):
-        return None
 
-    # 1. Check title against each track
+    # 1. Check title against all 10 tracks
     for track, keywords in TRACK_RULES:
         for kw in keywords:
             if kw in title_l:
                 return track
 
-    # 2. If title is generic early-career (analyst / associate / trainee / intern), check JD
-    if any(tok in title_l for tok in ("analyst", "associate", "trainee", "intern", "specialist", "coordinator")):
-        jd_l = jd_text[:2500].lower()
-        for track, keywords in TRACK_RULES:
-            for kw in keywords:
-                if kw in jd_l:
-                    return track
+    # 2. Check JD snippet for ambiguous/generic titles
+    jd_l = jd_text[:2500].lower()
+    for track, keywords in TRACK_RULES:
+        for kw in keywords:
+            if kw in jd_l:
+                return track
 
-    return None
+    # 3. Never drop valid India 0-2 yr roles
+    return "Other Early-Career"
 
 
 def passes_experience_filter(title: str, jd_text: str) -> tuple[bool, str]:

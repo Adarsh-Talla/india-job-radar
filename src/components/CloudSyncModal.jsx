@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { X, Cloud, LogOut, Mail } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 
 export default function CloudSyncModal({ isOpen, onClose, user }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState('magic'); // 'magic' | 'password'
+  const [mode, setMode] = useState('magic');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-
-  if (!isOpen) return null;
 
   async function handleMagicLink(e) {
     e.preventDefault();
@@ -18,9 +17,10 @@ export default function CloudSyncModal({ isOpen, onClose, user }) {
     setBusy(true);
     setError('');
     setMessage('');
+    const redirectUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
     const { error: err } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.href },
+      options: { emailRedirectTo: redirectUrl },
     });
     setBusy(false);
     if (err) {
@@ -57,126 +57,151 @@ export default function CloudSyncModal({ isOpen, onClose, user }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Cloud className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">Supabase Cloud Sync</h2>
-          </div>
-          <button
-            type="button"
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            className="glass-panel relative z-10 w-full max-w-md rounded-2xl p-6 shadow-2xl"
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {user ? (
-          <div className="mt-4 space-y-4">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-              Signed in as <strong>{user.email}</strong>. Your applications and watchlist checks sync
-              automatically across devices.
-            </div>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign Out
-            </button>
-          </div>
-        ) : (
-          <div className="mt-4 space-y-4">
-            <p className="text-xs text-slate-500">
-              Sign in to sync your application statuses, notes, and watchlist checks across devices.
-            </p>
-
-            <div className="flex gap-2 rounded-lg bg-slate-100 p-1 text-xs font-semibold">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Cloud className="h-5 w-5 text-indigo-500 dark:text-indigo-400" strokeWidth={1.75} />
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  Supabase Cloud Sync
+                </h2>
+              </div>
               <button
                 type="button"
-                onClick={() => setMode('magic')}
-                className={`flex-1 rounded-md py-1.5 ${
-                  mode === 'magic' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
-                }`}
+                onClick={onClose}
+                aria-label="Close modal"
+                className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
               >
-                Magic Link
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('password')}
-                className={`flex-1 rounded-md py-1.5 ${
-                  mode === 'password' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
-                }`}
-              >
-                Email &amp; Password
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
 
-            {mode === 'magic' ? (
-              <form onSubmit={handleMagicLink} className="space-y-3">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-                />
+            {user ? (
+              <div className="mt-4 space-y-4">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-3.5 text-xs text-emerald-800 dark:text-emerald-200">
+                  Signed in as <strong>{user.email}</strong>. Your applications and watchlist checks
+                  sync automatically across devices.
+                </div>
                 <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600 disabled:opacity-50"
+                  type="button"
+                  onClick={handleSignOut}
+                  className="glass-input inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-white/80 dark:text-slate-200 dark:hover:bg-white/10"
                 >
-                  <Mail className="h-4 w-4" />
-                  {busy ? 'Sending...' : 'Send Magic Link'}
+                  <LogOut className="h-4 w-4" strokeWidth={1.75} />
+                  Sign Out
                 </button>
-              </form>
+              </div>
             ) : (
-              <form onSubmit={(e) => handlePasswordAuth(e, false)} className="space-y-3">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-                />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-                />
-                <div className="flex gap-2">
+              <div className="mt-4 space-y-4">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Sign in to sync your application statuses, notes, and watchlist checks across devices.
+                </p>
+
+                <div className="flex gap-1.5 rounded-xl border border-slate-900/10 bg-slate-900/5 p-1 text-xs font-semibold dark:border-white/10 dark:bg-white/[0.04]">
                   <button
-                    type="submit"
-                    disabled={busy}
-                    className="flex-1 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600 disabled:opacity-50"
+                    type="button"
+                    onClick={() => setMode('magic')}
+                    className={`flex-1 rounded-lg py-1.5 transition ${
+                      mode === 'magic'
+                        ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
                   >
-                    Sign In
+                    Magic Link
                   </button>
                   <button
                     type="button"
-                    disabled={busy}
-                    onClick={(e) => handlePasswordAuth(e, true)}
-                    className="flex-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    onClick={() => setMode('password')}
+                    className={`flex-1 rounded-lg py-1.5 transition ${
+                      mode === 'password'
+                        ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
                   >
-                    Sign Up
+                    Email &amp; Password
                   </button>
                 </div>
-              </form>
-            )}
 
-            {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
-            {message && <p className="text-xs font-medium text-emerald-700">{message}</p>}
-          </div>
-        )}
-      </div>
-    </div>
+                {mode === 'magic' ? (
+                  <form onSubmit={handleMagicLink} className="space-y-3">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="glass-input w-full rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:text-white"
+                    />
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-50 dark:bg-white dark:text-slate-950 dark:hover:bg-indigo-400"
+                    >
+                      <Mail className="h-4 w-4" strokeWidth={1.75} />
+                      {busy ? 'Sending...' : 'Send Magic Link'}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={(e) => handlePasswordAuth(e, false)} className="space-y-3">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="glass-input w-full rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:text-white"
+                    />
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Password"
+                      className="glass-input w-full rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:text-white"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className="flex-1 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-50 dark:bg-white dark:text-slate-950 dark:hover:bg-indigo-400"
+                      >
+                        Sign In
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={(e) => handlePasswordAuth(e, true)}
+                        className="glass-input flex-1 rounded-xl px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-white/80 disabled:opacity-50 dark:text-slate-200 dark:hover:bg-white/10"
+                      >
+                        Sign Up
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {error && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>}
+                {message && <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">{message}</p>}
+              </div>
+            )}
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

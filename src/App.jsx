@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import {
   Briefcase,
   BookmarkCheck,
@@ -6,13 +7,16 @@ import {
   Download,
   Upload,
   Search,
-  Radar,
   Cloud,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
+import JobDetailDrawer from './components/JobDetailDrawer';
 import WatchlistTab from './components/WatchlistTab';
 import CloudSyncModal from './components/CloudSyncModal';
+import EmptyState from './components/EmptyState';
 import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import {
   exportBackupData,
@@ -28,12 +32,20 @@ import {
 } from './services/storage';
 import { isWithinHours } from './utils/time';
 
-const TRACK_PILLS = [
-  'All',
+const THEME_KEY = 'india_job_tracker_theme_v1';
+
+const ALL_CATEGORIES = [
   'Product Management',
-  'Business Analytics',
+  'Strategy & Consulting',
+  'Business & Data Analytics',
+  'Finance & Markets',
   'Supply Chain & Ops',
-  'Finance',
+  'Software, Tech & AI',
+  'Marketing & Growth',
+  'Sales & Business Dev',
+  'HR & People Ops',
+  'Admin, Support & General Mgmt',
+  'Other Early-Career',
 ];
 
 const EXP_OPTIONS = ['All', 'Fresher (0-1 yr)', 'Early Career (0-2 yrs)'];
@@ -48,6 +60,14 @@ const FRESHNESS_OPTIONS = [
 const WORK_MODE_OPTIONS = ['All', 'Remote', 'Hybrid', 'On-site'];
 
 export default function App() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem(THEME_KEY) || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
   const [activeTab, setActiveTab] = useState('feed');
   const [jobs, setJobs] = useState([]);
   const [watchlist, setWatchlist] = useState([]);
@@ -61,6 +81,7 @@ export default function App() {
   const [backupNotice, setBackupNotice] = useState('');
   const [cloudUser, setCloudUser] = useState(null);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [selectedJobId, setSelectedJobId] = useState(null);
 
   // Job Feed filters
   const [trackFilter, setTrackFilter] = useState('All');
@@ -71,6 +92,21 @@ export default function App() {
   const [hideAppliedIgnored, setHideAppliedIgnored] = useState(false);
 
   const fileInputRef = useRef(null);
+
+  // Sync theme class on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -144,6 +180,13 @@ export default function App() {
     return map;
   }, [jobs]);
 
+  const selectedJob = useMemo(() => {
+    if (!selectedJobId) return null;
+    if (jobsById[selectedJobId]) return jobsById[selectedJobId];
+    const snap = applications[selectedJobId]?.jobSnapshot;
+    return snap ? { ...snap, is_active: false } : null;
+  }, [selectedJobId, jobsById, applications]);
+
   const stats = useMemo(() => {
     const activeJobs = jobs.filter((j) => j.is_active);
     const newToday = activeJobs.filter((j) => isWithinHours(j.first_seen_at, 24)).length;
@@ -156,6 +199,32 @@ export default function App() {
       interviews: appList.filter((a) => a.status === 'Interview').length,
     };
   }, [jobs, applications]);
+
+  const categoryCounts = useMemo(() => {
+    const activeJobs = jobs.filter((j) => j.is_active);
+    const counts = { All: activeJobs.length };
+    for (const j of activeJobs) {
+      const tr = j.track || 'Other Early-Career';
+      counts[tr] = (counts[tr] || 0) + 1;
+    }
+    return counts;
+  }, [jobs]);
+
+  const visibleCategories = useMemo(() => {
+    const list = ['All'];
+    for (const cat of ALL_CATEGORIES) {
+      if ((categoryCounts[cat] || 0) > 0) {
+        list.push(cat);
+      }
+    }
+    // Include any unexpected track from jobs.json
+    for (const cat of Object.keys(categoryCounts)) {
+      if (cat !== 'All' && !list.includes(cat) && categoryCounts[cat] > 0) {
+        list.push(cat);
+      }
+    }
+    return list;
+  }, [categoryCounts]);
 
   const filteredFeedJobs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -253,7 +322,7 @@ export default function App() {
         const res = importBackupData(String(reader.result || ''));
         setApplications(res.applications);
         setWatchlistChecks(res.watchlistChecks);
-        setBackupNotice('Backup imported successfully.');
+        setBackupNotice('Backup imported.');
       } catch (err) {
         setBackupNotice(`Import failed: ${err.message}`);
       }
@@ -263,58 +332,96 @@ export default function App() {
     e.target.value = '';
   }
 
+  const navTabs = [
+    { id: 'feed', label: 'Job Feed', count: stats.totalActive, icon: Briefcase },
+    { id: 'applications', label: 'My Applications', count: myApplicationJobs.length, icon: BookmarkCheck },
+    { id: 'watchlist', label: 'Manual Watchlist', count: watchlist.length, icon: Building },
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <Radar className="h-5 w-5" />
-            </div>
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-x-hidden bg-[#F5F5F7] text-slate-900 transition-colors duration-300 dark:bg-[#090A0F] dark:text-slate-100">
+        {/* Ambient Aurora Orbs + Subtle SVG Noise */}
+        <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+          <div className="animate-drift-slow absolute -left-32 -top-28 h-[460px] w-[460px] rounded-full bg-indigo-400/20 blur-[120px] dark:bg-indigo-500/[0.16]" />
+          <div className="animate-drift-reverse absolute right-[-10%] top-[18%] h-[420px] w-[420px] rounded-full bg-teal-300/20 blur-[120px] dark:bg-teal-500/[0.14]" />
+          <div className="animate-drift-slow absolute bottom-[-12%] left-[28%] h-[380px] w-[380px] rounded-full bg-amber-300/20 blur-[130px] dark:bg-amber-500/[0.12]" />
+          <div className="noise-overlay absolute inset-0" />
+        </div>
+
+        {/* Top Utility Header */}
+        <header className="relative z-20 mx-auto flex max-w-7xl flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-3">
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="Job Radar logo"
+              className="h-10 w-10 rounded-2xl border border-slate-900/10 object-cover shadow-sm dark:border-white/15"
+            />
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                India Early-Career Job Radar
+              <h1 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
+                Job Radar
               </h1>
-              <p className="text-xs text-slate-500">
-                0–2 Yrs · PM, Analytics, Supply Chain &amp; Finance across 5 ATS portals
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Live early-career roles across India, direct from company portals
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {backupNotice && (
-              <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-200">
                 {backupNotice}
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-300" strokeWidth={1.75} />
+                  <span className="hidden sm:inline">Alabaster</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-indigo-600" strokeWidth={1.75} />
+                  <span className="hidden sm:inline">Obsidian</span>
+                </>
+              )}
+            </button>
+
             {isSupabaseConfigured && (
               <button
                 type="button"
                 onClick={() => setSyncModalOpen(true)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
                   cloudUser
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                    : 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                    ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200'
+                    : 'border-indigo-500/35 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200'
                 }`}
               >
-                <Cloud className="h-3.5 w-3.5" />
+                <Cloud className="h-3.5 w-3.5" strokeWidth={1.75} />
                 {cloudUser ? 'Synced' : 'Cloud Sync'}
               </button>
             )}
+
             <button
               type="button"
               onClick={handleExportBackup}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
               Export Backup (.json)
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
             >
-              <Upload className="h-3.5 w-3.5" />
+              <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
               Import Backup
             </button>
             <input
@@ -325,242 +432,304 @@ export default function App() {
               className="hidden"
             />
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <StatsBar stats={stats} scrapeMeta={scrapeMeta} />
-
-        {/* Navigation Tabs */}
-        <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
-          <button
-            type="button"
-            onClick={() => setActiveTab('feed')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-              activeTab === 'feed'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
-            }`}
+        {/* Sticky Floating Glass Navigation Dock */}
+        <div className="sticky top-3 z-30 mx-auto mt-4 flex max-w-7xl justify-center px-4">
+          <nav
+            aria-label="Primary Navigation"
+            className="glass-dock inline-flex flex-wrap items-center justify-center gap-1 rounded-full p-1.5"
           >
-            <Briefcase className="h-4 w-4" />
-            Job Feed
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs ${
-                activeTab === 'feed' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {stats.totalActive}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('applications')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-              activeTab === 'applications'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <BookmarkCheck className="h-4 w-4" />
-            My Applications
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs ${
-                activeTab === 'applications'
-                  ? 'bg-slate-700 text-white'
-                  : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {myApplicationJobs.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('watchlist')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-              activeTab === 'watchlist'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Building className="h-4 w-4" />
-            Manual Watchlist
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs ${
-                activeTab === 'watchlist'
-                  ? 'bg-slate-700 text-white'
-                  : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {watchlist.length}
-            </span>
-          </button>
-        </div>
-
-        {loading && (
-          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-            Loading live job feed...
-          </div>
-        )}
-
-        {loadError && !loading && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
-            {loadError}
-          </div>
-        )}
-
-        {!loading && !loadError && activeTab === 'feed' && (
-          <section>
-            {/* Filter Controls */}
-            <div className="mb-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              {/* Track Pills */}
-              <div className="flex flex-wrap items-center gap-2">
-                {TRACK_PILLS.map((track) => (
-                  <button
-                    key={track}
-                    type="button"
-                    onClick={() => setTrackFilter(track)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                      trackFilter === track
-                        ? 'border-indigo-600 bg-indigo-600 text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            {navTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                    isActive
+                      ? 'text-slate-950 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-dock-pill"
+                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                      className="absolute inset-0 rounded-full border border-slate-900/10 bg-white shadow-sm dark:border-white/20 dark:bg-white/[0.14]"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4" strokeWidth={1.75} />
+                  <span className="relative z-10">{tab.label}</span>
+                  <span
+                    className={`relative z-10 rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
+                      isActive
+                        ? 'bg-slate-900/10 text-slate-900 dark:bg-white/20 dark:text-white'
+                        : 'bg-slate-900/5 text-slate-500 dark:bg-white/5 dark:text-slate-400'
                     }`}
                   >
-                    {track}
-                  </button>
-                ))}
-              </div>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-              {/* Search & Secondary Filters */}
-              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search company, job title, or city (e.g., Razorpay, APM, Bengaluru)..."
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
-                  />
-                </div>
+        <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6">
+          <StatsBar stats={stats} scrapeMeta={scrapeMeta} />
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    aria-label="Experience filter"
-                    value={expFilter}
-                    onChange={(e) => setExpFilter(e.target.value)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none"
-                  >
-                    {EXP_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt === 'All' ? 'Experience: All' : opt}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    aria-label="Freshness filter"
-                    value={freshnessFilter}
-                    onChange={(e) => setFreshnessFilter(e.target.value)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none"
-                  >
-                    {FRESHNESS_OPTIONS.map((opt) => (
-                      <option key={opt.label} value={opt.label}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    aria-label="Work Mode filter"
-                    value={workModeFilter}
-                    onChange={(e) => setWorkModeFilter(e.target.value)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none"
-                  >
-                    {WORK_MODE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt === 'All' ? 'Work Mode: All' : opt}
-                      </option>
-                    ))}
-                  </select>
-
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={hideAppliedIgnored}
-                      onChange={(e) => setHideAppliedIgnored(e.target.checked)}
-                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    Hide Applied &amp; Ignored
-                  </label>
-                </div>
-              </div>
-
-              <div className="text-xs text-slate-500">
-                Showing <strong className="text-slate-800">{filteredFeedJobs.length}</strong> active jobs
-              </div>
+          {loading && (
+            <div className="glass-panel rounded-2xl p-12 text-center text-sm text-slate-500 dark:text-slate-400">
+              Loading live job feed...
             </div>
+          )}
 
-            {filteredFeedJobs.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-                No active jobs match your current filters.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredFeedJobs.map((job) => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                    tracker={applications[job.id]}
-                    onApplyClick={handleApplyClick}
-                    onStatusChange={handleStatusChange}
-                    onNotesChange={handleNotesChange}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+          {loadError && !loading && (
+            <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-200">
+              {loadError}
+            </div>
+          )}
 
-        {!loading && !loadError && activeTab === 'applications' && (
-          <section>
-            {myApplicationJobs.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-                No tracked applications yet. Click &ldquo;Apply on Company Portal ↗&rdquo; or change a job&apos;s
-                status in the Job Feed to track it here.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {myApplicationJobs.map(({ job, tracker }) => (
-                  <JobCard
-                    key={job.id}
-                    job={job}
-                    tracker={tracker}
-                    onApplyClick={handleApplyClick}
-                    onStatusChange={handleStatusChange}
-                    onNotesChange={handleNotesChange}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+          {!loading && !loadError && activeTab === 'feed' && (
+            <section>
+              {/* Frosted Filter Panel */}
+              <div className="glass-panel mb-5 space-y-3.5 rounded-2xl p-4">
+                {/* Horizontally Scrollable Category Pill Strip + Quick-Jump Dropdown */}
+                <div className="flex items-center gap-2.5">
+                  <div className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">
+                    {visibleCategories.map((track) => {
+                      const active = trackFilter === track;
+                      const count = categoryCounts[track] || 0;
+                      return (
+                        <button
+                          key={track}
+                          type="button"
+                          onClick={() => setTrackFilter(track)}
+                          className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                            active
+                              ? 'text-white dark:text-slate-950'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="track-filter-pill"
+                              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                              className="absolute inset-0 rounded-full bg-slate-900 shadow-sm dark:bg-white"
+                            />
+                          )}
+                          <span className="relative z-10 inline-flex items-center gap-1.5 tabular-nums">
+                            <span>{track}</span>
+                            <span
+                              className={`rounded-full px-1.5 py-0.2 text-[10px] ${
+                                active
+                                  ? 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900'
+                                  : 'bg-slate-900/5 text-slate-500 dark:bg-white/10 dark:text-slate-400'
+                              }`}
+                            >
+                              {count}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-        {!loading && !loadError && activeTab === 'watchlist' && (
-          <WatchlistTab
-            watchlist={watchlist}
-            checks={watchlistChecks}
-            onMarkChecked={handleMarkWatchlistChecked}
-          />
-        )}
-      </main>
+                  <select
+                    aria-label="All Categories"
+                    value={trackFilter}
+                    onChange={(e) => setTrackFilter(e.target.value)}
+                    className="glass-input shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                  >
+                    {visibleCategories.map((cat) => (
+                      <option key={cat} value={cat} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                        {cat === 'All' ? `All Categories (${categoryCounts.All || 0})` : `${cat} (${categoryCounts[cat] || 0})`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-      <CloudSyncModal
-        isOpen={syncModalOpen}
-        onClose={() => setSyncModalOpen(false)}
-        user={cloudUser}
-      />
-    </div>
+                {/* Search & Secondary Filters */}
+                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+                  <div className="relative flex-1">
+                    <Search
+                      className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500"
+                      strokeWidth={1.75}
+                    />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search company, job title, or city (e.g., Razorpay, APM, Bengaluru)..."
+                      className="glass-input w-full rounded-xl py-2 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400/70 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Experience filter"
+                      value={expFilter}
+                      onChange={(e) => setExpFilter(e.target.value)}
+                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                    >
+                      {EXP_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                          {opt === 'All' ? 'Experience: All' : opt}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Freshness filter"
+                      value={freshnessFilter}
+                      onChange={(e) => setFreshnessFilter(e.target.value)}
+                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                    >
+                      {FRESHNESS_OPTIONS.map((opt) => (
+                        <option key={opt.label} value={opt.label} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Work Mode filter"
+                      value={workModeFilter}
+                      onChange={(e) => setWorkModeFilter(e.target.value)}
+                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                    >
+                      {WORK_MODE_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                          {opt === 'All' ? 'Work Mode: All' : opt}
+                        </option>
+                      ))}
+                    </select>
+
+                    <label className="glass-input inline-flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={hideAppliedIgnored}
+                        onChange={(e) => setHideAppliedIgnored(e.target.checked)}
+                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      Hide Applied &amp; Ignored
+                    </label>
+                  </div>
+                </div>
+
+                <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                  Showing <strong className="text-slate-900 dark:text-white">{filteredFeedJobs.length}</strong> active jobs
+                </div>
+              </div>
+
+              {filteredFeedJobs.length === 0 ? (
+                <EmptyState
+                  variant="search"
+                  title="No active jobs match your filters"
+                  subtitle="Try switching tracks, widening freshness, or clearing your search query."
+                  actionLabel="Reset All Filters"
+                  onAction={() => {
+                    setTrackFilter('All');
+                    setExpFilter('All');
+                    setFreshnessFilter('All Active');
+                    setWorkModeFilter('All');
+                    setSearchQuery('');
+                    setHideAppliedIgnored(false);
+                  }}
+                />
+              ) : (
+                <div className="space-y-3.5">
+                  {filteredFeedJobs.map((job, idx) => (
+                    <JobCard
+                      key={job.id}
+                      job={job}
+                      index={idx}
+                      tracker={applications[job.id]}
+                      onApplyClick={handleApplyClick}
+                      onStatusChange={handleStatusChange}
+                      onNotesChange={handleNotesChange}
+                      onOpenDetail={(j) => setSelectedJobId(j.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {!loading && !loadError && activeTab === 'applications' && (
+            <section className="space-y-4">
+              {!cloudUser && isSupabaseConfigured && (
+                <div className="glass-panel flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                    <Cloud className="h-4 w-4 shrink-0 text-indigo-500 dark:text-indigo-400" strokeWidth={1.75} />
+                    <span>
+                      You&apos;re browsing as a guest—your tracker is saved in this browser. Sign in to sync
+                      your applications across devices.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSyncModalOpen(true)}
+                    className="shrink-0 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-white dark:text-slate-950 dark:hover:bg-indigo-400"
+                  >
+                    Sign In to Sync
+                  </button>
+                </div>
+              )}
+              {myApplicationJobs.length === 0 ? (
+                <EmptyState
+                  variant="applications"
+                  title="No tracked applications yet"
+                  subtitle='Click "Apply on Company Portal ↗" or update any job status in the Job Feed to track it here.'
+                  actionLabel="Browse Job Feed"
+                  onAction={() => setActiveTab('feed')}
+                />
+              ) : (
+                <div className="space-y-3.5">
+                  {myApplicationJobs.map(({ job, tracker }, idx) => (
+                    <JobCard
+                      key={job.id}
+                      job={job}
+                      index={idx}
+                      tracker={tracker}
+                      onApplyClick={handleApplyClick}
+                      onStatusChange={handleStatusChange}
+                      onNotesChange={handleNotesChange}
+                      onOpenDetail={(j) => setSelectedJobId(j.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {!loading && !loadError && activeTab === 'watchlist' && (
+            <WatchlistTab
+              watchlist={watchlist}
+              checks={watchlistChecks}
+              onMarkChecked={handleMarkWatchlistChecked}
+            />
+          )}
+        </main>
+
+        <JobDetailDrawer
+          job={selectedJob}
+          tracker={selectedJob ? applications[selectedJob.id] : null}
+          onClose={() => setSelectedJobId(null)}
+          onApplyClick={handleApplyClick}
+          onStatusChange={handleStatusChange}
+          onNotesChange={handleNotesChange}
+        />
+
+        <CloudSyncModal
+          isOpen={syncModalOpen}
+          onClose={() => setSyncModalOpen(false)}
+          user={cloudUser}
+        />
+      </div>
+    </MotionConfig>
   );
 }
