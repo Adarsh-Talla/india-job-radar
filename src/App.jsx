@@ -7,10 +7,13 @@ import {
   Upload,
   Search,
   Radar,
+  Cloud,
 } from 'lucide-react';
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
 import WatchlistTab from './components/WatchlistTab';
+import CloudSyncModal from './components/CloudSyncModal';
+import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import {
   exportBackupData,
   getApplications,
@@ -18,8 +21,10 @@ import {
   importBackupData,
   markWatchlistChecked,
   recordApplyClick,
+  setActiveSupabaseUser,
   setJobNotes,
   setJobStatus,
+  syncWithSupabase,
 } from './services/storage';
 import { isWithinHours } from './utils/time';
 
@@ -54,6 +59,8 @@ export default function App() {
   const [applications, setApplications] = useState(() => getApplications());
   const [watchlistChecks, setWatchlistChecks] = useState(() => getWatchlistChecks());
   const [backupNotice, setBackupNotice] = useState('');
+  const [cloudUser, setCloudUser] = useState(null);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
 
   // Job Feed filters
   const [trackFilter, setTrackFilter] = useState('All');
@@ -64,6 +71,35 @@ export default function App() {
   const [hideAppliedIgnored, setHideAppliedIgnored] = useState(false);
 
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+
+    async function handleSession(session) {
+      const user = session?.user || null;
+      if (!active) return;
+      setCloudUser(user);
+      setActiveSupabaseUser(user?.id || null);
+      if (user) {
+        const synced = await syncWithSupabase(user.id);
+        if (active) {
+          setApplications(synced.applications);
+          setWatchlistChecks(synced.watchlistChecks);
+        }
+      }
+    }
+
+    supabase.auth.getSession().then(({ data }) => handleSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      handleSession(session);
+    });
+
+    return () => {
+      active = false;
+      listener?.subscription?.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -250,6 +286,20 @@ export default function App() {
               <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                 {backupNotice}
               </span>
+            )}
+            {isSupabaseConfigured && (
+              <button
+                type="button"
+                onClick={() => setSyncModalOpen(true)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm ${
+                  cloudUser
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                    : 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                }`}
+              >
+                <Cloud className="h-3.5 w-3.5" />
+                {cloudUser ? 'Synced' : 'Cloud Sync'}
+              </button>
             )}
             <button
               type="button"
@@ -505,6 +555,12 @@ export default function App() {
           />
         )}
       </main>
+
+      <CloudSyncModal
+        isOpen={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+        user={cloudUser}
+      />
     </div>
   );
 }

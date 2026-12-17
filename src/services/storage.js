@@ -1,3 +1,5 @@
+import { supabase } from './supabaseClient';
+
 const APPS_KEY = 'india_job_tracker_apps_v1';
 const WATCHLIST_KEY = 'india_job_tracker_watchlist_v1';
 
@@ -11,6 +13,12 @@ export const JOB_STATUSES = [
   'Rejected',
   'Ignored',
 ];
+
+let activeUserId = null;
+
+export function setActiveSupabaseUser(userId) {
+  activeUserId = userId || null;
+}
 
 function safeRead(key, fallback) {
   try {
@@ -45,6 +53,113 @@ function buildSnapshot(job) {
   };
 }
 
+async function pushApplicationToSupabase(jobId, record) {
+  if (!supabase || !activeUserId) return;
+  try {
+    await supabase.from('applications').upsert(
+      {
+        user_id: activeUserId,
+        job_id: jobId,
+        status: record.status || 'New',
+        clicked_at: record.clicked_at || null,
+        updated_at: record.updated_at || new Date().toISOString(),
+        notes: record.notes || '',
+        job_snapshot: record.jobSnapshot || null,
+      },
+      { onConflict: 'user_id,job_id' }
+    );
+  } catch (err) {
+    console.warn('Supabase application sync failed:', err);
+  }
+}
+
+async function pushWatchlistToSupabase(companyName, lastCheckedAt) {
+  if (!supabase || !activeUserId) return;
+  try {
+    await supabase.from('watchlist_checks').upsert(
+      {
+        user_id: activeUserId,
+        company_name: companyName,
+        last_checked_at: lastCheckedAt,
+      },
+      { onConflict: 'user_id,company_name' }
+    );
+  } catch (err) {
+    console.warn('Supabase watchlist sync failed:', err);
+  }
+}
+
+export async function syncWithSupabase(userId) {
+  setActiveSupabaseUser(userId);
+  if (!supabase || !userId) {
+    return {
+      applications: getApplications(),
+      watchlistChecks: getWatchlistChecks(),
+    };
+  }
+
+  const localApps = getApplications();
+  const localChecks = getWatchlistChecks();
+
+  const [{ data: remoteApps }, { data: remoteChecks }] = await Promise.all([
+    supabase.from('applications').select('*').eq('user_id', userId),
+    supabase.from('watchlist_checks').select('*').eq('user_id', userId),
+  ]);
+
+  const mergedApps = { ...localApps };
+  if (Array.isArray(remoteApps)) {
+    for (const row of remoteApps) {
+      const local = mergedApps[row.job_id];
+      const remoteUpdated = row.updated_at || '';
+      const localUpdated = local?.updated_at || '';
+      if (!local || remoteUpdated >= localUpdated) {
+        mergedApps[row.job_id] = {
+          status: row.status,
+          clicked_at: row.clicked_at,
+          updated_at: row.updated_at,
+          notes: row.notes || '',
+          jobSnapshot: row.job_snapshot || local?.jobSnapshot || null,
+        };
+      }
+    }
+  }
+
+  // Push any local-only or newer local records up to Supabase
+  const remoteAppIds = new Set((remoteApps || []).map((r) => r.job_id));
+  for (const [jobId, rec] of Object.entries(localApps)) {
+    const remoteRow = (remoteApps || []).find((r) => r.job_id === jobId);
+    if (!remoteAppIds.has(jobId) || (rec.updated_at || '') > (remoteRow?.updated_at || '')) {
+      pushApplicationToSupabase(jobId, rec);
+    }
+  }
+
+  const mergedChecks = { ...localChecks };
+  if (Array.isArray(remoteChecks)) {
+    for (const row of remoteChecks) {
+      const local = mergedChecks[row.company_name];
+      if (!local || (row.last_checked_at || '') >= (local.last_checked_at || '')) {
+        mergedChecks[row.company_name] = { last_checked_at: row.last_checked_at };
+      }
+    }
+  }
+
+  const remoteCheckNames = new Set((remoteChecks || []).map((r) => r.company_name));
+  for (const [name, rec] of Object.entries(localChecks)) {
+    const remoteRow = (remoteChecks || []).find((r) => r.company_name === name);
+    if (!remoteCheckNames.has(name) || (rec.last_checked_at || '') > (remoteRow?.last_checked_at || '')) {
+      pushWatchlistToSupabase(name, rec.last_checked_at);
+    }
+  }
+
+  safeWrite(APPS_KEY, mergedApps);
+  safeWrite(WATCHLIST_KEY, mergedChecks);
+
+  return {
+    applications: mergedApps,
+    watchlistChecks: mergedChecks,
+  };
+}
+
 export function getApplications() {
   return safeRead(APPS_KEY, {});
 }
@@ -54,7 +169,7 @@ export function setJobStatus(job, status) {
   const prev = apps[job.id] || {};
   const now = new Date().toISOString();
 
-  apps[job.id] = {
+  const nextRecord = {
     ...prev,
     status,
     clicked_at: status === 'Clicked Apply' ? prev.clicked_at || now : prev.clicked_at || null,
@@ -63,7 +178,9 @@ export function setJobStatus(job, status) {
     jobSnapshot: buildSnapshot(job),
   };
 
+  apps[job.id] = nextRecord;
   safeWrite(APPS_KEY, apps);
+  pushApplicationToSupabase(job.id, nextRecord);
   return { ...apps };
 }
 
@@ -72,7 +189,7 @@ export function recordApplyClick(job) {
   const prev = apps[job.id] || {};
   const now = new Date().toISOString();
 
-  apps[job.id] = {
+  const nextRecord = {
     ...prev,
     status: 'Clicked Apply',
     clicked_at: now,
@@ -81,7 +198,9 @@ export function recordApplyClick(job) {
     jobSnapshot: buildSnapshot(job),
   };
 
+  apps[job.id] = nextRecord;
   safeWrite(APPS_KEY, apps);
+  pushApplicationToSupabase(job.id, nextRecord);
   return { ...apps };
 }
 
@@ -90,7 +209,7 @@ export function setJobNotes(job, notes) {
   const prev = apps[job.id] || {};
   const now = new Date().toISOString();
 
-  apps[job.id] = {
+  const nextRecord = {
     ...prev,
     status: prev.status || 'Saved',
     clicked_at: prev.clicked_at || null,
@@ -99,7 +218,9 @@ export function setJobNotes(job, notes) {
     jobSnapshot: buildSnapshot(job),
   };
 
+  apps[job.id] = nextRecord;
   safeWrite(APPS_KEY, apps);
+  pushApplicationToSupabase(job.id, nextRecord);
   return { ...apps };
 }
 
@@ -109,10 +230,10 @@ export function getWatchlistChecks() {
 
 export function markWatchlistChecked(companyName) {
   const checks = getWatchlistChecks();
-  checks[companyName] = {
-    last_checked_at: new Date().toISOString(),
-  };
+  const now = new Date().toISOString();
+  checks[companyName] = { last_checked_at: now };
   safeWrite(WATCHLIST_KEY, checks);
+  pushWatchlistToSupabase(companyName, now);
   return { ...checks };
 }
 
