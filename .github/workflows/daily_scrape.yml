@@ -1,0 +1,38 @@
+name: Daily ATS Job Scrape
+
+on:
+  schedule:
+    - cron: '30 2 * * *'   # 8:00 AM IST
+    - cron: '30 14 * * *'  # 8:00 PM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-jobs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Multi-ATS Job Scraper
+        run: python scripts/scrape_jobs.py
+
+      - name: Commit and push updated job data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/jobs.json public/data/scrape_meta.json public/data/manual_watchlist.json
+          if git diff --staged --quiet; then
+            echo "No job data changes to commit."
+          else
+            git commit -m "chore(data): update scraped India jobs"
+            git push
+          fi
