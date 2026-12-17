@@ -259,7 +259,8 @@ export function addCustomWatchlistCompany(company) {
     {
       name: company.name.trim(),
       careers_url: company.careers_url.trim(),
-      domain_focus: company.domain_focus.length ? company.domain_focus : ['General'],
+      domain_focus: company.domain_focus.length ? company.domain_focus : ['Other Early-Career'],
+      industry: company.industry || 'SaaS & Enterprise Tech',
       reason: 'custom-added',
     },
     ...current,
@@ -275,6 +276,7 @@ export function exportBackupData() {
       exported_at: new Date().toISOString(),
       applications: getApplications(),
       watchlist_checks: getWatchlistChecks(),
+      custom_watchlist: getCustomWatchlist(),
     },
     null,
     2
@@ -297,11 +299,24 @@ export function importBackupData(jsonText) {
       ? { ...getWatchlistChecks(), ...parsed.watchlist_checks }
       : getWatchlistChecks();
 
+  let nextCustom = getCustomWatchlist();
+  if (Array.isArray(parsed.custom_watchlist)) {
+    const seen = new Set(nextCustom.map((c) => c.name.trim().toLowerCase()));
+    for (const item of parsed.custom_watchlist) {
+      if (item?.name && !seen.has(item.name.trim().toLowerCase())) {
+        seen.add(item.name.trim().toLowerCase());
+        nextCustom = [...nextCustom, item];
+      }
+    }
+    safeWrite(CUSTOM_WATCHLIST_KEY, nextCustom);
+  }
+
   safeWrite(APPS_KEY, nextApps);
   safeWrite(WATCHLIST_KEY, nextChecks);
 
   return {
     applications: nextApps,
     watchlistChecks: nextChecks,
+    customWatchlist: nextCustom,
   };
 }

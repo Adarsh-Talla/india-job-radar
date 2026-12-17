@@ -8,10 +8,33 @@ import EmptyState from './EmptyState';
 const DOMAIN_OPTIONS = [
   'All',
   'Product Management',
-  'Business Analytics & Strategy',
-  'Supply Chain & Operations',
-  'Finance',
+  'Strategy & Consulting',
+  'Business & Data Analytics',
+  'Finance & Markets',
+  'Supply Chain & Ops',
+  'Software, Tech & AI',
+  'Marketing & Growth',
+  'Sales & Business Dev',
+  'HR & People Ops',
+  'Admin, Support & General Mgmt',
+  'Other Early-Career',
 ];
+
+const INDUSTRY_OPTIONS = [
+  'Fintech & Banking',
+  'SaaS & Enterprise Tech',
+  'E-Commerce & Consumer',
+  'Supply Chain, Logistics & Manufacturing',
+  'Consulting, Analytics & Research',
+  'FMCG, Pharma & Healthcare',
+  'AI, Media & EdTech',
+];
+
+const DOMAIN_ALIASES = {
+  'Business & Data Analytics': ['Business & Data Analytics', 'Business Analytics & Strategy'],
+  'Finance & Markets': ['Finance & Markets', 'Finance'],
+  'Supply Chain & Ops': ['Supply Chain & Ops', 'Supply Chain & Operations'],
+};
 
 export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCompany }) {
   const [query, setQuery] = useState('');
@@ -21,6 +44,7 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
   const [newName, setNewName] = useState('');
   const [newUrl, setNewUrl] = useState('');
   const [newDomain, setNewDomain] = useState('Product Management');
+  const [newIndustry, setNewIndustry] = useState('SaaS & Enterprise Tech');
 
   function handleAddSubmit(e) {
     e.preventDefault();
@@ -29,6 +53,7 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
       name: newName.trim(),
       careers_url: newUrl.trim().startsWith('http') ? newUrl.trim() : `https://${newUrl.trim()}`,
       domain_focus: [newDomain],
+      industry: newIndustry,
     });
     setNewName('');
     setNewUrl('');
@@ -37,8 +62,9 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const acceptedDomains = DOMAIN_ALIASES[domain] || [domain];
     return watchlist.filter((item) => {
-      if (domain !== 'All' && !(item.domain_focus || []).includes(domain)) {
+      if (domain !== 'All' && !(item.domain_focus || []).some((d) => acceptedDomains.includes(d))) {
         return false;
       }
       if (onlyUnchecked && checks[item.name]?.last_checked_at) {
@@ -112,7 +138,7 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
         {showAddForm && (
           <form
             onSubmit={handleAddSubmit}
-            className="mt-3 grid grid-cols-1 gap-2.5 border-t border-slate-900/10 pt-3 dark:border-white/10 sm:grid-cols-4"
+            className="mt-3 grid grid-cols-1 gap-2.5 border-t border-slate-900/10 pt-3 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-5"
           >
             <input
               type="text"
@@ -131,6 +157,7 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
               className="glass-input rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:text-white"
             />
             <select
+              aria-label="Company Track"
               value={newDomain}
               onChange={(e) => setNewDomain(e.target.value)}
               className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
@@ -138,6 +165,18 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
               {DOMAIN_OPTIONS.filter((d) => d !== 'All').map((opt) => (
                 <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                   {opt}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Company Industry"
+              value={newIndustry}
+              onChange={(e) => setNewIndustry(e.target.value)}
+              className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+            >
+              {INDUSTRY_OPTIONS.map((ind) => (
+                <option key={ind} value={ind} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                  {ind}
                 </option>
               ))}
             </select>
@@ -198,6 +237,11 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
                         </span>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
+                        {item.industry && (
+                          <span className="rounded-full border border-indigo-500/25 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-200">
+                            {item.industry}
+                          </span>
+                        )}
                         {(item.domain_focus || []).map((dom) => (
                           <span
                             key={dom}

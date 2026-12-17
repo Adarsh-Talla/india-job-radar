@@ -694,7 +694,7 @@ def infer_industry(company: str, track: str) -> str:
         return "Supply Chain, Logistics & Manufacturing"
     if track in ("Strategy & Consulting",):
         return "Consulting, Analytics & Research"
-    return "SaaS & Technology"
+    return "SaaS & Enterprise Tech"
 
 
 def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dict[str, Any]], str]:
@@ -966,6 +966,10 @@ def main() -> None:
         if jid not in seen_ids:
             old_copy = dict(old_job)
             old_copy["is_active"] = False
+            if not old_copy.get("industry"):
+                old_copy["industry"] = infer_industry(
+                    old_copy.get("company", ""), old_copy.get("track", "")
+                )
             expired_jobs.append(old_copy)
 
     all_jobs = fresh_jobs + expired_jobs

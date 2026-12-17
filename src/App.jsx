@@ -333,6 +333,12 @@ export default function App() {
     return items;
   }, [applications, jobsById]);
 
+  useEffect(() => {
+    if (!loading && jobs.length > 0 && trackFilter !== 'All' && !visibleCategories.includes(trackFilter)) {
+      setTrackFilter('All');
+    }
+  }, [loading, jobs.length, trackFilter, visibleCategories]);
+
   function handleApplyClick(job) {
     setApplications(recordApplyClick(job));
   }
@@ -375,6 +381,9 @@ export default function App() {
         const res = importBackupData(String(reader.result || ''));
         setApplications(res.applications);
         setWatchlistChecks(res.watchlistChecks);
+        if (res.customWatchlist) {
+          setCustomWatchlist(res.customWatchlist);
+        }
         setBackupNotice('Backup imported.');
       } catch (err) {
         setBackupNotice(`Import failed: ${err.message}`);
