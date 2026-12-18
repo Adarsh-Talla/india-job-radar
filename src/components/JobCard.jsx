@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, MapPin, Clock, StickyNote, AlertCircle, Check, Link2, Bookmark } from 'lucide-react';
+import { ExternalLink, MapPin, Calendar, StickyNote, AlertCircle, Check, Link2, Bookmark } from 'lucide-react';
 import { JOB_STATUSES } from '../services/storage';
-import { formatRelativeTime, formatShortDate } from '../utils/time';
+import { formatShortDate } from '../utils/time';
+import { formatPostedDate } from '../utils/formatPostedDate';
 import CompanyAvatar from './CompanyAvatar';
 
 const TRACK_COLORS = {
@@ -28,6 +29,17 @@ const TRACK_COLORS = {
     'border-slate-500/25 bg-slate-500/10 text-slate-700 dark:border-slate-400/25 dark:bg-slate-400/15 dark:text-slate-200',
   'Other Early-Career':
     'border-slate-900/10 bg-slate-900/5 text-slate-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-300',
+};
+
+const FRESHER_SIGNAL_STYLES = {
+  'Campus / 2027':
+    'border-violet-500/35 bg-violet-500/15 text-violet-700 dark:border-violet-400/35 dark:bg-violet-400/20 dark:text-violet-200',
+  Internship:
+    'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-400/20 dark:text-emerald-200',
+  'Trainee / GET':
+    'border-sky-500/35 bg-sky-500/15 text-sky-700 dark:border-sky-400/35 dark:bg-sky-400/20 dark:text-sky-200',
+  'Entry-Level':
+    'border-teal-500/35 bg-teal-500/15 text-teal-700 dark:border-teal-400/35 dark:bg-teal-400/20 dark:text-teal-200',
 };
 
 const STATUS_COLORS = {
@@ -66,13 +78,18 @@ export default function JobCard({
   const clickedAt = tracker?.clicked_at;
   const isSaved = status === 'Saved';
   const skills = Array.isArray(job.skills) ? job.skills.slice(0, 4) : [];
+  const signalStyle = FRESHER_SIGNAL_STYLES[job.fresher_signal];
+  const postedInfo = formatPostedDate(job.posted_at);
 
   function handleCopyLink() {
     if (navigator.clipboard && job.apply_url) {
-      navigator.clipboard.writeText(job.apply_url).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-      });
+      navigator.clipboard
+        .writeText(job.apply_url)
+        .then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        })
+        .catch(() => {});
     }
   }
 
@@ -152,6 +169,11 @@ export default function JobCard({
               <span className="rounded-full border border-slate-900/10 bg-white/60 px-2.5 py-0.5 font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
                 {job.experience_level}
               </span>
+              {signalStyle && (
+                <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${signalStyle}`}>
+                  {job.fresher_signal}
+                </span>
+              )}
               <span className="rounded-full border border-slate-900/10 bg-white/40 px-2.5 py-0.5 font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
                 {job.work_mode}
               </span>
@@ -159,10 +181,15 @@ export default function JobCard({
                 <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" strokeWidth={1.75} />
                 {job.location}
               </span>
-              <span className="inline-flex items-center gap-1 text-slate-400 tabular-nums dark:text-slate-500">
-                <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                Seen {formatRelativeTime(job.first_seen_at)}
-              </span>
+              {postedInfo && (
+                <span
+                  title={postedInfo.fullDate}
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-900/10 bg-white/40 px-2.5 py-0.5 font-medium text-slate-500 tabular-nums dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400"
+                >
+                  <Calendar className="h-3 w-3" strokeWidth={1.75} />
+                  {postedInfo.label}
+                </span>
+              )}
             </div>
 
             {skills.length > 0 && (

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, ExternalLink, MapPin, Clock, Briefcase, Layers, AlertCircle, Link2, Check } from 'lucide-react';
+import { X, ExternalLink, MapPin, Calendar, Briefcase, Layers, AlertCircle, Link2, Check } from 'lucide-react';
 import { JOB_STATUSES } from '../services/storage';
-import { formatRelativeTime, formatShortDate } from '../utils/time';
+import { formatShortDate } from '../utils/time';
+import { formatPostedDate } from '../utils/formatPostedDate';
 import CompanyAvatar from './CompanyAvatar';
 
 export default function JobDetailDrawer({
@@ -26,16 +27,20 @@ export default function JobDetailDrawer({
 
   function handleCopyLink() {
     if (navigator.clipboard && job?.apply_url) {
-      navigator.clipboard.writeText(job.apply_url).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-      });
+      navigator.clipboard
+        .writeText(job.apply_url)
+        .then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        })
+        .catch(() => {});
     }
   }
 
   const status = tracker?.status || 'New';
   const notes = tracker?.notes || '';
   const clickedAt = tracker?.clicked_at;
+  const postedInfo = job ? formatPostedDate(job.posted_at) : null;
 
   return (
     <AnimatePresence>
@@ -102,10 +107,13 @@ export default function JobDetailDrawer({
                 </p>
                 <p className="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-100">
                   {job.experience_level}
+                  {job.fresher_signal && job.fresher_signal !== job.experience_level
+                    ? ` · ${job.fresher_signal}`
+                    : ''}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-900/10 bg-white/50 p-3 dark:border-white/10 dark:bg-white/[0.04]">
+              <div className={`rounded-xl border border-slate-900/10 bg-white/50 p-3 dark:border-white/10 dark:bg-white/[0.04] ${postedInfo ? '' : 'col-span-2'}`}>
                 <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
                   <MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />
                   Location
@@ -115,15 +123,20 @@ export default function JobDetailDrawer({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-900/10 bg-white/50 p-3 dark:border-white/10 dark:bg-white/[0.04]">
-                <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                  <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  First Seen
-                </p>
-                <p className="mt-1 text-xs font-semibold text-slate-800 tabular-nums dark:text-slate-100">
-                  {formatRelativeTime(job.first_seen_at)}
-                </p>
-              </div>
+              {postedInfo && (
+                <div className="rounded-xl border border-slate-900/10 bg-white/50 p-3 dark:border-white/10 dark:bg-white/[0.04]">
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    Posted
+                  </p>
+                  <p
+                    title={postedInfo.label}
+                    className="mt-1 text-xs font-semibold text-slate-800 tabular-nums dark:text-slate-100"
+                  >
+                    Posted: {postedInfo.fullDate}
+                  </p>
+                </div>
+              )}
             </div>
 
             {Array.isArray(job.skills) && job.skills.length > 0 && (
