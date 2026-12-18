@@ -1,5 +1,26 @@
 [
   {
+    "id": "workday_pwc-india_Senior-Associate_524261WD",
+    "company": "PwC India",
+    "ats": "workday",
+    "title": "Associate",
+    "track": "Strategy & Consulting",
+    "industry": "Consulting, Analytics & Research",
+    "skills": [
+      "React"
+    ],
+    "jd_snippet": "Line of Service Advisory Industry/Sector Not Applicable Specialism Guidewire Management Level Associate Job Description & Summary A career in our Emerging Solution Architecture practice, within Enterprise Architect services, will provide you with the opportunity to bring our clients a competitive advantage through defining their technology objectives, assessing solution options, and devising architectural solutions…",
+    "experience_level": "Fresher (0-1 yr)",
+    "fresher_signal": "Internship",
+    "location": "Kolkata Y-14",
+    "work_mode": "On-site",
+    "apply_url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Kolkata-Y-14/Senior-Associate_524261WD",
+    "posted_at": "Posted 30+ Days Ago",
+    "first_seen_at": "2026-12-18T16:29:32Z",
+    "last_seen_at": "2026-12-18T16:29:32Z",
+    "is_active": true
+  },
+  {
     "id": "lever_paytm_e3c540e6-83f6-442e-a8ad-4943d0e49aba",
     "company": "Paytm",
     "ats": "lever",
