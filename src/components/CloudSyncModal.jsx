@@ -33,23 +33,33 @@ export default function CloudSyncModal({ isOpen, onClose, user }) {
   async function handlePasswordAuth(e, isSignUp = false) {
     e.preventDefault();
     if (!supabase) return;
+    if (!email.trim() || password.length < 6) {
+      setError('Please enter a valid email and a password of at least 6 characters.');
+      return;
+    }
     setBusy(true);
     setError('');
     setMessage('');
     const redirectUrl = new URL('./', window.location.href).href;
     const fn = isSignUp
       ? supabase.auth.signUp({
-          email,
+          email: email.trim(),
           password,
           options: { emailRedirectTo: redirectUrl },
         })
-      : supabase.auth.signInWithPassword({ email, password });
-    const { error: err } = await fn;
+      : supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error: err } = await fn;
     setBusy(false);
     if (err) {
       setError(err.message);
     } else if (isSignUp) {
-      setMessage('Account created! Check your email if confirmation is enabled.');
+      if (data?.session) {
+        onClose();
+      } else if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setError('An account with this email already exists. Click Sign In instead.');
+      } else {
+        setMessage('Account created! Check your email to confirm your account.');
+      }
     } else {
       onClose();
     }
@@ -121,7 +131,11 @@ export default function CloudSyncModal({ isOpen, onClose, user }) {
                 <div className="flex gap-1.5 rounded-xl border border-slate-900/10 bg-slate-900/5 p-1 text-xs font-semibold dark:border-white/10 dark:bg-white/[0.04]">
                   <button
                     type="button"
-                    onClick={() => setMode('magic')}
+                    onClick={() => {
+                      setMode('magic');
+                      setError('');
+                      setMessage('');
+                    }}
                     className={`flex-1 rounded-lg py-1.5 transition ${
                       mode === 'magic'
                         ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white'
@@ -132,7 +146,11 @@ export default function CloudSyncModal({ isOpen, onClose, user }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setMode('password')}
+                    onClick={() => {
+                      setMode('password');
+                      setError('');
+                      setMessage('');
+                    }}
                     className={`flex-1 rounded-lg py-1.5 transition ${
                       mode === 'password'
                         ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white'
