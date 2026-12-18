@@ -16,6 +16,7 @@ import json
 import re
 import shutil
 import ssl
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -265,17 +266,30 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
 ]
 
 SENIOR_TITLE_RE = re.compile(
-    r"\b(senior|sr\.?|staff|principal|lead|team\s+lead|tech\s+lead|director|"
-    r"vp|vice\s+president|head\s+of|architect|partner|chief|deputy|supervisor|"
-    r"superintendent|avp|svp|evp|distinguished|fellow|iii|iv|v|ii|"
-    r"sde[\s-]*(?:2|3|ii|iii)|l[3-9]|level\s*[2-9]|band\s*[6-9]|"
-    r"manager\s+[2-9]|specialist\s+[2-9]|consultant\s+[2-9])\b",
+    r"\b("
+    r"senior|sr\.?|staff|principal|lead|team\s+lead|tech\s+lead|director|"
+    r"vp|vice\s+president|avp|svp|evp|agm|dgm|gm|general\s+manager|head\s+of|"
+    r"chief|partner|architect|deputy|supervisor|superintendent|"
+    r"product\s+owner|scrum\s+master|agile\s+coach|"
+    r"mid[\s-]+level|mid[\s-]+senior|experienced|lateral|"
+    r"specialist\s+ii|analyst\s+ii|engineer\s+ii|"
+    r"sde[\s-]*(?:2|3|ii|iii)|mts[\s-]*2|ic[3-5]|l[3-6]|"
+    r"level\s*[23]|band\s*[67]|ii|iii|iv|v|"
+    r"manager\s+[2-9]|specialist\s+[2-9]|consultant\s+[2-9]"
+    r")\b",
     re.IGNORECASE,
 )
 
 ALLOWED_MANAGER_RE = re.compile(
-    r"(associate product manager|assistant manager|management trainee|"
-    r"program manager\s*\(?\s*(?:get|graduate))",
+    r"\b("
+    r"associate\s+product\s+manager|assistant\s+manager|junior\s+product\s+manager|"
+    r"management\s+trainee|campus|graduate|get"
+    r")\b",
+    re.IGNORECASE,
+)
+
+ALLOWED_CONSULTANT_RE = re.compile(
+    r"\b(associate|junior|intern|trainee|graduate|campus)\b",
     re.IGNORECASE,
 )
 
@@ -285,27 +299,99 @@ SENIOR_JD_META_RE = re.compile(
     re.IGNORECASE,
 )
 
-EXP_CONTEXT_RE_1 = re.compile(
-    r"\b(?:minimum|min\.?|at\s+least|requires?|required|having|with|possess)\s+"
-    r"(?:of\s+)?(\d{1,2})\s*(?:\+|to|-|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b",
+PEOPLE_MGMT_RE = re.compile(
+    r"\b(direct\s+reports|manage\s+a\s+team\s+of|people\s+management\s+experience)\b",
     re.IGNORECASE,
 )
 
-EXP_CONTEXT_RE_2 = re.compile(
-    r"\b(\d{1,2})\s*(?:\+|to|-|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)(?:'|’s)?\s+"
-    r"(?:of\s+)?(?:[a-z]+\s+){0,3}(?:experience|exp)\b",
+MT_LDP_EXCEPTION_RE = re.compile(
+    r"\b(management\s+trainee|leadership\s+development\s+program|ldp)\b",
     re.IGNORECASE,
 )
 
-EXP_CONTEXT_RE_3 = re.compile(
-    r"\b(?:experience|exp)\s*[:\-–]?\s*(\d{1,2})\s*(?:\+|to|-|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b",
+BOILERPLATE_HISTORY_RE = re.compile(
+    r"(?:"
+    r"\bfor\s+over\s+\d+\s*\+?\s*(?:years?|yrs?)\b|"
+    r"\b\d+\s*\+?\s*(?:years?|yrs?)\s+of\s+(?:legacy|heritage|excellence|leadership|innovation)\b|"
+    r"\bfounded\s+\d+\s+(?:years?|yrs?)\s+ago\b|"
+    r"\bmore\s+than\s+\d+\s+(?:years?|yrs?)\s+in\s+business\b|"
+    r"\bcelebrating\s+\d+\s+(?:years?|yrs?)\b"
+    r")",
     re.IGNORECASE,
 )
 
-FRESHER_TAG_RE = re.compile(
-    r"\b(fresher|intern|internship|trainee|graduate|campus|entry[\s-]level|"
-    r"new\s+grad|0\s*[-–to]+\s*[12]\s*(?:years?|yrs?)|0\+\s*(?:years?|yrs?)|"
-    r"no\s+prior\s+experience)\b",
+WRITTEN_NUM_RE = re.compile(
+    r"\b(three|four|five|six|seven|eight|nine|ten)\b(?=\s*(?:\+|to|-|–|or\s+more)?\s*(?:\d+\s*)?(?:years?|yrs?))",
+    re.IGNORECASE,
+)
+WRITTEN_NUM_MAP = {
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+}
+
+EXP_RANGE_SCAN_RE = re.compile(
+    r"\b(\d{1,2})\s*(?:\+|to|-|–)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b"
+    r"|\b(?:exp|experience)\s*[:\-–]\s*(\d{1,2})\s*(?:\+|to|-|–)\s*(\d{1,2})\b",
+    re.IGNORECASE,
+)
+
+EXP_MIN_SCAN_RE = re.compile(
+    r"(?:"
+    r"\b(\d{1,2})\s*\+\s*(?:years?|yrs?)|"
+    r"\b(?:minimum|min\.?|at\s+least|minimum\s+of)\s+(\d{1,2})\s*\+?\s*(?:years?|yrs?)|"
+    r"\b(\d{1,2})\s+or\s+more\s+(?:years?|yrs?)|"
+    r"\b(?:experience\s+of|with)\s+(\d{1,2})\s*\+?\s*(?:years?|yrs?)\s*(?:of)?|"
+    r"\b(?:mba|b\.?\s*tech|post[\s-]+qualification|post[\s-]+mba)\s*(?:\+|of)?\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)|"
+    r"\b(\d{1,2})\s*(?:years?|yrs?)(?:'|’s)?\s+(?:of\s+)?(?:[a-z]+\s+){0,3}(?:experience|exp)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+CAMPUS_SIGNALS_RE = re.compile(
+    r"\b("
+    r"campus\s+hiring|campus\s+drive|campus\s+recruit|off[\s-]+campus|campus|"
+    r"2026\s+batch|2027\s+batch|2026\s*/\s*2027|2026\s*-\s*2027|"
+    r"batch\s+of\s+2026|batch\s+of\s+2027|class\s+of\s+2026|class\s+of\s+2027|"
+    r"graduating\s+in\s+2026|graduating\s+in\s+2027|graduating\s+2026|graduating\s+2027|"
+    r"new\s+grad|new\s+graduate|recent\s+graduate|university\s+grad|university\s+hiring|"
+    r"early\s+talent|early\s+careers|young\s+leaders|leadership\s+development\s+program|"
+    r"ldp|rotational\s+program"
+    r")\b",
+    re.IGNORECASE,
+)
+
+INTERN_SIGNALS_RE = re.compile(
+    r"\b("
+    r"summer\s+intern|winter\s+intern|internship|intern|co[\s-]+op|"
+    r"apprenticeship|apprentice"
+    r")\b",
+    re.IGNORECASE,
+)
+
+TRAINEE_SIGNALS_RE = re.compile(
+    r"\b("
+    r"management\s+trainee|graduate\s+engineer\s+trainee|post\s+graduate\s+engineer\s+trainee|"
+    r"industrial\s+trainee|graduate\s+trainee|analyst\s+trainee|associate\s+trainee|"
+    r"graduate\s+analyst|pget|trainee"
+    r")\b",
+    re.IGNORECASE,
+)
+
+TITLE_ONLY_GET_RE = re.compile(r"\bget\b", re.IGNORECASE)
+
+ENTRY_SIGNALS_RE = re.compile(
+    r"\b("
+    r"freshers|fresher|entry[\s-]+level|"
+    r"0\s*[-–]\s*1\s*(?:year|yr)|0\s+to\s+1\s+(?:year|yr)|0\+\s*(?:years?|yrs?)|"
+    r"no\s+prior\s+experience|sde[\s-]*1|sde1|"
+    r"associate\s+product\s+manager|apm|junior|jr\.?"
+    r")\b",
     re.IGNORECASE,
 )
 
@@ -443,40 +529,106 @@ def classify_track(title: str, jd_text: str) -> str:
 
 
 def passes_title_experience_filter(title: str) -> bool:
-    """Fast title-only check before making optional detail API requests."""
-    if SENIOR_TITLE_RE.search(title):
+    """Strict title-only check before making optional detail API requests."""
+    norm = title.replace("_", " ")
+    if SENIOR_TITLE_RE.search(norm):
         return False
-    if re.search(r"\bmanager\b", title, re.IGNORECASE):
-        if not ALLOWED_MANAGER_RE.search(title):
+    if re.search(r"\bmanager\b", norm, re.IGNORECASE):
+        if not ALLOWED_MANAGER_RE.search(norm):
+            return False
+    if re.search(r"\bconsultant\b", norm, re.IGNORECASE):
+        if not ALLOWED_CONSULTANT_RE.search(norm):
             return False
     return True
 
 
-def passes_experience_filter(title: str, jd_text: str) -> tuple[bool, str]:
+def detect_definitive_fresher(title: str, jd_text: str) -> str | None:
     """
-    Strict exclusion-based 0-2 years filter.
-    Returns (passes, experience_tag).
+    Detect high-confidence fresher, campus 2026/2027, internship, trainee, or entry-level signals.
+    Returns fresher_signal label or None.
+    """
+    norm_title = title.replace("_", " ")
+    combined = f"{norm_title} {jd_text[:2500]}".strip()
+    if CAMPUS_SIGNALS_RE.search(combined):
+        return "Campus / 2027"
+    if INTERN_SIGNALS_RE.search(combined):
+        return "Internship"
+    if TRAINEE_SIGNALS_RE.search(combined) or TITLE_ONLY_GET_RE.search(norm_title):
+        return "Trainee / GET"
+    # Check junior/jr. primarily on title to avoid JD phrases like "mentor junior engineers"
+    if ENTRY_SIGNALS_RE.search(norm_title) or re.search(
+        r"\b(freshers|fresher|entry[\s-]+level|0\s*[-–]\s*1\s*(?:year|yr)|0\s+to\s+1\s+(?:year|yr)|0\+\s*(?:years?|yrs?)|no\s+prior\s+experience|sde[\s-]*1|sde1|associate\s+product\s+manager|apm)\b",
+        jd_text[:2000],
+        re.IGNORECASE,
+    ):
+        return "Entry-Level"
+    return None
+
+
+def extract_required_years(title: str, jd_text: str) -> tuple[bool, str]:
+    """
+    Scan title and JD text for experience requirements >= 3 years (or max >= 5)
+    and senior people-management signals after stripping company-history boilerplate.
+    Returns (passes, rejection_reason).
+    """
+    combined = f"{title.replace('_', ' ')} {jd_text}".strip()
+    if SENIOR_JD_META_RE.search(combined):
+        return False, "exp_3plus_years"
+
+    if PEOPLE_MGMT_RE.search(combined) and not MT_LDP_EXCEPTION_RE.search(combined):
+        return False, "exp_3plus_years"
+
+    cleaned = BOILERPLATE_HISTORY_RE.sub(" ", combined)
+    cleaned = WRITTEN_NUM_RE.sub(lambda m: WRITTEN_NUM_MAP[m.group(1).lower()], cleaned)
+
+    for m in EXP_RANGE_SCAN_RE.finditer(cleaned):
+        low_s = m.group(1) or m.group(3)
+        high_s = m.group(2) or m.group(4)
+        low = int(low_s)
+        high = int(high_s)
+        if low >= 3 or high >= 5:
+            return False, "exp_3plus_years"
+
+    for m in EXP_MIN_SCAN_RE.finditer(cleaned):
+        val = next((int(g) for g in m.groups() if g is not None), None)
+        if val is not None and 3 <= val <= 30:
+            return False, "exp_3plus_years"
+
+    return True, ""
+
+
+def evaluate_job_eligibility(
+    title: str,
+    jd_text: str,
+) -> tuple[bool, str, str, str]:
+    """
+    Evaluate title, empty-JD guard, and 0-2 yr experience constraints.
+    Returns (passes, experience_level, fresher_signal, rejection_reason).
     """
     if not passes_title_experience_filter(title):
-        return False, ""
+        return False, "", "", "senior_title"
 
-    if SENIOR_JD_META_RE.search(jd_text):
-        return False, ""
+    clean_jd = re.sub(r"\s+", " ", jd_text or "").strip()
+    title_fresher = detect_definitive_fresher(title, "")
 
-    # Scan title + JD for explicit 3+ years or 2-5+ years requirements
-    combined_exp_text = f"{title} {jd_text}"
-    for regex in (EXP_CONTEXT_RE_1, EXP_CONTEXT_RE_2, EXP_CONTEXT_RE_3):
-        for match in regex.finditer(combined_exp_text):
-            low = int(match.group(1))
-            high = int(match.group(2)) if match.group(2) else None
-            if 3 <= low <= 25:
-                return False, ""
-            if high is not None and low >= 2 and high >= 5:
-                return False, ""
+    if len(clean_jd) < 80 and not title_fresher:
+        return False, "", "", "empty_jd_guard"
 
-    if FRESHER_TAG_RE.search(title) or FRESHER_TAG_RE.search(jd_text[:1500]):
-        return True, "Fresher (0-1 yr)"
-    return True, "Early Career (0-2 yrs)"
+    passes_years, reason = extract_required_years(title, clean_jd)
+    if not passes_years:
+        return False, "", "", reason
+
+    signal = title_fresher or detect_definitive_fresher(title, clean_jd)
+    if signal:
+        return True, "Fresher (0-1 yr)", signal, ""
+
+    return True, "Early Career (0-2 yrs)", "Early Career (0-2 yrs)", ""
+
+
+def passes_experience_filter(title: str, jd_text: str) -> tuple[bool, str]:
+    """Backward-compatible wrapper returning (passes, experience_tag)."""
+    ok, exp_tag, _, _ = evaluate_job_eligibility(title, jd_text)
+    return ok, exp_tag
 
 
 # ---------------------------------------------------------------------------
@@ -671,14 +823,14 @@ def fetch_workday(
             bullets = " ".join(j.get("bulletFields") or [])
             jd_text = bullets
 
-            # Fetch Workday detail JSON for India + non-senior title candidates (capped at 10 per tenant)
+            # Fetch Workday detail JSON for India + non-senior title candidates (capped at 30 per tenant)
             if ext_path and is_india_location(loc) and passes_title_experience_filter(title):
                 stable_id = f"workday_{comp_slug}_{raw_id}"
                 cached = (existing_by_id or {}).get(stable_id)
                 cached_snip = (cached or {}).get("jd_snippet") or ""
-                if len(cached_snip) >= 60:
+                if len(cached_snip) >= 80:
                     jd_text = f"{bullets} {cached_snip}".strip()
-                elif details_fetched < 10:
+                elif details_fetched < 30:
                     try:
                         details_fetched += 1
                         time.sleep(0.15)
@@ -963,6 +1115,8 @@ def scrape_company(
     company: dict[str, Any],
     run_ts: str,
     existing_by_id: dict[str, dict[str, Any]] | None = None,
+    audit: dict[str, int] | None = None,
+    audit_lock: threading.Lock | None = None,
 ) -> tuple[bool, list[dict[str, Any]], str]:
     """Fetch and filter jobs for a single company, isolating errors."""
     name = company["name"]
@@ -981,6 +1135,15 @@ def scrape_company(
     except Exception as exc:
         return False, [], str(exc)
 
+    def _bump(key: str) -> None:
+        if audit is None:
+            return
+        if audit_lock:
+            with audit_lock:
+                audit[key] = audit.get(key, 0) + 1
+        else:
+            audit[key] = audit.get(key, 0) + 1
+
     company_slug = slugify(name)
     matched: list[dict[str, Any]] = []
     for item in raw_jobs:
@@ -994,14 +1157,14 @@ def scrape_company(
         if not is_india_location(location):
             continue
 
-        track = classify_track(title, jd_text)
-        if not track:
-            continue
+        _bump("total_fetched")
 
-        passes_exp, exp_tag = passes_experience_filter(title, jd_text)
+        passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(title, jd_text)
         if not passes_exp:
+            _bump(f"rejected_{reject_reason}")
             continue
 
+        track = classify_track(title, jd_text)
         job_id = item["raw_id"] or slugify(title)
         stable_id = f"{ats}_{company_slug}_{job_id}"
         work_mode = detect_work_mode(location, title, jd_text)
@@ -1017,6 +1180,7 @@ def scrape_company(
                 "skills": extract_skills(title, jd_text),
                 "jd_snippet": make_jd_snippet(jd_text),
                 "experience_level": exp_tag,
+                "fresher_signal": fresher_signal,
                 "location": location,
                 "work_mode": work_mode,
                 "apply_url": apply_url,
@@ -1061,6 +1225,7 @@ def normalize_remote_feed_job(
     jd_text: str,
     posted_at: str,
     run_ts: str,
+    audit: dict[str, int] | None = None,
 ) -> dict[str, Any] | None:
     title = title.strip()
     location = (location or "Worldwide").strip()
@@ -1069,8 +1234,13 @@ def normalize_remote_feed_job(
         return None
     if not is_remote_apac_or_india(location):
         return None
-    passes_exp, exp_tag = passes_experience_filter(title, jd_text)
+    if audit is not None:
+        audit["total_fetched"] = audit.get("total_fetched", 0) + 1
+    passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(title, jd_text)
     if not passes_exp:
+        if audit is not None:
+            key = f"rejected_{reject_reason}"
+            audit[key] = audit.get(key, 0) + 1
         return None
     track = classify_track(title, jd_text)
     work_mode = "Remote"
@@ -1084,6 +1254,7 @@ def normalize_remote_feed_job(
         "skills": extract_skills(title, jd_text),
         "jd_snippet": make_jd_snippet(jd_text),
         "experience_level": exp_tag,
+        "fresher_signal": fresher_signal,
         "location": location,
         "work_mode": work_mode,
         "apply_url": apply_url,
@@ -1094,7 +1265,7 @@ def normalize_remote_feed_job(
     }
 
 
-def fetch_remotive_jobs(run_ts: str) -> list[dict[str, Any]]:
+def fetch_remotive_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dict[str, Any]]:
     matched: list[dict[str, Any]] = []
     try:
         _, data = http_json("https://remotive.com/api/remote-jobs")
@@ -1109,6 +1280,7 @@ def fetch_remotive_jobs(run_ts: str) -> list[dict[str, Any]]:
                 strip_html(item.get("description") or ""),
                 item.get("publication_date") or "",
                 run_ts,
+                audit,
             )
             if job:
                 matched.append(job)
@@ -1118,7 +1290,7 @@ def fetch_remotive_jobs(run_ts: str) -> list[dict[str, Any]]:
     return matched
 
 
-def fetch_jobicy_jobs(run_ts: str) -> list[dict[str, Any]]:
+def fetch_jobicy_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dict[str, Any]]:
     matched: list[dict[str, Any]] = []
     try:
         _, data = http_json("https://jobicy.com/api/v2/remote-jobs?count=50")
@@ -1133,6 +1305,7 @@ def fetch_jobicy_jobs(run_ts: str) -> list[dict[str, Any]]:
                 strip_html(item.get("jobDescription") or item.get("jobExcerpt") or ""),
                 item.get("pubDate") or "",
                 run_ts,
+                audit,
             )
             if job:
                 matched.append(job)
@@ -1142,7 +1315,7 @@ def fetch_jobicy_jobs(run_ts: str) -> list[dict[str, Any]]:
     return matched
 
 
-def fetch_wwr_jobs(run_ts: str) -> list[dict[str, Any]]:
+def fetch_wwr_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dict[str, Any]]:
     matched: list[dict[str, Any]] = []
     try:
         xml_raw = http_text("https://weworkremotely.com/remote-jobs.rss")
@@ -1168,6 +1341,7 @@ def fetch_wwr_jobs(run_ts: str) -> list[dict[str, Any]]:
                 desc,
                 pub_date,
                 run_ts,
+                audit,
             )
             if job:
                 matched.append(job)
@@ -1177,12 +1351,34 @@ def fetch_wwr_jobs(run_ts: str) -> list[dict[str, Any]]:
     return matched
 
 
-def fetch_free_remote_feeds(run_ts: str) -> list[dict[str, Any]]:
+def fetch_free_remote_feeds(run_ts: str, audit: dict[str, int] | None = None) -> list[dict[str, Any]]:
     return (
-        fetch_remotive_jobs(run_ts)
-        + fetch_jobicy_jobs(run_ts)
-        + fetch_wwr_jobs(run_ts)
+        fetch_remotive_jobs(run_ts, audit)
+        + fetch_jobicy_jobs(run_ts, audit)
+        + fetch_wwr_jobs(run_ts, audit)
     )
+
+
+def sort_key_for_job(job: dict[str, Any]) -> tuple[str, int, str, float]:
+    """
+    Sort newest calendar day first, then rank fresher confidence:
+      3 = Campus / 2027 or Internship
+      2 = Fresher (0-1 yr) (Trainee / GET / Entry-Level)
+      1 = Early Career (0-2 yrs)
+    Tie-breaker: exact first_seen_at and posted_at descending.
+    """
+    first_seen = job.get("first_seen_at", "")
+    day_bucket = first_seen[:10]
+    signal = job.get("fresher_signal", "")
+    exp_lvl = job.get("experience_level", "")
+    if signal in ("Campus / 2027", "Internship"):
+        tier = 3
+    elif exp_lvl == "Fresher (0-1 yr)":
+        tier = 2
+    else:
+        tier = 1
+    posted_ts = parse_posted_at_ts(job.get("posted_at", ""), first_seen)
+    return (day_bucket, tier, first_seen, posted_ts)
 
 
 def main() -> None:
@@ -1204,6 +1400,13 @@ def main() -> None:
     failed_companies: set[str] = set()
     seen_ids: set[str] = set()
     fresh_jobs: list[dict[str, Any]] = []
+    audit: dict[str, int] = {
+        "total_fetched": 0,
+        "rejected_senior_title": 0,
+        "rejected_exp_3plus_years": 0,
+        "rejected_empty_jd_guard": 0,
+    }
+    audit_lock = threading.Lock()
 
     non_workday = [c for c in companies if c.get("ats") != "workday"]
     workday_comps = [c for c in companies if c.get("ats") == "workday"]
@@ -1228,7 +1431,10 @@ def main() -> None:
 
     print(f"Scraping live India jobs from {len(companies)} verified companies...")
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(scrape_company, comp, run_ts, existing_by_id): comp for comp in non_workday}
+        futures = {
+            pool.submit(scrape_company, comp, run_ts, existing_by_id, audit, audit_lock): comp
+            for comp in non_workday
+        }
         for fut in as_completed(futures):
             _process_future_result(futures[fut], fut.result())
 
@@ -1238,11 +1444,13 @@ def main() -> None:
         for idx, comp in enumerate(workday_comps):
             if idx > 0:
                 time.sleep(0.25)
-            wd_futures[wd_pool.submit(scrape_company, comp, run_ts, existing_by_id)] = comp
+            wd_futures[
+                wd_pool.submit(scrape_company, comp, run_ts, existing_by_id, audit, audit_lock)
+            ] = comp
         for fut in as_completed(wd_futures):
             _process_future_result(wd_futures[fut], fut.result())
 
-    for job in fetch_free_remote_feeds(run_ts):
+    for job in fetch_free_remote_feeds(run_ts, audit):
         jid = job["id"]
         if jid in seen_ids:
             continue
@@ -1251,10 +1459,10 @@ def main() -> None:
             job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
         fresh_jobs.append(job)
 
-    # Auto-expiry: preserve active jobs for transiently failed companies (e.g. HTTP 429),
-    # and mark jobs from succeeded companies that are no longer listed as is_active=False.
+    # Purge past leaks & auto-expire: re-run updated filters on all existing jobs
     expired_jobs: list[dict[str, Any]] = []
     preserved_on_error = 0
+    purged_leaks = 0
     for jid, old_job in existing_by_id.items():
         if jid not in seen_ids:
             old_copy = dict(old_job)
@@ -1262,33 +1470,34 @@ def main() -> None:
                 old_copy["industry"] = infer_industry(
                     old_copy.get("company", ""), old_copy.get("track", "")
                 )
-            passes_old, exp_tag_old = passes_experience_filter(
+            passes_old, exp_tag_old, sig_old, _ = evaluate_job_eligibility(
                 old_copy.get("title", ""), old_copy.get("jd_snippet", "")
             )
+            if not passes_old:
+                purged_leaks += 1
+                continue
             if (
-                passes_old
-                and old_copy.get("is_active")
+                old_copy.get("is_active")
                 and old_copy.get("company", "").lower() in failed_companies
             ):
                 old_copy["is_active"] = True
                 old_copy["experience_level"] = exp_tag_old
+                old_copy["fresher_signal"] = sig_old
                 fresh_jobs.append(old_copy)
                 preserved_on_error += 1
             else:
                 old_copy["is_active"] = False
+                old_copy["experience_level"] = exp_tag_old
+                old_copy["fresher_signal"] = sig_old
                 expired_jobs.append(old_copy)
 
     if preserved_on_error:
         print(f"Preserved {preserved_on_error} active jobs from rate-limited/transiently failed companies.")
+    if purged_leaks:
+        print(f"Purged {purged_leaks} previously leaked experienced/empty-JD jobs from history.")
 
     all_jobs = fresh_jobs + expired_jobs
-    all_jobs.sort(
-        key=lambda j: (
-            j.get("first_seen_at", ""),
-            parse_posted_at_ts(j.get("posted_at", ""), j.get("first_seen_at", "")),
-        ),
-        reverse=True,
-    )
+    all_jobs.sort(key=sort_key_for_job, reverse=True)
 
     JOBS_OUT.write_text(json.dumps(all_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -1303,23 +1512,46 @@ def main() -> None:
     if WATCHLIST_SRC.exists():
         shutil.copy2(WATCHLIST_SRC, WATCHLIST_OUT)
 
-    # Track breakdown
+    # Audit & breakdown
     track_counts: dict[str, int] = {}
     ats_counts: dict[str, int] = {}
+    signal_counts: dict[str, int] = {}
     for j in fresh_jobs:
         track_counts[j["track"]] = track_counts.get(j["track"], 0) + 1
         ats_counts[j["ats"]] = ats_counts.get(j["ats"], 0) + 1
+        sig = j.get("fresher_signal") or j.get("experience_level", "Early Career (0-2 yrs)")
+        signal_counts[sig] = signal_counts.get(sig, 0) + 1
 
-    print("\n" + "=" * 54)
+    total_rejected = (
+        audit["rejected_senior_title"]
+        + audit["rejected_exp_3plus_years"]
+        + audit["rejected_empty_jd_guard"]
+    )
+
+    print("\n" + "=" * 64)
     print(f"Companies Succeeded: {succeeded} | Failed: {failed}")
-    print(f"Active India Early-Career Jobs: {len(fresh_jobs)} (Expired retained: {len(expired_jobs)})")
-    print("-" * 54)
+    print(f"India/APAC Candidates Fetched: {audit['total_fetched']} | Kept Active: {len(fresh_jobs)} | Rejected: {total_rejected}")
+    print(
+        f"  Rejections -> senior_title: {audit['rejected_senior_title']} | "
+        f"exp_3plus_years: {audit['rejected_exp_3plus_years']} | "
+        f"empty_jd_guard: {audit['rejected_empty_jd_guard']}"
+    )
+    print(f"Expired Retained: {len(expired_jobs)} | Purged Leaks: {purged_leaks}")
+    print("-" * 64)
+    for sig_name in ("Campus / 2027", "Internship", "Trainee / GET", "Entry-Level", "Early Career (0-2 yrs)"):
+        print(f"  Signal | {sig_name:<26} : {signal_counts.get(sig_name, 0)}")
+    print("-" * 64)
     for tr, cnt in sorted(track_counts.items()):
-        print(f"  Track | {tr:<28} : {cnt}")
-    print("-" * 54)
+        print(f"  Track  | {tr:<26} : {cnt}")
+    print("-" * 64)
     for ats, cnt in sorted(ats_counts.items()):
-        print(f"  ATS   | {ats:<28} : {cnt}")
-    print("=" * 54)
+        print(f"  ATS    | {ats:<26} : {cnt}")
+    print("-" * 64)
+    print("Top 15 Kept Jobs (Sorted by Fresher Confidence):")
+    active_sorted = [j for j in all_jobs if j.get("is_active")]
+    for idx, j in enumerate(active_sorted[:15], 1):
+        print(f"  {idx:>2}. [{j.get('fresher_signal')}] {j['company']} — {j['title']} ({j['experience_level']})")
+    print("=" * 64)
 
 
 if __name__ == "__main__":
