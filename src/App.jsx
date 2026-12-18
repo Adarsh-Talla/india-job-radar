@@ -23,6 +23,7 @@ const JobDetailDrawer = lazy(() => import('./components/JobDetailDrawer'));
 const WatchlistTab = lazy(() => import('./components/WatchlistTab'));
 const CloudSyncModal = lazy(() => import('./components/CloudSyncModal'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
+const HiringPulse = lazy(() => import('./components/HiringPulse'));
 import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import {
   addCustomWatchlistCompany,
@@ -339,7 +340,7 @@ export default function App() {
       }
 
       if (q) {
-        const hay = `${job.company} ${job.title} ${job.location}`.toLowerCase();
+        const hay = `${job.company} ${job.title} ${job.location} ${(job.skills || []).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -447,6 +448,18 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen overflow-x-hidden bg-[#F5F5F7] text-slate-900 transition-colors duration-300 dark:bg-[#090A0F] dark:text-slate-100">
+        {/* Wallpaper-Through-Glass Hero Backdrop */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[440px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)]"
+          aria-hidden="true"
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}hero-bg.jpg`}
+            alt=""
+            className="h-full w-full object-cover object-center opacity-20 saturate-125 dark:opacity-55"
+          />
+        </div>
+
         {/* Ambient Aurora Orbs + Subtle SVG Noise */}
         <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
           <div className="animate-drift-slow absolute -left-32 -top-28 h-[460px] w-[460px] rounded-full bg-indigo-400/20 blur-[120px] dark:bg-indigo-500/[0.16]" />
@@ -612,6 +625,15 @@ export default function App() {
 
           {!loading && !loadError && activeTab === 'feed' && (
             <section>
+              <Suspense fallback={null}>
+                <HiringPulse
+                  jobs={jobs}
+                  onFilterCompany={(comp) => setSearchQuery(comp)}
+                  onFilterSkill={(skill) => setSearchQuery(skill)}
+                  onFilterCity={(city) => setCityFilter(city)}
+                />
+              </Suspense>
+
               {/* Frosted Filter Panel */}
               <div className="glass-panel mb-5 space-y-3.5 rounded-2xl p-4">
                 {/* Horizontally Scrollable Category Pill Strip + Chevrons + Quick-Jump Dropdown */}
@@ -805,6 +827,36 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              {trackFilter !== 'All' && (
+                <div className="glass-panel mb-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-slate-900/10 bg-[#090A0F] dark:border-white/15">
+                      <img
+                        src={`${import.meta.env.BASE_URL}empty-search.jpg`}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                        {trackFilter}
+                      </p>
+                      <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                        {filteredFeedJobs.length} matching early-career role{filteredFeedJobs.length === 1 ? '' : 's'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTrackFilter('All')}
+                    className="glass-input rounded-full px-3 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                  >
+                    Clear Track
+                  </button>
+                </div>
+              )}
 
               {filteredFeedJobs.length === 0 ? (
                 <EmptyState
