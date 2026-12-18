@@ -31,3 +31,28 @@ export function isWithinHours(isoString, hours) {
   if (Number.isNaN(ts)) return false;
   return Date.now() - ts <= hours * 3_600_000;
 }
+
+export function parsePostedTimestamp(postedAt, refIso) {
+  const raw = (postedAt || '').trim();
+  if (!raw) return 0;
+
+  const refMs = refIso && !Number.isNaN(new Date(refIso).getTime())
+    ? new Date(refIso).getTime()
+    : Date.now();
+
+  const lower = raw.toLowerCase();
+  if (lower.includes('posted today') || lower === 'today') {
+    return refMs;
+  }
+  if (lower.includes('posted yesterday') || lower === 'yesterday') {
+    return refMs - 86_400_000;
+  }
+  const match = lower.match(/posted\s+(\d+)\+?\s+days?\s+ago/);
+  if (match) {
+    const days = parseInt(match[1], 10) + (raw.includes('+') ? 1 : 0);
+    return refMs - days * 86_400_000;
+  }
+
+  const parsed = new Date(raw).getTime();
+  return Number.isNaN(parsed) ? 0 : parsed;
+}

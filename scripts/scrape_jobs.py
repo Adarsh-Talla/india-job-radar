@@ -20,7 +20,8 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -287,6 +288,54 @@ FRESHER_TAG_RE = re.compile(
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+WORKDAY_DAYS_AGO_RE = re.compile(r"posted\s+(\d+)\+?\s+days?\s+ago", re.IGNORECASE)
+
+
+def parse_posted_at_ts(posted_at: str, ref_iso: str = "") -> float:
+    """
+    Parse ISO-8601, RFC-2822, or Workday relative date strings
+    ('Posted Today', 'Posted Yesterday', 'Posted X Days Ago') into a UTC epoch timestamp.
+    """
+    raw = (posted_at or "").strip()
+    if not raw:
+        return 0.0
+
+    ref_dt = datetime.now(timezone.utc)
+    if ref_iso:
+        try:
+            ref_dt = datetime.fromisoformat(ref_iso.replace("Z", "+00:00"))
+        except Exception:
+            pass
+
+    lower = raw.lower()
+    if "posted today" in lower or lower == "today":
+        return ref_dt.timestamp()
+    if "posted yesterday" in lower or lower == "yesterday":
+        return (ref_dt - timedelta(days=1)).timestamp()
+    m = WORKDAY_DAYS_AGO_RE.search(lower)
+    if m:
+        days = int(m.group(1))
+        if "+" in raw:
+            days += 1
+        return (ref_dt - timedelta(days=days)).timestamp()
+
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    except Exception:
+        pass
+
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    except Exception:
+        return 0.0
 
 
 def strip_html(raw: str) -> str:
@@ -1009,7 +1058,13 @@ def main() -> None:
             expired_jobs.append(old_copy)
 
     all_jobs = fresh_jobs + expired_jobs
-    all_jobs.sort(key=lambda j: j.get("first_seen_at", ""), reverse=True)
+    all_jobs.sort(
+        key=lambda j: (
+            j.get("first_seen_at", ""),
+            parse_posted_at_ts(j.get("posted_at", ""), j.get("first_seen_at", "")),
+        ),
+        reverse=True,
+    )
 
     JOBS_OUT.write_text(json.dumps(all_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

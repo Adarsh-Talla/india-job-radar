@@ -40,7 +40,7 @@ import {
   setJobStatus,
   syncWithSupabase,
 } from './services/storage';
-import { isWithinHours } from './utils/time';
+import { isWithinHours, parsePostedTimestamp } from './utils/time';
 
 const THEME_KEY = 'india_job_tracker_theme_v1';
 const PREFS_KEY = 'india_job_tracker_prefs_v1';
@@ -80,6 +80,7 @@ const FRESHNESS_OPTIONS = [
 ];
 
 const WORK_MODE_OPTIONS = ['All', 'Remote', 'Hybrid', 'On-site'];
+const SORT_OPTIONS = ['Newest First', 'Recently Posted', 'Company A–Z'];
 
 const CITY_HUBS = [
   { label: 'All', keywords: [] },
@@ -134,6 +135,7 @@ export default function App() {
   const [expFilter, setExpFilter] = useState('All');
   const [freshnessFilter, setFreshnessFilter] = useState('All Active');
   const [workModeFilter, setWorkModeFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('Newest First');
   const [searchQuery, setSearchQuery] = useState('');
   const [hideAppliedIgnored, setHideAppliedIgnored] = useState(
     () => Boolean(loadSavedPrefs().hideAppliedIgnored)
@@ -322,7 +324,7 @@ export default function App() {
     const freshObj = FRESHNESS_OPTIONS.find((f) => f.label === freshnessFilter);
     const freshHours = freshObj ? freshObj.hours : null;
 
-    return jobs.filter((job) => {
+    const list = jobs.filter((job) => {
       if (!job.is_active) return false;
       if (trackFilter !== 'All' && job.track !== trackFilter) return false;
       if (industryFilter !== 'All' && job.industry !== industryFilter) return false;
@@ -346,6 +348,28 @@ export default function App() {
       }
       return true;
     });
+
+    if (sortBy === 'Company A–Z') {
+      list.sort((a, b) => (a.company || '').localeCompare(b.company || ''));
+    } else if (sortBy === 'Recently Posted') {
+      list.sort((a, b) => {
+        const tb = parsePostedTimestamp(b.posted_at, b.first_seen_at);
+        const ta = parsePostedTimestamp(a.posted_at, a.first_seen_at);
+        if (tb !== ta) return tb - ta;
+        return (b.first_seen_at || '').localeCompare(a.first_seen_at || '');
+      });
+    } else {
+      list.sort((a, b) => {
+        const fc = (b.first_seen_at || '').localeCompare(a.first_seen_at || '');
+        if (fc !== 0) return fc;
+        return (
+          parsePostedTimestamp(b.posted_at, b.first_seen_at) -
+          parsePostedTimestamp(a.posted_at, a.first_seen_at)
+        );
+      });
+    }
+
+    return list;
   }, [
     jobs,
     trackFilter,
@@ -354,6 +378,7 @@ export default function App() {
     expFilter,
     freshnessFilter,
     workModeFilter,
+    sortBy,
     searchQuery,
     hideAppliedIgnored,
     applications,
@@ -786,6 +811,19 @@ export default function App() {
                       {WORK_MODE_OPTIONS.map((opt) => (
                         <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                           {opt === 'All' ? 'Work Mode: All' : opt}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Sort jobs"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                    >
+                      {SORT_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                          Sort: {opt}
                         </option>
                       ))}
                     </select>
