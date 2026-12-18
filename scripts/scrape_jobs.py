@@ -265,8 +265,11 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
 ]
 
 SENIOR_TITLE_RE = re.compile(
-    r"\b(senior|sr\.?|staff|principal|lead|director|vp|vice president|"
-    r"head of|architect|partner|chief|iii|iv|v|svp|evp|avp|distinguished|fellow)\b",
+    r"\b(senior|sr\.?|staff|principal|lead|team\s+lead|tech\s+lead|director|"
+    r"vp|vice\s+president|head\s+of|architect|partner|chief|deputy|supervisor|"
+    r"superintendent|avp|svp|evp|distinguished|fellow|iii|iv|v|ii|"
+    r"sde[\s-]*(?:2|3|ii|iii)|l[3-9]|level\s*[2-9]|band\s*[6-9]|"
+    r"manager\s+[2-9]|specialist\s+[2-9]|consultant\s+[2-9])\b",
     re.IGNORECASE,
 )
 
@@ -276,13 +279,33 @@ ALLOWED_MANAGER_RE = re.compile(
     re.IGNORECASE,
 )
 
-EXP_RANGE_RE = re.compile(
-    r"(?:minimum|at least|requires?|with)?\s*(\d{1,2})\s*(?:\+|to|-|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:experience|exp)?",
+SENIOR_JD_META_RE = re.compile(
+    r"\b(mid-senior\s+level|mid-senior|director\s+level|executive\s+level|"
+    r"experienced\s+level|seasoned\s+professional)\b",
+    re.IGNORECASE,
+)
+
+EXP_CONTEXT_RE_1 = re.compile(
+    r"\b(?:minimum|min\.?|at\s+least|requires?|required|having|with|possess)\s+"
+    r"(?:of\s+)?(\d{1,2})\s*(?:\+|to|-|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b",
+    re.IGNORECASE,
+)
+
+EXP_CONTEXT_RE_2 = re.compile(
+    r"\b(\d{1,2})\s*(?:\+|to|-|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)(?:'|’s)?\s+"
+    r"(?:of\s+)?(?:[a-z]+\s+){0,3}(?:experience|exp)\b",
+    re.IGNORECASE,
+)
+
+EXP_CONTEXT_RE_3 = re.compile(
+    r"\b(?:experience|exp)\s*[:\-–]?\s*(\d{1,2})\s*(?:\+|to|-|–)?\s*(\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
 
 FRESHER_TAG_RE = re.compile(
-    r"\b(fresher|intern|internship|trainee|graduate|campus|entry[\s-]level|0\s*[-–to]+\s*1\s*(?:year|yr))\b",
+    r"\b(fresher|intern|internship|trainee|graduate|campus|entry[\s-]level|"
+    r"new\s+grad|0\s*[-–to]+\s*[12]\s*(?:years?|yrs?)|0\+\s*(?:years?|yrs?)|"
+    r"no\s+prior\s+experience)\b",
     re.IGNORECASE,
 )
 
@@ -356,6 +379,7 @@ def http_json(
     method: str = "GET",
     payload: dict[str, Any] | None = None,
     extra_headers: dict[str, str] | None = None,
+    retry_429: bool = True,
 ) -> tuple[int, Any]:
     headers = {
         "User-Agent": USER_AGENT,
@@ -369,14 +393,15 @@ def http_json(
         headers.setdefault("Content-Type", "application/json")
 
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    for attempt in range(3):
+    attempts = 3 if retry_429 else 1
+    for attempt in range(attempts):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as resp:
                 status = resp.getcode()
                 raw = resp.read().decode("utf-8", errors="replace")
                 return status, json.loads(raw) if raw.strip() else None
         except urllib.error.HTTPError as exc:
-            if exc.code == 429 and attempt < 2:
+            if exc.code == 429 and retry_429 and attempt < attempts - 1:
                 time.sleep(2.0 * (attempt + 1) + 0.5)
                 continue
             raise
@@ -417,25 +442,39 @@ def classify_track(title: str, jd_text: str) -> str:
     return "Other Early-Career"
 
 
-def passes_experience_filter(title: str, jd_text: str) -> tuple[bool, str]:
-    """
-    Exclusion-based 0-2 years filter.
-    Returns (passes, experience_tag).
-    """
+def passes_title_experience_filter(title: str) -> bool:
+    """Fast title-only check before making optional detail API requests."""
     if SENIOR_TITLE_RE.search(title):
-        return False, ""
-
+        return False
     if re.search(r"\bmanager\b", title, re.IGNORECASE):
         if not ALLOWED_MANAGER_RE.search(title):
-            return False, ""
+            return False
+    return True
 
-    # Scan JD for explicit 4+ years requirements
-    for match in EXP_RANGE_RE.finditer(jd_text):
-        low = int(match.group(1))
-        if 4 <= low <= 20:
-            return False, ""
 
-    if FRESHER_TAG_RE.search(title) or FRESHER_TAG_RE.search(jd_text[:1200]):
+def passes_experience_filter(title: str, jd_text: str) -> tuple[bool, str]:
+    """
+    Strict exclusion-based 0-2 years filter.
+    Returns (passes, experience_tag).
+    """
+    if not passes_title_experience_filter(title):
+        return False, ""
+
+    if SENIOR_JD_META_RE.search(jd_text):
+        return False, ""
+
+    # Scan title + JD for explicit 3+ years or 2-5+ years requirements
+    combined_exp_text = f"{title} {jd_text}"
+    for regex in (EXP_CONTEXT_RE_1, EXP_CONTEXT_RE_2, EXP_CONTEXT_RE_3):
+        for match in regex.finditer(combined_exp_text):
+            low = int(match.group(1))
+            high = int(match.group(2)) if match.group(2) else None
+            if 3 <= low <= 25:
+                return False, ""
+            if high is not None and low >= 2 and high >= 5:
+                return False, ""
+
+    if FRESHER_TAG_RE.search(title) or FRESHER_TAG_RE.search(jd_text[:1500]):
         return True, "Fresher (0-1 yr)"
     return True, "Early Career (0-2 yrs)"
 
@@ -478,6 +517,13 @@ def fetch_lever(company: dict[str, Any]) -> list[dict[str, Any]]:
         if not loc and isinstance(cats.get("allLocations"), list):
             loc = ", ".join(cats["allLocations"])
         jd = j.get("descriptionPlain") or strip_html(j.get("description") or "")
+        lists_text = " ".join(
+            f"{lst.get('text', '')} {strip_html(lst.get('content', ''))}"
+            for lst in (j.get("lists") or [])
+            if isinstance(lst, dict)
+        )
+        if lists_text.strip():
+            jd = f"{jd} {lists_text}".strip()
         created_ms = j.get("createdAt")
         posted_at = (
             datetime.fromtimestamp(created_ms / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -521,8 +567,12 @@ def fetch_ashby(company: dict[str, Any]) -> list[dict[str, Any]]:
     return results
 
 
-def fetch_smartrecruiters(company: dict[str, Any]) -> list[dict[str, Any]]:
+def fetch_smartrecruiters(
+    company: dict[str, Any],
+    existing_by_id: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     slug = company["slug"]
+    comp_slug = slugify(company["name"])
     results = []
     for offset in range(0, 100, 100):
         url = f"https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100&offset={offset}"
@@ -536,14 +586,45 @@ def fetch_smartrecruiters(company: dict[str, Any]) -> list[dict[str, Any]]:
                 loc = f"{loc} (Remote)".strip()
             exp_label = (j.get("experienceLevel") or {}).get("label") or ""
             dept_label = (j.get("department") or {}).get("label") or ""
+            title = j.get("name") or ""
             job_id = str(j.get("id") or "")
+
+            # Skip obvious Mid-Senior / Director / Executive roles before fetching detail
+            if SENIOR_JD_META_RE.search(exp_label):
+                continue
+
+            jd_text = f"{dept_label} {exp_label}".strip()
+            if is_india_location(loc) and passes_title_experience_filter(title):
+                stable_id = f"smartrecruiters_{comp_slug}_{job_id}"
+                cached = (existing_by_id or {}).get(stable_id)
+                cached_snip = (cached or {}).get("jd_snippet") or ""
+                if len(cached_snip) >= 60 and not SENIOR_JD_META_RE.search(cached_snip):
+                    jd_text = f"{jd_text} {cached_snip}".strip()
+                else:
+                    try:
+                        _, detail = http_json(
+                            f"https://api.smartrecruiters.com/v1/companies/{slug}/postings/{job_id}",
+                            retry_429=False,
+                        )
+                        sections = ((detail or {}).get("jobAd") or {}).get("sections") or {}
+                        sec_texts = [
+                            strip_html((sec or {}).get("text") or "")
+                            for sec in sections.values()
+                            if isinstance(sec, dict)
+                        ]
+                        full_jd = " ".join(t for t in sec_texts if t)
+                        if full_jd:
+                            jd_text = f"{jd_text} {full_jd}".strip()
+                    except Exception:
+                        pass
+
             results.append(
                 {
                     "raw_id": job_id,
-                    "title": j.get("name") or "",
+                    "title": title,
                     "location": loc,
                     "apply_url": f"https://jobs.smartrecruiters.com/{slug}/{job_id}",
-                    "jd_text": f"{dept_label} {exp_label}".strip(),
+                    "jd_text": jd_text,
                     "posted_at": j.get("releasedDate") or "",
                 }
             )
@@ -552,14 +633,19 @@ def fetch_smartrecruiters(company: dict[str, Any]) -> list[dict[str, Any]]:
     return results
 
 
-def fetch_workday(company: dict[str, Any]) -> list[dict[str, Any]]:
+def fetch_workday(
+    company: dict[str, Any],
+    existing_by_id: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     tenant = company["tenant"]
     wd = company["wd"]
     board = company["board"]
+    comp_slug = slugify(company["name"])
     url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}/jobs"
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
 
     results = []
+    details_fetched = 0
     for offset in range(0, 100, 20):
         if offset > 0:
             time.sleep(0.35)
@@ -579,16 +665,41 @@ def fetch_workday(company: dict[str, Any]) -> list[dict[str, Any]]:
             if ext_path and not ext_path.startswith("/"):
                 ext_path = "/" + ext_path
             apply_url = f"https://{tenant}.{wd}.myworkdayjobs.com/en-US/{board}{ext_path}"
-            raw_id = ext_path.rstrip("/").split("/")[-1] or slugify(j.get("title") or "")
+            title = j.get("title") or ""
+            raw_id = ext_path.rstrip("/").split("/")[-1] or slugify(title)
             loc = j.get("locationsText") or "India"
             bullets = " ".join(j.get("bulletFields") or [])
+            jd_text = bullets
+
+            # Fetch Workday detail JSON for India + non-senior title candidates (capped at 10 per tenant)
+            if ext_path and is_india_location(loc) and passes_title_experience_filter(title):
+                stable_id = f"workday_{comp_slug}_{raw_id}"
+                cached = (existing_by_id or {}).get(stable_id)
+                cached_snip = (cached or {}).get("jd_snippet") or ""
+                if len(cached_snip) >= 60:
+                    jd_text = f"{bullets} {cached_snip}".strip()
+                elif details_fetched < 10:
+                    try:
+                        details_fetched += 1
+                        time.sleep(0.15)
+                        detail_url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}{ext_path}"
+                        _, detail = http_json(detail_url, retry_429=False)
+                        info = (detail or {}).get("jobPostingInfo") or {}
+                        desc = strip_html(info.get("jobDescription") or "")
+                        if desc:
+                            jd_text = desc
+                        if info.get("externalUrl"):
+                            apply_url = info["externalUrl"]
+                    except Exception:
+                        pass
+
             results.append(
                 {
                     "raw_id": raw_id,
-                    "title": j.get("title") or "",
+                    "title": title,
                     "location": loc,
                     "apply_url": apply_url,
-                    "jd_text": bullets,
+                    "jd_text": jd_text,
                     "posted_at": j.get("postedOn") or "",
                 }
             )
@@ -640,7 +751,11 @@ def fetch_recruitee(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "title": j.get("title") or "",
                 "location": loc,
                 "apply_url": j.get("careers_url") or "",
-                "jd_text": strip_html(j.get("description") or ""),
+                "jd_text": (
+                    strip_html(j.get("description") or "")
+                    + " "
+                    + strip_html(j.get("requirements") or "")
+                ).strip(),
                 "posted_at": j.get("published_at") or "",
             }
         )
@@ -823,7 +938,7 @@ def extract_skills(title: str, jd_text: str) -> list[str]:
     return found[:6]
 
 
-def make_jd_snippet(jd_text: str, max_len: int = 320) -> str:
+def make_jd_snippet(jd_text: str, max_len: int = 420) -> str:
     clean = re.sub(r"\s+", " ", (jd_text or "")).strip()
     if len(clean) <= max_len:
         return clean
@@ -844,7 +959,11 @@ def infer_industry(company: str, track: str) -> str:
     return "SaaS & Enterprise Tech"
 
 
-def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dict[str, Any]], str]:
+def scrape_company(
+    company: dict[str, Any],
+    run_ts: str,
+    existing_by_id: dict[str, dict[str, Any]] | None = None,
+) -> tuple[bool, list[dict[str, Any]], str]:
     """Fetch and filter jobs for a single company, isolating errors."""
     name = company["name"]
     ats = company["ats"]
@@ -853,7 +972,10 @@ def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dic
         return False, [], f"Unsupported ATS: {ats}"
 
     try:
-        raw_jobs = fetcher(company)
+        if ats in ("smartrecruiters", "workday"):
+            raw_jobs = fetcher(company, existing_by_id)
+        else:
+            raw_jobs = fetcher(company)
     except urllib.error.HTTPError as exc:
         return False, [], f"HTTP {exc.code}"
     except Exception as exc:
@@ -1106,7 +1228,7 @@ def main() -> None:
 
     print(f"Scraping live India jobs from {len(companies)} verified companies...")
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(scrape_company, comp, run_ts): comp for comp in non_workday}
+        futures = {pool.submit(scrape_company, comp, run_ts, existing_by_id): comp for comp in non_workday}
         for fut in as_completed(futures):
             _process_future_result(futures[fut], fut.result())
 
@@ -1116,7 +1238,7 @@ def main() -> None:
         for idx, comp in enumerate(workday_comps):
             if idx > 0:
                 time.sleep(0.25)
-            wd_futures[wd_pool.submit(scrape_company, comp, run_ts)] = comp
+            wd_futures[wd_pool.submit(scrape_company, comp, run_ts, existing_by_id)] = comp
         for fut in as_completed(wd_futures):
             _process_future_result(wd_futures[fut], fut.result())
 
@@ -1140,8 +1262,16 @@ def main() -> None:
                 old_copy["industry"] = infer_industry(
                     old_copy.get("company", ""), old_copy.get("track", "")
                 )
-            if old_copy.get("is_active") and old_copy.get("company", "").lower() in failed_companies:
+            passes_old, exp_tag_old = passes_experience_filter(
+                old_copy.get("title", ""), old_copy.get("jd_snippet", "")
+            )
+            if (
+                passes_old
+                and old_copy.get("is_active")
+                and old_copy.get("company", "").lower() in failed_companies
+            ):
                 old_copy["is_active"] = True
+                old_copy["experience_level"] = exp_tag_old
                 fresh_jobs.append(old_copy)
                 preserved_on_error += 1
             else:
