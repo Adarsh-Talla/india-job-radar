@@ -2,6 +2,8 @@
 
 > **Live early-career roles across India, direct from company portals.**
 
+[![Launch Website](https://img.shields.io/badge/Launch%20Website-Job%20Radar-6366f1?style=for-the-badge&logo=radar&logoColor=white)](https://adarsh-talla.github.io/india-job-radar/)
+
 A zero-backend-server, multi-user job aggregator and application tracker for **0–2 year early-career & fresher roles in India**. Powered by automated multi-ATS & remote-feed scraping via GitHub Actions, an Apple-inspired **Liquid Glass** React + Tailwind + Framer Motion interface, and optional **Supabase** cloud sync with instant guest browsing.
 
 ---
