@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, MapPin, Clock, StickyNote, AlertCircle, Check, Link2 } from 'lucide-react';
+import { ExternalLink, MapPin, Clock, StickyNote, AlertCircle, Check, Link2, Bookmark } from 'lucide-react';
 import { JOB_STATUSES } from '../services/storage';
 import { formatRelativeTime, formatShortDate } from '../utils/time';
 import CompanyAvatar from './CompanyAvatar';
@@ -57,8 +57,15 @@ export default function JobCard({
   onNotesChange,
   onOpenDetail,
 }) {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0, active: false });
+  const spotlightRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+
+  const status = tracker?.status || 'New';
+  const notes = tracker?.notes || '';
+  const clickedAt = tracker?.clicked_at;
+  const isSaved = status === 'Saved';
+  const skills = Array.isArray(job.skills) ? job.skills.slice(0, 4) : [];
 
   function handleCopyLink() {
     if (navigator.clipboard && job.apply_url) {
@@ -69,21 +76,27 @@ export default function JobCard({
     }
   }
 
-  const status = tracker?.status || 'New';
-  const notes = tracker?.notes || '';
-  const clickedAt = tracker?.clicked_at;
+  function handleToggleBookmark() {
+    onStatusChange(job, isSaved ? 'New' : 'Saved');
+  }
   const trackStyle =
     TRACK_COLORS[job.track] ||
     'border-slate-900/10 bg-slate-900/5 text-slate-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-200';
   const statusStyle = STATUS_COLORS[status] || STATUS_COLORS.New;
 
   function handleMouseMove(e) {
+    if (!spotlightRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      active: true,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.opacity = '1';
+    spotlightRef.current.style.background = `radial-gradient(420px circle at ${x}px ${y}px, rgba(129, 140, 248, 0.12), transparent 60%)`;
+  }
+
+  function handleMouseLeave() {
+    if (spotlightRef.current) {
+      spotlightRef.current.style.opacity = '0';
+    }
   }
 
   return (
@@ -91,21 +104,17 @@ export default function JobCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, delay: Math.min(index * 0.025, 0.25) }}
-      whileHover={{ y: -3 }}
       onMouseMove={handleMouseMove}
-      onMouseLeave={() => setMousePos((prev) => ({ ...prev, active: false }))}
-      className={`glass-panel group relative overflow-hidden rounded-2xl p-4 sm:p-5 transition-colors ${
+      onMouseLeave={handleMouseLeave}
+      className={`glass-panel group relative overflow-hidden rounded-2xl p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 ${
         status === 'Ignored' ? 'opacity-60' : ''
       } ${!job.is_active ? 'ring-1 ring-amber-500/35' : ''}`}
       data-testid={`job-card-${job.id}`}
     >
       {/* Subtle radial mouse-tracking spotlight sheen */}
       <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: mousePos.active ? 1 : 0,
-          background: `radial-gradient(420px circle at ${mousePos.x}px ${mousePos.y}px, rgba(129, 140, 248, 0.12), transparent 60%)`,
-        }}
+        ref={spotlightRef}
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
       />
 
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -155,17 +164,44 @@ export default function JobCard({
                 Seen {formatRelativeTime(job.first_seen_at)}
               </span>
             </div>
+
+            {skills.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="rounded-md border border-indigo-500/20 bg-indigo-500/[0.07] px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-400/10 dark:text-indigo-200"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleToggleBookmark}
+              aria-label={isSaved ? 'Remove Bookmark' : 'Bookmark Job'}
+              title={isSaved ? 'Saved (click to unsave)' : 'Save job'}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border transition active:scale-95 ${
+                isSaved
+                  ? 'border-blue-500/35 bg-blue-500/15 text-blue-600 dark:text-blue-300'
+                  : 'glass-input text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Bookmark className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`} strokeWidth={1.75} />
+            </button>
+
             <motion.button
               whileTap={{ scale: 0.96 }}
               type="button"
               onClick={handleCopyLink}
               title="Copy Job Link"
-              className="glass-input inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-white/80 dark:text-slate-200 dark:hover:bg-white/10"
+              className="glass-input inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-white/80 dark:text-slate-200 dark:hover:bg-white/10"
             >
               {copied ? (
                 <>
@@ -175,7 +211,7 @@ export default function JobCard({
               ) : (
                 <>
                   <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>Copy Job Link</span>
+                  <span className="hidden md:inline">Copy Job Link</span>
                 </>
               )}
             </motion.button>
@@ -224,27 +260,60 @@ export default function JobCard({
         </div>
       </div>
 
-      <div className="relative mt-3.5 flex flex-col gap-2 border-t border-slate-900/5 pt-3 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1">
-          <StickyNote
-            className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500"
-            strokeWidth={1.75}
-          />
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => onNotesChange(job, e.target.value)}
-            placeholder="Add note (e.g., Applied via referral, Resume v2)..."
-            className="glass-input w-full rounded-xl py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-400/70 focus:outline-none dark:text-slate-200 dark:placeholder:text-slate-500"
-          />
-        </div>
+      {(noteOpen || notes || clickedAt) && (
+        <div className="relative mt-3 flex flex-col gap-2 border-t border-slate-900/5 pt-2.5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
+          {noteOpen || notes ? (
+            <div className="relative flex-1">
+              <StickyNote
+                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500"
+                strokeWidth={1.75}
+              />
+              <input
+                type="text"
+                value={notes}
+                onChange={(e) => onNotesChange(job, e.target.value)}
+                placeholder="Add note (e.g., Applied via referral, Resume v2)..."
+                className="glass-input w-full rounded-xl py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-400/70 focus:outline-none dark:text-slate-200 dark:placeholder:text-slate-500"
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setNoteOpen(true)}
+              className="inline-flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 transition hover:bg-slate-900/5 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200"
+            >
+              <StickyNote className="h-3 w-3" strokeWidth={1.75} />
+              + Add note
+            </button>
+          )}
 
-        {clickedAt && (
-          <span className="shrink-0 text-[11px] font-medium text-sky-700 tabular-nums dark:text-sky-300">
-            Clicked: {formatShortDate(clickedAt)}
-          </span>
-        )}
-      </div>
+          {clickedAt && (
+            <span className="shrink-0 text-[11px] font-medium text-sky-700 tabular-nums dark:text-sky-300">
+              Clicked: {formatShortDate(clickedAt)}
+            </span>
+          )}
+        </div>
+      )}
+
+      {!noteOpen && !notes && !clickedAt && (
+        <div className="relative mt-2.5 flex items-center justify-between border-t border-slate-900/5 pt-2 dark:border-white/10">
+          <button
+            type="button"
+            onClick={() => setNoteOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-medium text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-white/5 dark:hover:text-slate-200"
+          >
+            <StickyNote className="h-3 w-3" strokeWidth={1.75} />
+            + Note
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenDetail && onOpenDetail(job)}
+            className="text-[11px] font-medium text-indigo-600/80 transition hover:text-indigo-600 dark:text-indigo-300/80 dark:hover:text-indigo-300"
+          >
+            View snippet &amp; details →
+          </button>
+        </div>
+      )}
     </motion.article>
   );
 }

@@ -41,6 +41,7 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
   const [domain, setDomain] = useState('All');
   const [onlyUnchecked, setOnlyUnchecked] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(30);
   const [newName, setNewName] = useState('');
   const [newUrl, setNewUrl] = useState('');
   const [newDomain, setNewDomain] = useState('Product Management');
@@ -215,8 +216,9 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((item) => {
+        <>
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.slice(0, visibleCount).map((item) => {
             const checkedAt = checks[item.name]?.last_checked_at;
             return (
               <motion.div
@@ -296,7 +298,19 @@ export default function WatchlistTab({ watchlist, checks, onMarkChecked, onAddCo
               </motion.div>
             );
           })}
-        </div>
+          </div>
+          {filtered.length > visibleCount && (
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 30)}
+                className="glass-panel rounded-full px-5 py-2 text-xs font-semibold text-slate-800 transition hover:scale-[1.02] dark:text-white"
+              >
+                Show 30 More ({filtered.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

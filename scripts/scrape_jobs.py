@@ -683,6 +683,38 @@ INDUSTRY_KEYWORDS: list[tuple[str, list[str]]] = [
 ]
 
 
+SKILL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("SQL", re.compile(r"\bsql\b", re.IGNORECASE)),
+    ("Python", re.compile(r"\bpython\b", re.IGNORECASE)),
+    ("Excel", re.compile(r"\b(?:ms\s*)?excel\b", re.IGNORECASE)),
+    ("Power BI", re.compile(r"\bpower\s*bi\b", re.IGNORECASE)),
+    ("Tableau", re.compile(r"\btableau\b", re.IGNORECASE)),
+    ("Financial Modeling", re.compile(r"\bfinancial\s+model", re.IGNORECASE)),
+    ("Figma", re.compile(r"\bfigma\b", re.IGNORECASE)),
+    ("Product Strategy", re.compile(r"\b(?:product\s+strategy|roadmap|wirefram)", re.IGNORECASE)),
+    ("Supply Chain", re.compile(r"\b(?:supply\s+chain|inventory|procurement|logistics)\b", re.IGNORECASE)),
+    ("Data Analysis", re.compile(r"\b(?:data\s+analy|a/b\s+test|statistics|cohort)\b", re.IGNORECASE)),
+    ("React", re.compile(r"\breact(?:\.js)?\b", re.IGNORECASE)),
+    ("TypeScript", re.compile(r"\btypescript\b", re.IGNORECASE)),
+    ("AWS", re.compile(r"\baws\b", re.IGNORECASE)),
+    ("Salesforce", re.compile(r"\bsalesforce\b", re.IGNORECASE)),
+    ("SEO / Growth", re.compile(r"\b(?:seo|sem|google\s+ads|meta\s+ads|performance\s+marketing)\b", re.IGNORECASE)),
+]
+
+
+def extract_skills(title: str, jd_text: str) -> list[str]:
+    combined = f"{title} {jd_text[:3000]}"
+    found = [label for label, pat in SKILL_PATTERNS if pat.search(combined)]
+    return found[:6]
+
+
+def make_jd_snippet(jd_text: str, max_len: int = 320) -> str:
+    clean = re.sub(r"\s+", " ", (jd_text or "")).strip()
+    if len(clean) <= max_len:
+        return clean
+    return clean[: max_len - 1].rsplit(" ", 1)[0] + "…"
+
+
 def infer_industry(company: str, track: str) -> str:
     comp_l = company.lower()
     for industry, keywords in INDUSTRY_KEYWORDS:
@@ -745,6 +777,8 @@ def scrape_company(company: dict[str, Any], run_ts: str) -> tuple[bool, list[dic
                 "title": title,
                 "track": track,
                 "industry": infer_industry(name, track),
+                "skills": extract_skills(title, jd_text),
+                "jd_snippet": make_jd_snippet(jd_text),
                 "experience_level": exp_tag,
                 "location": location,
                 "work_mode": work_mode,
@@ -810,6 +844,8 @@ def normalize_remote_feed_job(
         "title": title,
         "track": track,
         "industry": infer_industry(company, track),
+        "skills": extract_skills(title, jd_text),
+        "jd_snippet": make_jd_snippet(jd_text),
         "experience_level": exp_tag,
         "location": location,
         "work_mode": work_mode,

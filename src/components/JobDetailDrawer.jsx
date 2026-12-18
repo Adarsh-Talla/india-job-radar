@@ -126,6 +126,35 @@ export default function JobDetailDrawer({
               </div>
             </div>
 
+            {Array.isArray(job.skills) && job.skills.length > 0 && (
+              <div className="mt-4">
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Detected Skills
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {job.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-lg border border-indigo-500/25 bg-indigo-500/10 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-400/25 dark:bg-indigo-400/15 dark:text-indigo-200"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {job.jd_snippet && (
+              <div className="mt-4 rounded-xl border border-slate-900/10 bg-white/50 p-3.5 dark:border-white/10 dark:bg-white/[0.04]">
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Role Overview
+                </p>
+                <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                  {job.jd_snippet}
+                </p>
+              </div>
+            )}
+
             <div className="mt-5 space-y-3">
               <div className="flex gap-2">
                 <motion.a

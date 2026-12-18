@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
 import {
   Briefcase,
@@ -12,13 +12,17 @@ import {
   Moon,
   ChevronLeft,
   ChevronRight,
+  Command,
+  MapPin,
 } from 'lucide-react';
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
-import JobDetailDrawer from './components/JobDetailDrawer';
-import WatchlistTab from './components/WatchlistTab';
-import CloudSyncModal from './components/CloudSyncModal';
 import EmptyState from './components/EmptyState';
+
+const JobDetailDrawer = lazy(() => import('./components/JobDetailDrawer'));
+const WatchlistTab = lazy(() => import('./components/WatchlistTab'));
+const CloudSyncModal = lazy(() => import('./components/CloudSyncModal'));
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
 import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import {
   addCustomWatchlistCompany,
@@ -75,6 +79,26 @@ const FRESHNESS_OPTIONS = [
 
 const WORK_MODE_OPTIONS = ['All', 'Remote', 'Hybrid', 'On-site'];
 
+const CITY_HUBS = [
+  { label: 'All', keywords: [] },
+  { label: 'Bengaluru', keywords: ['bengaluru', 'bangalore'] },
+  { label: 'Mumbai', keywords: ['mumbai', 'navi mumbai', 'thane'] },
+  { label: 'Delhi NCR', keywords: ['delhi', 'ncr', 'gurgaon', 'gurugram', 'noida'] },
+  { label: 'Hyderabad', keywords: ['hyderabad'] },
+  { label: 'Pune', keywords: ['pune'] },
+  { label: 'Chennai', keywords: ['chennai'] },
+  { label: 'Remote', keywords: ['remote', 'worldwide', 'anywhere'] },
+];
+
+function matchesCityHub(job, hubLabel) {
+  if (hubLabel === 'All') return true;
+  if (hubLabel === 'Remote' && job.work_mode === 'Remote') return true;
+  const hub = CITY_HUBS.find((h) => h.label === hubLabel);
+  if (!hub) return true;
+  const loc = (job.location || '').toLowerCase();
+  return hub.keywords.some((kw) => loc.includes(kw));
+}
+
 export default function App() {
   const [theme, setTheme] = useState(() => {
     try {
@@ -99,10 +123,12 @@ export default function App() {
   const [cloudUser, setCloudUser] = useState(null);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState(null);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   // Job Feed filters (remembered track & hideAppliedIgnored preferences)
   const [trackFilter, setTrackFilter] = useState(() => loadSavedPrefs().trackFilter || 'All');
   const [industryFilter, setIndustryFilter] = useState('All');
+  const [cityFilter, setCityFilter] = useState('All');
   const [expFilter, setExpFilter] = useState('All');
   const [freshnessFilter, setFreshnessFilter] = useState('All Active');
   const [workModeFilter, setWorkModeFilter] = useState('All');
@@ -110,9 +136,25 @@ export default function App() {
   const [hideAppliedIgnored, setHideAppliedIgnored] = useState(
     () => Boolean(loadSavedPrefs().hideAppliedIgnored)
   );
+  const [visibleFeedCount, setVisibleFeedCount] = useState(30);
 
   const fileInputRef = useRef(null);
   const categoryStripRef = useRef(null);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    setVisibleFeedCount(30);
+  }, [trackFilter, industryFilter, cityFilter, expFilter, freshnessFilter, workModeFilter, searchQuery, hideAppliedIgnored]);
 
   useEffect(() => {
     try {
@@ -282,6 +324,7 @@ export default function App() {
       if (!job.is_active) return false;
       if (trackFilter !== 'All' && job.track !== trackFilter) return false;
       if (industryFilter !== 'All' && job.industry !== industryFilter) return false;
+      if (!matchesCityHub(job, cityFilter)) return false;
       if (expFilter !== 'All' && job.experience_level !== expFilter) return false;
       if (workModeFilter !== 'All' && job.work_mode !== workModeFilter) return false;
       if (freshHours !== null && !isWithinHours(job.first_seen_at, freshHours)) return false;
@@ -305,6 +348,7 @@ export default function App() {
     jobs,
     trackFilter,
     industryFilter,
+    cityFilter,
     expFilter,
     freshnessFilter,
     workModeFilter,
@@ -435,6 +479,17 @@ export default function App() {
                 {backupNotice}
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Open Command Palette"
+              title="Quick Jump (Ctrl+K)"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
+            >
+              <Command className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-300" strokeWidth={1.75} />
+              <span className="hidden sm:inline">Ctrl+K</span>
+            </button>
 
             <button
               type="button"
@@ -720,8 +775,34 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                  Showing <strong className="text-slate-900 dark:text-white">{filteredFeedJobs.length}</strong> active jobs
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                      <MapPin className="h-3 w-3" strokeWidth={1.75} />
+                      Hubs:
+                    </span>
+                    {CITY_HUBS.map((hub) => {
+                      const active = cityFilter === hub.label;
+                      return (
+                        <button
+                          key={hub.label}
+                          type="button"
+                          onClick={() => setCityFilter(hub.label)}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                            active
+                              ? 'border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-400/20 dark:text-indigo-200'
+                              : 'border-slate-900/10 bg-white/40 text-slate-600 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          {hub.label === 'All' ? 'All Cities' : hub.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                    Showing <strong className="text-slate-900 dark:text-white">{filteredFeedJobs.length}</strong> active jobs
+                  </div>
                 </div>
               </div>
 
@@ -734,6 +815,7 @@ export default function App() {
                   onAction={() => {
                     setTrackFilter('All');
                     setIndustryFilter('All');
+                    setCityFilter('All');
                     setExpFilter('All');
                     setFreshnessFilter('All Active');
                     setWorkModeFilter('All');
@@ -742,20 +824,33 @@ export default function App() {
                   }}
                 />
               ) : (
-                <div className="space-y-3.5">
-                  {filteredFeedJobs.map((job, idx) => (
-                    <JobCard
-                      key={job.id}
-                      job={job}
-                      index={idx}
-                      tracker={applications[job.id]}
-                      onApplyClick={handleApplyClick}
-                      onStatusChange={handleStatusChange}
-                      onNotesChange={handleNotesChange}
-                      onOpenDetail={(j) => setSelectedJobId(j.id)}
-                    />
-                  ))}
-                </div>
+                <>
+                  <div className="space-y-3.5">
+                    {filteredFeedJobs.slice(0, visibleFeedCount).map((job, idx) => (
+                      <JobCard
+                        key={job.id}
+                        job={job}
+                        index={idx}
+                        tracker={applications[job.id]}
+                        onApplyClick={handleApplyClick}
+                        onStatusChange={handleStatusChange}
+                        onNotesChange={handleNotesChange}
+                        onOpenDetail={(j) => setSelectedJobId(j.id)}
+                      />
+                    ))}
+                  </div>
+                  {filteredFeedJobs.length > visibleFeedCount && (
+                    <div className="mt-6 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleFeedCount((prev) => prev + 30)}
+                        className="glass-panel rounded-full px-6 py-2.5 text-xs font-semibold text-slate-800 transition hover:scale-[1.02] dark:text-white"
+                      >
+                        Show 30 More ({filteredFeedJobs.length - visibleFeedCount} remaining)
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </section>
           )}
@@ -808,29 +903,65 @@ export default function App() {
           )}
 
           {!loading && !loadError && activeTab === 'watchlist' && (
-            <WatchlistTab
-              watchlist={combinedWatchlist}
-              checks={watchlistChecks}
-              onMarkChecked={handleMarkWatchlistChecked}
-              onAddCompany={handleAddWatchlistCompany}
-            />
+            <Suspense
+              fallback={
+                <div className="glass-panel rounded-2xl p-10 text-center text-xs text-slate-400">
+                  Loading watchlist...
+                </div>
+              }
+            >
+              <WatchlistTab
+                watchlist={combinedWatchlist}
+                checks={watchlistChecks}
+                onMarkChecked={handleMarkWatchlistChecked}
+                onAddCompany={handleAddWatchlistCompany}
+              />
+            </Suspense>
           )}
         </main>
 
-        <JobDetailDrawer
-          job={selectedJob}
-          tracker={selectedJob ? applications[selectedJob.id] : null}
-          onClose={() => setSelectedJobId(null)}
-          onApplyClick={handleApplyClick}
-          onStatusChange={handleStatusChange}
-          onNotesChange={handleNotesChange}
-        />
+        <Suspense fallback={null}>
+          <JobDetailDrawer
+            job={selectedJob}
+            tracker={selectedJob ? applications[selectedJob.id] : null}
+            onClose={() => setSelectedJobId(null)}
+            onApplyClick={handleApplyClick}
+            onStatusChange={handleStatusChange}
+            onNotesChange={handleNotesChange}
+          />
+        </Suspense>
 
-        <CloudSyncModal
-          isOpen={syncModalOpen}
-          onClose={() => setSyncModalOpen(false)}
-          user={cloudUser}
-        />
+        <Suspense fallback={null}>
+          <CloudSyncModal
+            isOpen={syncModalOpen}
+            onClose={() => setSyncModalOpen(false)}
+            user={cloudUser}
+          />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <CommandPalette
+            isOpen={commandOpen}
+            onClose={() => setCommandOpen(false)}
+            categories={visibleCategories}
+            cityHubs={CITY_HUBS.map((h) => h.label)}
+            companies={[...new Set(jobs.filter((j) => j.is_active).map((j) => j.company))]}
+            theme={theme}
+            onSelectTrack={(cat) => {
+              setActiveTab('feed');
+              setTrackFilter(cat);
+            }}
+            onSelectCity={(city) => {
+              setActiveTab('feed');
+              setCityFilter(city);
+            }}
+            onSelectCompany={(comp) => {
+              setActiveTab('feed');
+              setSearchQuery(comp);
+            }}
+            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          />
+        </Suspense>
       </div>
     </MotionConfig>
   );
