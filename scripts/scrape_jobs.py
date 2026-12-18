@@ -401,49 +401,107 @@ def now_iso() -> str:
 
 
 WORKDAY_DAYS_AGO_RE = re.compile(r"posted\s+(\d+)\+?\s+days?\s+ago", re.IGNORECASE)
+STALE_DAYS_LIMIT = 30
 
 
-def parse_posted_at_ts(posted_at: str, ref_iso: str = "") -> float:
+def parse_posted_date(raw_value: Any, ref_iso: str = "") -> str | None:
     """
-    Parse ISO-8601, RFC-2822, or Workday relative date strings
-    ('Posted Today', 'Posted Yesterday', 'Posted X Days Ago') into a UTC epoch timestamp.
+    Parse any ATS date format (ISO-8601, RFC-2822, Unix ms/s, Workday relative strings)
+    into normalized UTC ISO-8601 ('YYYY-MM-DDTHH:MM:SSZ'), clamping future dates to now.
+    Returns None if no valid date is provided.
     """
-    raw = (posted_at or "").strip()
-    if not raw:
-        return 0.0
+    if raw_value is None:
+        return None
 
-    ref_dt = datetime.now(timezone.utc)
+    now_dt = datetime.now(timezone.utc)
+    ref_dt = now_dt
     if ref_iso:
         try:
             ref_dt = datetime.fromisoformat(ref_iso.replace("Z", "+00:00"))
+            if ref_dt.tzinfo is None:
+                ref_dt = ref_dt.replace(tzinfo=timezone.utc)
         except Exception:
-            pass
+            ref_dt = now_dt
 
-    lower = raw.lower()
-    if "posted today" in lower or lower == "today":
-        return ref_dt.timestamp()
-    if "posted yesterday" in lower or lower == "yesterday":
-        return (ref_dt - timedelta(days=1)).timestamp()
-    m = WORKDAY_DAYS_AGO_RE.search(lower)
-    if m:
-        days = int(m.group(1))
-        if "+" in raw:
-            days += 1
-        return (ref_dt - timedelta(days=days)).timestamp()
+    dt: datetime | None = None
 
+    if isinstance(raw_value, (int, float)):
+        ts = raw_value / 1000.0 if raw_value > 10_000_000_000 else float(raw_value)
+        try:
+            dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+        except Exception:
+            return None
+    else:
+        raw = str(raw_value).strip()
+        if not raw:
+            return None
+        lower = raw.lower()
+        if "posted today" in lower or lower == "today":
+            dt = ref_dt
+        elif "posted yesterday" in lower or lower == "yesterday":
+            dt = ref_dt - timedelta(days=1)
+        else:
+            m = WORKDAY_DAYS_AGO_RE.search(lower)
+            if m:
+                days = int(m.group(1))
+                if "+" in raw:
+                    days = max(days + 1, STALE_DAYS_LIMIT + 1)
+                dt = ref_dt - timedelta(days=days)
+
+        if dt is None:
+            try:
+                dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            except Exception:
+                dt = None
+
+        if dt is None:
+            try:
+                dt = parsedate_to_datetime(raw)
+            except Exception:
+                dt = None
+
+        if dt is None:
+            for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%b %d, %Y", "%d %b %Y"):
+                try:
+                    dt = datetime.strptime(raw, fmt)
+                    break
+                except Exception:
+                    continue
+
+        if dt is None:
+            return None
+
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        dt = dt.astimezone(timezone.utc)
+
+    if dt > now_dt:
+        dt = now_dt
+
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def is_stale_date(date_iso: str | None, now_dt: datetime) -> bool:
+    """Return True if date_iso is strictly older than STALE_DAYS_LIMIT (30 days)."""
+    if not date_iso:
+        return False
     try:
-        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(date_iso.replace("Z", "+00:00"))
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
-        return dt.timestamp()
+        return (now_dt - dt).total_seconds() > STALE_DAYS_LIMIT * 86400
     except Exception:
-        pass
+        return False
 
+
+def parse_posted_at_ts(posted_at: str | None, ref_iso: str = "") -> float:
+    """Return UTC epoch timestamp for a normalized or raw date string."""
+    iso = parse_posted_date(posted_at, ref_iso)
+    if not iso:
+        return 0.0
     try:
-        dt = parsedate_to_datetime(raw)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.timestamp()
+        return datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
     except Exception:
         return 0.0
 
@@ -651,7 +709,7 @@ def fetch_greenhouse(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("absolute_url") or "",
                 "jd_text": strip_html(j.get("content") or ""),
-                "posted_at": j.get("updated_at") or "",
+                "posted_at": j.get("first_published") or j.get("updated_at"),
             }
         )
     return results
@@ -677,11 +735,6 @@ def fetch_lever(company: dict[str, Any]) -> list[dict[str, Any]]:
         if lists_text.strip():
             jd = f"{jd} {lists_text}".strip()
         created_ms = j.get("createdAt")
-        posted_at = (
-            datetime.fromtimestamp(created_ms / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            if isinstance(created_ms, (int, float))
-            else ""
-        )
         results.append(
             {
                 "raw_id": str(j.get("id", "")),
@@ -689,7 +742,7 @@ def fetch_lever(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("hostedUrl") or "",
                 "jd_text": jd,
-                "posted_at": posted_at,
+                "posted_at": created_ms,
             }
         )
     return results
@@ -713,7 +766,7 @@ def fetch_ashby(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("jobUrl") or j.get("applyUrl") or "",
                 "jd_text": jd,
-                "posted_at": j.get("publishedAt") or "",
+                "posted_at": j.get("publishedAt") or j.get("updatedAt"),
             }
         )
     return results
@@ -777,7 +830,7 @@ def fetch_smartrecruiters(
                     "location": loc,
                     "apply_url": f"https://jobs.smartrecruiters.com/{slug}/{job_id}",
                     "jd_text": jd_text,
-                    "posted_at": j.get("releasedDate") or "",
+                    "posted_at": j.get("releasedDate"),
                 }
             )
         if len(content) < 100:
@@ -822,6 +875,7 @@ def fetch_workday(
             loc = j.get("locationsText") or "India"
             bullets = " ".join(j.get("bulletFields") or [])
             jd_text = bullets
+            posted_raw = j.get("postedOn")
 
             # Fetch Workday detail JSON for India + non-senior title candidates (capped at 30 per tenant)
             if ext_path and is_india_location(loc) and passes_title_experience_filter(title):
@@ -842,6 +896,8 @@ def fetch_workday(
                             jd_text = desc
                         if info.get("externalUrl"):
                             apply_url = info["externalUrl"]
+                        if not posted_raw:
+                            posted_raw = info.get("postedOn") or info.get("startDate")
                     except Exception:
                         pass
 
@@ -852,7 +908,7 @@ def fetch_workday(
                     "location": loc,
                     "apply_url": apply_url,
                     "jd_text": jd_text,
-                    "posted_at": j.get("postedOn") or "",
+                    "posted_at": posted_raw,
                 }
             )
         if len(postings) < 20 or (total and offset + 20 >= total):
@@ -881,7 +937,7 @@ def fetch_workable(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": apply_url,
                 "jd_text": j.get("department") or "",
-                "posted_at": j.get("published_on") or "",
+                "posted_at": j.get("published_on") or j.get("created_at"),
             }
         )
     return results
@@ -908,7 +964,7 @@ def fetch_recruitee(company: dict[str, Any]) -> list[dict[str, Any]]:
                     + " "
                     + strip_html(j.get("requirements") or "")
                 ).strip(),
-                "posted_at": j.get("published_at") or "",
+                "posted_at": j.get("published_at") or j.get("created_at"),
             }
         )
     return results
@@ -936,7 +992,7 @@ def fetch_breezy(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("url") or "",
                 "jd_text": (j.get("department") or "") + " " + (j.get("experience", {}).get("name") if isinstance(j.get("experience"), dict) else ""),
-                "posted_at": j.get("published_date") or "",
+                "posted_at": j.get("creation_date") or j.get("published_date"),
             }
         )
     return results
@@ -961,7 +1017,7 @@ def fetch_pinpoint(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("url") or "",
                 "jd_text": strip_html(j.get("description") or ""),
-                "posted_at": j.get("published_at") or "",
+                "posted_at": j.get("created_at") or j.get("updated_at") or j.get("published_at"),
             }
         )
     return results
@@ -1145,6 +1201,7 @@ def scrape_company(
             audit[key] = audit.get(key, 0) + 1
 
     company_slug = slugify(name)
+    now_dt = datetime.now(timezone.utc)
     matched: list[dict[str, Any]] = []
     for item in raw_jobs:
         title = item["title"].strip()
@@ -1158,6 +1215,11 @@ def scrape_company(
             continue
 
         _bump("total_fetched")
+
+        posted_at = parse_posted_date(item.get("posted_at"), run_ts)
+        if is_stale_date(posted_at, now_dt):
+            _bump("rejected_stale_30d")
+            continue
 
         passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(title, jd_text)
         if not passes_exp:
@@ -1184,7 +1246,7 @@ def scrape_company(
                 "location": location,
                 "work_mode": work_mode,
                 "apply_url": apply_url,
-                "posted_at": item["posted_at"],
+                "posted_at": posted_at,
                 "first_seen_at": run_ts,
                 "last_seen_at": run_ts,
                 "is_active": True,
@@ -1236,6 +1298,11 @@ def normalize_remote_feed_job(
         return None
     if audit is not None:
         audit["total_fetched"] = audit.get("total_fetched", 0) + 1
+    posted_at_norm = parse_posted_date(posted_at, run_ts)
+    if is_stale_date(posted_at_norm, datetime.now(timezone.utc)):
+        if audit is not None:
+            audit["rejected_stale_30d"] = audit.get("rejected_stale_30d", 0) + 1
+        return None
     passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(title, jd_text)
     if not passes_exp:
         if audit is not None:
@@ -1258,7 +1325,7 @@ def normalize_remote_feed_job(
         "location": location,
         "work_mode": work_mode,
         "apply_url": apply_url,
-        "posted_at": posted_at,
+        "posted_at": posted_at_norm,
         "first_seen_at": run_ts,
         "last_seen_at": run_ts,
         "is_active": True,
@@ -1359,16 +1426,17 @@ def fetch_free_remote_feeds(run_ts: str, audit: dict[str, int] | None = None) ->
     )
 
 
-def sort_key_for_job(job: dict[str, Any]) -> tuple[str, int, str, float]:
+def sort_key_for_job(job: dict[str, Any]) -> tuple[str, int, float, str]:
     """
-    Sort newest calendar day first, then rank fresher confidence:
+    Sort newest effective posting day first, then rank fresher confidence:
       3 = Campus / 2027 or Internship
       2 = Fresher (0-1 yr) (Trainee / GET / Entry-Level)
       1 = Early Career (0-2 yrs)
-    Tie-breaker: exact first_seen_at and posted_at descending.
+    Tie-breaker: exact effective_date timestamp descending.
     """
-    first_seen = job.get("first_seen_at", "")
-    day_bucket = first_seen[:10]
+    first_seen = job.get("first_seen_at") or ""
+    effective_date = job.get("posted_at") or first_seen
+    day_bucket = effective_date[:10]
     signal = job.get("fresher_signal", "")
     exp_lvl = job.get("experience_level", "")
     if signal in ("Campus / 2027", "Internship"):
@@ -1377,8 +1445,8 @@ def sort_key_for_job(job: dict[str, Any]) -> tuple[str, int, str, float]:
         tier = 2
     else:
         tier = 1
-    posted_ts = parse_posted_at_ts(job.get("posted_at", ""), first_seen)
-    return (day_bucket, tier, first_seen, posted_ts)
+    effective_ts = parse_posted_at_ts(effective_date, first_seen)
+    return (day_bucket, tier, effective_ts, effective_date)
 
 
 def main() -> None:
@@ -1393,7 +1461,8 @@ def main() -> None:
             existing_jobs = []
 
     existing_by_id: dict[str, dict[str, Any]] = {j["id"]: j for j in existing_jobs if "id" in j}
-    run_ts = now_iso()
+    now_dt = datetime.now(timezone.utc)
+    run_ts = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     succeeded = 0
     failed = 0
@@ -1402,6 +1471,7 @@ def main() -> None:
     fresh_jobs: list[dict[str, Any]] = []
     audit: dict[str, int] = {
         "total_fetched": 0,
+        "rejected_stale_30d": 0,
         "rejected_senior_title": 0,
         "rejected_exp_3plus_years": 0,
         "rejected_empty_jd_guard": 0,
@@ -1459,10 +1529,11 @@ def main() -> None:
             job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
         fresh_jobs.append(job)
 
-    # Purge past leaks & auto-expire: re-run updated filters on all existing jobs
+    # Purge past leaks & stale (>30d) listings, and auto-expire missing jobs
     expired_jobs: list[dict[str, Any]] = []
     preserved_on_error = 0
     purged_leaks = 0
+    purged_stale = 0
     for jid, old_job in existing_by_id.items():
         if jid not in seen_ids:
             old_copy = dict(old_job)
@@ -1470,6 +1541,12 @@ def main() -> None:
                 old_copy["industry"] = infer_industry(
                     old_copy.get("company", ""), old_copy.get("track", "")
                 )
+            ref_iso = old_copy.get("first_seen_at") or run_ts
+            old_copy["posted_at"] = parse_posted_date(old_copy.get("posted_at"), ref_iso)
+            effective_old = old_copy["posted_at"] or old_copy.get("first_seen_at")
+            if is_stale_date(effective_old, now_dt):
+                purged_stale += 1
+                continue
             passes_old, exp_tag_old, sig_old, _ = evaluate_job_eligibility(
                 old_copy.get("title", ""), old_copy.get("jd_snippet", "")
             )
@@ -1493,8 +1570,8 @@ def main() -> None:
 
     if preserved_on_error:
         print(f"Preserved {preserved_on_error} active jobs from rate-limited/transiently failed companies.")
-    if purged_leaks:
-        print(f"Purged {purged_leaks} previously leaked experienced/empty-JD jobs from history.")
+    if purged_leaks or purged_stale:
+        print(f"Purged {purged_leaks} leaked experienced/empty-JD jobs and {purged_stale} stale (>30d) jobs from history.")
 
     all_jobs = fresh_jobs + expired_jobs
     all_jobs.sort(key=sort_key_for_job, reverse=True)
@@ -1523,35 +1600,46 @@ def main() -> None:
         signal_counts[sig] = signal_counts.get(sig, 0) + 1
 
     total_rejected = (
-        audit["rejected_senior_title"]
+        audit["rejected_stale_30d"]
+        + audit["rejected_senior_title"]
         + audit["rejected_exp_3plus_years"]
         + audit["rejected_empty_jd_guard"]
     )
+    with_posted_at = sum(1 for j in fresh_jobs if j.get("posted_at"))
+    posted_pct = (with_posted_at / len(fresh_jobs) * 100.0) if fresh_jobs else 0.0
 
-    print("\n" + "=" * 64)
+    print("\n" + "=" * 72)
     print(f"Companies Succeeded: {succeeded} | Failed: {failed}")
     print(f"India/APAC Candidates Fetched: {audit['total_fetched']} | Kept Active: {len(fresh_jobs)} | Rejected: {total_rejected}")
     print(
-        f"  Rejections -> senior_title: {audit['rejected_senior_title']} | "
+        f"  Rejections -> stale_30d: {audit['rejected_stale_30d']} | "
+        f"senior_title: {audit['rejected_senior_title']} | "
         f"exp_3plus_years: {audit['rejected_exp_3plus_years']} | "
         f"empty_jd_guard: {audit['rejected_empty_jd_guard']}"
     )
-    print(f"Expired Retained: {len(expired_jobs)} | Purged Leaks: {purged_leaks}")
-    print("-" * 64)
+    print(
+        f"Parsed posted_at Coverage: {with_posted_at}/{len(fresh_jobs)} ({posted_pct:.1f}%) | "
+        f"Expired Retained: {len(expired_jobs)} | Purged Leaks: {purged_leaks} | Purged Stale (>30d): {purged_stale}"
+    )
+    print("-" * 72)
     for sig_name in ("Campus / 2027", "Internship", "Trainee / GET", "Entry-Level", "Early Career (0-2 yrs)"):
         print(f"  Signal | {sig_name:<26} : {signal_counts.get(sig_name, 0)}")
-    print("-" * 64)
+    print("-" * 72)
     for tr, cnt in sorted(track_counts.items()):
         print(f"  Track  | {tr:<26} : {cnt}")
-    print("-" * 64)
+    print("-" * 72)
     for ats, cnt in sorted(ats_counts.items()):
         print(f"  ATS    | {ats:<26} : {cnt}")
-    print("-" * 64)
-    print("Top 15 Kept Jobs (Sorted by Fresher Confidence):")
+    print("-" * 72)
+    print("Top 15 Kept Jobs (Latest Posted Date + Fresher Confidence):")
     active_sorted = [j for j in all_jobs if j.get("is_active")]
     for idx, j in enumerate(active_sorted[:15], 1):
-        print(f"  {idx:>2}. [{j.get('fresher_signal')}] {j['company']} — {j['title']} ({j['experience_level']})")
-    print("=" * 64)
+        pdate = (j.get("posted_at") or "No Date")[:10]
+        print(
+            f"  {idx:>2}. [{pdate}] [{j.get('fresher_signal')}] "
+            f"{j['company']} — {j['title']} ({j['experience_level']})"
+        )
+    print("=" * 72)
 
 
 if __name__ == "__main__":
