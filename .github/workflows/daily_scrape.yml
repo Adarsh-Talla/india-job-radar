@@ -26,12 +26,18 @@ jobs:
         run: python scripts/scrape_jobs.py
 
       - name: Keep Supabase Project Awake (Free-Tier Ping)
-        if: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          curl -s -o /dev/null -w "Supabase keep-alive HTTP %{http_code}\n" \
-            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
-            "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/applications?select=id&limit=1"
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_KEY" ]; then
+            curl -s -o /dev/null -w "Supabase keep-alive HTTP %{http_code}\n" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_KEY" \
+              "${SUPABASE_URL}/rest/v1/applications?select=id&limit=1"
+          else
+            echo "Supabase secrets not configured; skipping keep-alive."
+          fi
 
       - name: Commit and push updated job data
         run: |
@@ -42,5 +48,6 @@ jobs:
             echo "No job data changes to commit."
           else
             git commit -m "chore(data): update scraped India jobs"
+            git pull --rebase origin main
             git push
           fi

@@ -17,7 +17,7 @@ export default function CloudSyncModal({ isOpen, onClose, user }) {
     setBusy(true);
     setError('');
     setMessage('');
-    const redirectUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
+    const redirectUrl = new URL('./', window.location.href).href;
     const { error: err } = await supabase.auth.signInWithOtp({
       email,
       options: { emailRedirectTo: redirectUrl },
@@ -36,8 +36,13 @@ export default function CloudSyncModal({ isOpen, onClose, user }) {
     setBusy(true);
     setError('');
     setMessage('');
+    const redirectUrl = new URL('./', window.location.href).href;
     const fn = isSignUp
-      ? supabase.auth.signUp({ email, password })
+      ? supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: redirectUrl },
+        })
       : supabase.auth.signInWithPassword({ email, password });
     const { error: err } = await fn;
     setBusy(false);
