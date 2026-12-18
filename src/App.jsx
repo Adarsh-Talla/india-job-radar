@@ -34,6 +34,7 @@ import {
   importBackupData,
   markWatchlistChecked,
   recordApplyClick,
+  removeCustomWatchlistCompany,
   setActiveSupabaseUser,
   setJobNotes,
   setJobStatus,
@@ -396,12 +397,16 @@ export default function App() {
     setApplications(setJobNotes(job, notes));
   }
 
-  function handleMarkWatchlistChecked(companyName) {
-    setWatchlistChecks(markWatchlistChecked(companyName));
+  function handleMarkWatchlistChecked(companyName, portalStatus = 'Checked — Active') {
+    setWatchlistChecks(markWatchlistChecked(companyName, portalStatus));
   }
 
   function handleAddWatchlistCompany(entry) {
     setCustomWatchlist(addCustomWatchlistCompany(entry));
+  }
+
+  function handleRemoveWatchlistCompany(companyName) {
+    setCustomWatchlist(removeCustomWatchlistCompany(companyName));
   }
 
   function handleExportBackup() {
@@ -967,6 +972,7 @@ export default function App() {
                 checks={watchlistChecks}
                 onMarkChecked={handleMarkWatchlistChecked}
                 onAddCompany={handleAddWatchlistCompany}
+                onRemoveCompany={handleRemoveWatchlistCompany}
               />
             </Suspense>
           )}

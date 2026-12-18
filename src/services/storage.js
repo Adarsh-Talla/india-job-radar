@@ -15,6 +15,13 @@ export const JOB_STATUSES = [
   'Ignored',
 ];
 
+export const WATCHLIST_STATUSES = [
+  'Not Checked',
+  'Checked — Active',
+  'No Relevant Roles',
+  'Portal Not Working',
+];
+
 let activeUserId = null;
 
 export function setActiveSupabaseUser(userId) {
@@ -229,13 +236,30 @@ export function getWatchlistChecks() {
   return safeRead(WATCHLIST_KEY, {});
 }
 
-export function markWatchlistChecked(companyName) {
+export function markWatchlistChecked(companyName, portalStatus = 'Checked — Active') {
   const checks = getWatchlistChecks();
   const now = new Date().toISOString();
-  checks[companyName] = { last_checked_at: now };
+  if (portalStatus === 'Not Checked') {
+    delete checks[companyName];
+    safeWrite(WATCHLIST_KEY, checks);
+    return { ...checks };
+  }
+  checks[companyName] = {
+    last_checked_at: now,
+    status: portalStatus,
+  };
   safeWrite(WATCHLIST_KEY, checks);
   pushWatchlistToSupabase(companyName, now);
   return { ...checks };
+}
+
+export function removeCustomWatchlistCompany(companyName) {
+  const current = getCustomWatchlist();
+  const next = current.filter(
+    (c) => c.name.trim().toLowerCase() !== companyName.trim().toLowerCase()
+  );
+  safeWrite(CUSTOM_WATCHLIST_KEY, next);
+  return next;
 }
 
 export function getCustomWatchlist() {
