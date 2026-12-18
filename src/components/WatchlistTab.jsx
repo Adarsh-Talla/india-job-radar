@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search,
@@ -8,6 +8,7 @@ import {
   Plus,
   AlertTriangle,
   Trash2,
+  X,
 } from 'lucide-react';
 import { WATCHLIST_STATUSES } from '../services/storage';
 import { formatRelativeTime, formatShortDate } from '../utils/time';
@@ -90,6 +91,10 @@ export default function WatchlistTab({
   const [formError, setFormError] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
 
+  useEffect(() => {
+    setVisibleCount(30);
+  }, [query, domain, onlyUnchecked, hideBroken]);
+
   function handleAddSubmit(e) {
     e.preventDefault();
     setFormError('');
@@ -155,22 +160,32 @@ export default function WatchlistTab({
 
   return (
     <section>
-      <div className="glass-panel mb-5 rounded-2xl p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500"
-              strokeWidth={1.75}
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search 600+ non-API companies (e.g., Goldman Sachs, Zoho, Zerodha, Tata)..."
-              className="glass-input w-full rounded-xl py-2 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400/70 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
-            />
-          </div>
+      <div className="glass-panel mb-5 space-y-3 rounded-2xl p-4">
+        <div className="relative w-full">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+            strokeWidth={1.75}
+          />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search 600+ non-API companies (e.g., Goldman Sachs, Zoho, Zerodha, Tata)..."
+            className="glass-input w-full rounded-xl py-2.5 pl-11 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400/70 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear watchlist search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={2} />
+            </button>
+          )}
+        </div>
 
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={domain}
@@ -203,19 +218,19 @@ export default function WatchlistTab({
               />
               Hide Broken Portals
             </label>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowAddForm((prev) => !prev);
-                setFormError('');
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-white dark:text-slate-950 dark:hover:bg-indigo-400"
-            >
-              <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-              Add Company
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowAddForm((prev) => !prev);
+              setFormError('');
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-white dark:text-slate-950 dark:hover:bg-indigo-400"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            Add Company
+          </button>
         </div>
 
         {saveNotice && (

@@ -1,7 +1,10 @@
-export function formatRelativeTime(isoString) {
+export function formatRelativeTime(isoString, refIso) {
   if (!isoString) return 'Never';
-  const ts = new Date(isoString).getTime();
-  if (Number.isNaN(ts)) return 'Unknown';
+  let ts = new Date(isoString).getTime();
+  if (Number.isNaN(ts)) {
+    ts = parsePostedTimestamp(isoString, refIso);
+    if (!ts) return 'Unknown';
+  }
 
   const diffMs = Date.now() - ts;
   if (diffMs < 60_000) return 'Just now';
@@ -13,10 +16,14 @@ export function formatRelativeTime(isoString) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
-export function formatShortDate(isoString) {
+export function formatShortDate(isoString, refIso) {
   if (!isoString) return '';
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return '';
+  let d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) {
+    const ts = parsePostedTimestamp(isoString, refIso);
+    if (!ts) return String(isoString);
+    d = new Date(ts);
+  }
   return d.toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
@@ -55,4 +62,28 @@ export function parsePostedTimestamp(postedAt, refIso) {
 
   const parsed = new Date(raw).getTime();
   return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+export function getEffectiveIso(job) {
+  return (job?.posted_at || job?.first_seen_at || '').trim();
+}
+
+export function getEffectiveTimestampMs(job) {
+  const postedTs = parsePostedTimestamp(job?.posted_at, job?.first_seen_at);
+  if (postedTs > 0) return postedTs;
+  const firstSeen = (job?.first_seen_at || '').trim();
+  if (!firstSeen) return 0;
+  const parsed = new Date(firstSeen).getTime();
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+export function getEffectiveDayKey(job) {
+  const ts = getEffectiveTimestampMs(job);
+  if (!ts) return '';
+  return new Date(ts).toISOString().slice(0, 10);
+}
+
+export function isTimestampWithinHours(tsMs, hours) {
+  if (!tsMs || tsMs <= 0) return false;
+  return Date.now() - tsMs <= hours * 3_600_000;
 }

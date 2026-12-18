@@ -15,6 +15,7 @@ import {
   Command,
   MapPin,
   ExternalLink,
+  X,
 } from 'lucide-react';
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
@@ -41,7 +42,18 @@ import {
   setJobStatus,
   syncWithSupabase,
 } from './services/storage';
-import { isWithinHours, parsePostedTimestamp } from './utils/time';
+import {
+  getEffectiveDayKey,
+  getEffectiveTimestampMs,
+  isTimestampWithinHours,
+  isWithinHours,
+} from './utils/time';
+
+function getFresherTier(job) {
+  if (job?.fresher_signal === 'Campus / 2027' || job?.fresher_signal === 'Internship') return 3;
+  if (job?.experience_level === 'Fresher (0-1 yr)') return 2;
+  return 1;
+}
 
 const THEME_KEY = 'india_job_tracker_theme_v1';
 const PREFS_KEY = 'india_job_tracker_prefs_v1';
@@ -179,7 +191,7 @@ export default function App() {
 
   useEffect(() => {
     setVisibleFeedCount(30);
-  }, [trackFilter, industryFilter, cityFilter, expFilter, freshnessFilter, workModeFilter, searchQuery, hideAppliedIgnored]);
+  }, [trackFilter, industryFilter, cityFilter, expFilter, freshnessFilter, workModeFilter, sortBy, searchQuery, hideAppliedIgnored]);
 
   useEffect(() => {
     try {
@@ -352,7 +364,7 @@ export default function App() {
       if (!matchesCityHub(job, cityFilter)) return false;
       if (expFilter !== 'All' && job.experience_level !== expFilter) return false;
       if (workModeFilter !== 'All' && job.work_mode !== workModeFilter) return false;
-      if (freshHours !== null && !isWithinHours(job.first_seen_at, freshHours)) return false;
+      if (freshHours !== null && !isTimestampWithinHours(getEffectiveTimestampMs(job), freshHours)) return false;
 
       const tracker = applications[job.id];
       if (
@@ -364,29 +376,33 @@ export default function App() {
       }
 
       if (q) {
-        const hay = `${job.company} ${job.title} ${job.location} ${(job.skills || []).join(' ')}`.toLowerCase();
+        const hay = `${job.company} ${job.title} ${job.location} ${job.track || ''} ${job.industry || ''} ${job.fresher_signal || ''} ${(job.skills || []).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
     if (sortBy === 'Company A–Z') {
-      list.sort((a, b) => (a.company || '').localeCompare(b.company || ''));
+      list.sort((a, b) => {
+        const cmp = (a.company || '').localeCompare(b.company || '');
+        if (cmp !== 0) return cmp;
+        return getEffectiveTimestampMs(b) - getEffectiveTimestampMs(a);
+      });
     } else if (sortBy === 'Recently Posted') {
       list.sort((a, b) => {
-        const tb = parsePostedTimestamp(b.posted_at, b.first_seen_at);
-        const ta = parsePostedTimestamp(a.posted_at, a.first_seen_at);
+        const tb = getEffectiveTimestampMs(b);
+        const ta = getEffectiveTimestampMs(a);
         if (tb !== ta) return tb - ta;
         return (b.first_seen_at || '').localeCompare(a.first_seen_at || '');
       });
     } else {
       list.sort((a, b) => {
-        const fc = (b.first_seen_at || '').localeCompare(a.first_seen_at || '');
-        if (fc !== 0) return fc;
-        return (
-          parsePostedTimestamp(b.posted_at, b.first_seen_at) -
-          parsePostedTimestamp(a.posted_at, a.first_seen_at)
-        );
+        const dayB = getEffectiveDayKey(b);
+        const dayA = getEffectiveDayKey(a);
+        if (dayB !== dayA) return dayB.localeCompare(dayA);
+        const tierDiff = getFresherTier(b) - getFresherTier(a);
+        if (tierDiff !== 0) return tierDiff;
+        return getEffectiveTimestampMs(b) - getEffectiveTimestampMs(a);
       });
     }
 
@@ -767,98 +783,144 @@ export default function App() {
                   </select>
                 </div>
 
-                {/* Search & Secondary Filters */}
-                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-                  <div className="relative flex-1">
-                    <Search
-                      className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500"
-                      strokeWidth={1.75}
-                    />
+                {/* Dedicated Full-Width Search Bar */}
+                <div className="relative w-full">
+                  <Search
+                    className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                    strokeWidth={1.75}
+                  />
+                  <input
+                    type="text"
+                    aria-label="Search jobs"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search company, job title, skill, or city (e.g., Razorpay, APM, SQL, Bengaluru)..."
+                    className="glass-input w-full rounded-xl py-2.5 pl-11 pr-24 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400/70 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                  />
+                  <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
+                        className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                      >
+                        <X className="h-3.5 w-3.5" strokeWidth={2} />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setCommandOpen(true)}
+                        className="hidden rounded-lg border border-slate-900/10 bg-slate-900/5 px-2 py-0.5 text-[11px] font-semibold text-slate-500 transition hover:text-slate-800 sm:inline-flex dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-400 dark:hover:text-white"
+                      >
+                        Ctrl+K
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Secondary Filters */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Industry filter"
+                    value={industryFilter}
+                    onChange={(e) => setIndustryFilter(e.target.value)}
+                    className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                  >
+                    {visibleIndustries.map((ind) => (
+                      <option key={ind} value={ind} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                        {ind === 'All' ? 'Industry: All' : ind}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Experience filter"
+                    value={expFilter}
+                    onChange={(e) => setExpFilter(e.target.value)}
+                    className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                  >
+                    {EXP_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                        {opt === 'All' ? 'Experience: All' : opt}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Freshness filter"
+                    value={freshnessFilter}
+                    onChange={(e) => setFreshnessFilter(e.target.value)}
+                    className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                  >
+                    {FRESHNESS_OPTIONS.map((opt) => (
+                      <option key={opt.label} value={opt.label} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Work Mode filter"
+                    value={workModeFilter}
+                    onChange={(e) => setWorkModeFilter(e.target.value)}
+                    className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                  >
+                    {WORK_MODE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                        {opt === 'All' ? 'Work Mode: All' : opt}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Sort jobs"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                  >
+                    {SORT_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                        Sort: {opt}
+                      </option>
+                    ))}
+                  </select>
+
+                  <label className="glass-input inline-flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
                     <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search company, job title, or city (e.g., Razorpay, APM, Bengaluru)..."
-                      className="glass-input w-full rounded-xl py-2 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400/70 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                      type="checkbox"
+                      checked={hideAppliedIgnored}
+                      onChange={(e) => setHideAppliedIgnored(e.target.checked)}
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                     />
-                  </div>
+                    Hide Applied &amp; Ignored
+                  </label>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      aria-label="Industry filter"
-                      value={industryFilter}
-                      onChange={(e) => setIndustryFilter(e.target.value)}
-                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
+                  {(trackFilter !== 'All' ||
+                    industryFilter !== 'All' ||
+                    cityFilter !== 'All' ||
+                    expFilter !== 'All' ||
+                    freshnessFilter !== 'All Active' ||
+                    workModeFilter !== 'All' ||
+                    searchQuery.trim() !== '' ||
+                    hideAppliedIgnored) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTrackFilter('All');
+                        setIndustryFilter('All');
+                        setCityFilter('All');
+                        setExpFilter('All');
+                        setFreshnessFilter('All Active');
+                        setWorkModeFilter('All');
+                        setSearchQuery('');
+                        setHideAppliedIgnored(false);
+                      }}
+                      className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-500/15 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-200"
                     >
-                      {visibleIndustries.map((ind) => (
-                        <option key={ind} value={ind} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                          {ind === 'All' ? 'Industry: All' : ind}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Experience filter"
-                      value={expFilter}
-                      onChange={(e) => setExpFilter(e.target.value)}
-                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
-                    >
-                      {EXP_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                          {opt === 'All' ? 'Experience: All' : opt}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Freshness filter"
-                      value={freshnessFilter}
-                      onChange={(e) => setFreshnessFilter(e.target.value)}
-                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
-                    >
-                      {FRESHNESS_OPTIONS.map((opt) => (
-                        <option key={opt.label} value={opt.label} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Work Mode filter"
-                      value={workModeFilter}
-                      onChange={(e) => setWorkModeFilter(e.target.value)}
-                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
-                    >
-                      {WORK_MODE_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                          {opt === 'All' ? 'Work Mode: All' : opt}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Sort jobs"
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value)}
-                      className="glass-input rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:outline-none dark:text-slate-200"
-                    >
-                      {SORT_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                          Sort: {opt}
-                        </option>
-                      ))}
-                    </select>
-
-                    <label className="glass-input inline-flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
-                      <input
-                        type="checkbox"
-                        checked={hideAppliedIgnored}
-                        onChange={(e) => setHideAppliedIgnored(e.target.checked)}
-                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                      />
-                      Hide Applied &amp; Ignored
-                    </label>
-                  </div>
+                      Reset Filters
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
