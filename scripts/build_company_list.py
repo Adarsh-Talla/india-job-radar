@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import ssl
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -179,7 +180,11 @@ def verify_workday(
         for wd in wds:
             for board in boards:
                 url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}/jobs"
+                time.sleep(0.25)
                 status, data = http_json(url, method="POST", payload=payload, extra_headers=headers)
+                if status == 429:
+                    time.sleep(2.5)
+                    status, data = http_json(url, method="POST", payload=payload, extra_headers=headers)
                 if status == 200 and isinstance(data, dict):
                     total = data.get("total")
                     postings = data.get("jobPostings")

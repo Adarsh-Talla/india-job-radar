@@ -16,6 +16,7 @@ import json
 import re
 import shutil
 import ssl
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -368,10 +369,18 @@ def http_json(
         headers.setdefault("Content-Type", "application/json")
 
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as resp:
-        status = resp.getcode()
-        raw = resp.read().decode("utf-8", errors="replace")
-        return status, json.loads(raw) if raw.strip() else None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as resp:
+                status = resp.getcode()
+                raw = resp.read().decode("utf-8", errors="replace")
+                return status, json.loads(raw) if raw.strip() else None
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < 2:
+                time.sleep(2.0 * (attempt + 1) + 0.5)
+                continue
+            raise
+    return 0, None
 
 
 def is_india_location(location: str) -> bool:
@@ -552,6 +561,8 @@ def fetch_workday(company: dict[str, Any]) -> list[dict[str, Any]]:
 
     results = []
     for offset in range(0, 100, 20):
+        if offset > 0:
+            time.sleep(0.35)
         payload = {
             "appliedFacets": {},
             "limit": 20,
@@ -1068,28 +1079,46 @@ def main() -> None:
 
     succeeded = 0
     failed = 0
+    failed_companies: set[str] = set()
     seen_ids: set[str] = set()
     fresh_jobs: list[dict[str, Any]] = []
 
+    non_workday = [c for c in companies if c.get("ats") != "workday"]
+    workday_comps = [c for c in companies if c.get("ats") == "workday"]
+
+    def _process_future_result(comp: dict[str, Any], res: tuple[bool, list[dict[str, Any]], str]) -> None:
+        nonlocal succeeded, failed
+        ok, jobs, err = res
+        if not ok:
+            failed += 1
+            failed_companies.add(comp["name"].lower())
+            print(f"[WARN] {comp['name']} ({comp['ats']}): {err}")
+            return
+        succeeded += 1
+        for job in jobs:
+            jid = job["id"]
+            if jid in seen_ids:
+                continue
+            seen_ids.add(jid)
+            if jid in existing_by_id:
+                job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
+            fresh_jobs.append(job)
+
     print(f"Scraping live India jobs from {len(companies)} verified companies...")
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(scrape_company, comp, run_ts): comp for comp in companies}
+        futures = {pool.submit(scrape_company, comp, run_ts): comp for comp in non_workday}
         for fut in as_completed(futures):
-            comp = futures[fut]
-            ok, jobs, err = fut.result()
-            if not ok:
-                failed += 1
-                print(f"[WARN] {comp['name']} ({comp['ats']}): {err}")
-                continue
-            succeeded += 1
-            for job in jobs:
-                jid = job["id"]
-                if jid in seen_ids:
-                    continue
-                seen_ids.add(jid)
-                if jid in existing_by_id:
-                    job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
-                fresh_jobs.append(job)
+            _process_future_result(futures[fut], fut.result())
+
+    # Scrape Workday gently (max 2 concurrent) to avoid HTTP 429 rate-limiting
+    with ThreadPoolExecutor(max_workers=2) as wd_pool:
+        wd_futures = {}
+        for idx, comp in enumerate(workday_comps):
+            if idx > 0:
+                time.sleep(0.25)
+            wd_futures[wd_pool.submit(scrape_company, comp, run_ts)] = comp
+        for fut in as_completed(wd_futures):
+            _process_future_result(wd_futures[fut], fut.result())
 
     for job in fetch_free_remote_feeds(run_ts):
         jid = job["id"]
@@ -1100,17 +1129,27 @@ def main() -> None:
             job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
         fresh_jobs.append(job)
 
-    # Auto-expiry: retain previously seen jobs that were not in this run as is_active=False
+    # Auto-expiry: preserve active jobs for transiently failed companies (e.g. HTTP 429),
+    # and mark jobs from succeeded companies that are no longer listed as is_active=False.
     expired_jobs: list[dict[str, Any]] = []
+    preserved_on_error = 0
     for jid, old_job in existing_by_id.items():
         if jid not in seen_ids:
             old_copy = dict(old_job)
-            old_copy["is_active"] = False
             if not old_copy.get("industry"):
                 old_copy["industry"] = infer_industry(
                     old_copy.get("company", ""), old_copy.get("track", "")
                 )
-            expired_jobs.append(old_copy)
+            if old_copy.get("is_active") and old_copy.get("company", "").lower() in failed_companies:
+                old_copy["is_active"] = True
+                fresh_jobs.append(old_copy)
+                preserved_on_error += 1
+            else:
+                old_copy["is_active"] = False
+                expired_jobs.append(old_copy)
+
+    if preserved_on_error:
+        print(f"Preserved {preserved_on_error} active jobs from rate-limited/transiently failed companies.")
 
     all_jobs = fresh_jobs + expired_jobs
     all_jobs.sort(
