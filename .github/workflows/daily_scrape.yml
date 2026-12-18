@@ -2,8 +2,8 @@ name: Daily ATS Job Scrape
 
 on:
   schedule:
-    - cron: '17 2 * * *'   # 7:47 AM IST (avoids :00/:30 GitHub cron congestion)
-    - cron: '17 14 * * *'  # 7:47 PM IST
+    - cron: '30 4 * * *'   # 10:00 AM IST
+    - cron: '30 15 * * *'  # 9:00 PM IST
   workflow_dispatch:
 
 permissions:
