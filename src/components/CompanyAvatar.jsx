@@ -89,6 +89,8 @@ function resolveDomain(name, url) {
         host.includes('myworkdayjobs.com') ||
         host.includes('workable.com') ||
         host.includes('recruitee.com') ||
+        host.includes('breezy.hr') ||
+        host.includes('pinpointhq.com') ||
         host.includes('remotive.com') ||
         host.includes('jobicy.com') ||
         host.includes('weworkremotely.com');

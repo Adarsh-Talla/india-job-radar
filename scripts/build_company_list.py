@@ -142,6 +142,24 @@ def verify_recruitee(slug: str) -> dict[str, Any] | None:
     return None
 
 
+def verify_breezy(slug: str) -> dict[str, Any] | None:
+    url = f"https://{slug}.breezy.hr/json"
+    status, data = http_json(url)
+    if status == 200 and isinstance(data, list) and len(data) > 0:
+        return {"ats": "breezy", "slug": slug, "total_jobs_found": len(data)}
+    return None
+
+
+def verify_pinpoint(slug: str) -> dict[str, Any] | None:
+    url = f"https://{slug}.pinpointhq.com/postings.json"
+    status, data = http_json(url)
+    if status == 200 and isinstance(data, dict):
+        postings = data.get("data")
+        if isinstance(postings, list) and len(postings) > 0:
+            return {"ats": "pinpoint", "slug": slug, "total_jobs_found": len(postings)}
+    return None
+
+
 def verify_workday(
     tenants: list[str],
     wds: list[str],
@@ -1064,7 +1082,7 @@ def verify_company(entry: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         if res:
             return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
 
-    # 2. Fallback slug probe on Greenhouse / Lever / Ashby / Workable / Recruitee
+    # 2. Fallback slug probe on Greenhouse / Lever / Ashby / Workable / Recruitee / Breezy / Pinpoint
     base_slug = slugify(name)
     if base_slug:
         if base_slug not in entry["gh"]:
@@ -1087,6 +1105,12 @@ def verify_company(entry: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             res = verify_recruitee(base_slug)
             if res:
                 return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
+        res = verify_breezy(base_slug)
+        if res:
+            return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
+        res = verify_pinpoint(base_slug)
+        if res:
+            return ("verified", {"name": name, **res, "domain_focus": domains, "verified_at": now_iso()})
 
     # 3. Fallback to manual watchlist
     return (
@@ -1150,6 +1174,8 @@ def main() -> None:
         "workday": 0,
         "workable": 0,
         "recruitee": 0,
+        "breezy": 0,
+        "pinpoint": 0,
     }
     for row in verified:
         ats = row["ats"]
@@ -1158,7 +1184,7 @@ def main() -> None:
     print("\n" + "=" * 52)
     print(f"{'ATS Platform / Output':<32} | {'Verified Count':>15}")
     print("-" * 52)
-    for platform in ("greenhouse", "lever", "ashby", "smartrecruiters", "workday", "workable", "recruitee"):
+    for platform in ("greenhouse", "lever", "ashby", "smartrecruiters", "workday", "workable", "recruitee", "breezy", "pinpoint"):
         print(f"{platform:<32} | {counts[platform]:>15}")
     print("-" * 52)
     print(f"{'Total Verified (companies.json)':<32} | {len(verified):>15}")

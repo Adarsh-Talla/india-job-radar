@@ -20,8 +20,10 @@ from build_company_list import (
     now_iso,
     slugify,
     verify_ashby,
+    verify_breezy,
     verify_greenhouse,
     verify_lever,
+    verify_pinpoint,
     verify_recruitee,
     verify_smartrecruiters,
     verify_workable,
@@ -43,7 +45,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--ats",
-        choices=["auto", "greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee"],
+        choices=["auto", "greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee", "breezy", "pinpoint"],
         default="auto",
         help="Specific ATS to check, or 'auto' to probe all",
     )
@@ -62,6 +64,8 @@ def main() -> None:
         "smartrecruiters": verify_smartrecruiters,
         "workable": verify_workable,
         "recruitee": verify_recruitee,
+        "breezy": verify_breezy,
+        "pinpoint": verify_pinpoint,
     }
 
     order = list(verifiers.keys()) if args.ats == "auto" else [args.ats]

@@ -636,6 +636,59 @@ def fetch_recruitee(company: dict[str, Any]) -> list[dict[str, Any]]:
     return results
 
 
+def fetch_breezy(company: dict[str, Any]) -> list[dict[str, Any]]:
+    slug = company["slug"]
+    url = f"https://{slug}.breezy.hr/json"
+    _, data = http_json(url)
+    positions = data if isinstance(data, list) else []
+    results = []
+    for j in positions:
+        loc_obj = j.get("location") or {}
+        loc = loc_obj.get("name") or ""
+        if not loc:
+            country = (loc_obj.get("country") or {}).get("name") or ""
+            city = loc_obj.get("city") or ""
+            loc = ", ".join(p for p in (city, country) if p)
+        if loc_obj.get("is_remote") and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        results.append(
+            {
+                "raw_id": str(j.get("id") or ""),
+                "title": j.get("name") or "",
+                "location": loc,
+                "apply_url": j.get("url") or "",
+                "jd_text": (j.get("department") or "") + " " + (j.get("experience", {}).get("name") if isinstance(j.get("experience"), dict) else ""),
+                "posted_at": j.get("published_date") or "",
+            }
+        )
+    return results
+
+
+def fetch_pinpoint(company: dict[str, Any]) -> list[dict[str, Any]]:
+    slug = company["slug"]
+    url = f"https://{slug}.pinpointhq.com/postings.json"
+    _, data = http_json(url)
+    postings = data.get("data", []) if isinstance(data, dict) else []
+    results = []
+    for j in postings:
+        loc_obj = j.get("location") or {}
+        loc = loc_obj.get("name") or ""
+        wtype = (j.get("workplace_type") or "").lower()
+        if wtype == "remote" and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        results.append(
+            {
+                "raw_id": str(j.get("id") or ""),
+                "title": j.get("title") or "",
+                "location": loc,
+                "apply_url": j.get("url") or "",
+                "jd_text": strip_html(j.get("description") or ""),
+                "posted_at": j.get("published_at") or "",
+            }
+        )
+    return results
+
+
 FETCHERS = {
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
@@ -644,6 +697,8 @@ FETCHERS = {
     "workday": fetch_workday,
     "workable": fetch_workable,
     "recruitee": fetch_recruitee,
+    "breezy": fetch_breezy,
+    "pinpoint": fetch_pinpoint,
 }
 
 

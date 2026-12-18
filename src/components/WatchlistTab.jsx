@@ -428,6 +428,20 @@ export default function WatchlistTab({
                         <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
                       </motion.a>
 
+                      <a
+                        href={`https://www.linkedin.com/jobs/search/?${new URLSearchParams({
+                          keywords: item.name,
+                          location: 'India',
+                          f_E: '1,2',
+                        }).toString()}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Search ${item.name} entry-level jobs on LinkedIn India`}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200"
+                      >
+                        LinkedIn ↗
+                      </a>
+
                       <div className="flex items-center gap-1.5">
                         <select
                           aria-label={`Portal status for ${item.name}`}

@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Command,
   MapPin,
+  ExternalLink,
 } from 'lucide-react';
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
@@ -44,6 +45,26 @@ import { isWithinHours, parsePostedTimestamp } from './utils/time';
 
 const THEME_KEY = 'india_job_tracker_theme_v1';
 const PREFS_KEY = 'india_job_tracker_prefs_v1';
+
+function buildLinkedInSearchUrl(trackFilter, cityFilter, searchQuery) {
+  const keyword =
+    searchQuery.trim() ||
+    (trackFilter !== 'All' ? trackFilter : 'Associate Product Manager OR Business Analyst OR Software Engineer');
+  const loc =
+    cityFilter !== 'All' && cityFilter !== 'Remote'
+      ? `${cityFilter}, India`
+      : 'India';
+  const params = new URLSearchParams({
+    keywords: keyword,
+    location: loc,
+    f_E: '1,2',
+    f_TPR: 'r86400',
+  });
+  if (cityFilter === 'Remote') {
+    params.set('f_WT', '2');
+  }
+  return `https://www.linkedin.com/jobs/search/?${params.toString()}`;
+}
 
 function loadSavedPrefs() {
   try {
@@ -865,8 +886,20 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                    Showing <strong className="text-slate-900 dark:text-white">{filteredFeedJobs.length}</strong> active jobs
+                  <div className="flex items-center gap-3">
+                    <a
+                      href={buildLinkedInSearchUrl(trackFilter, cityFilter, searchQuery)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open LinkedIn Jobs (India, Entry-Level 0-2 yrs, Last 24h)"
+                      className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[11px] font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200"
+                    >
+                      LinkedIn (24h) ↗
+                      <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+                    </a>
+                    <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                      Showing <strong className="text-slate-900 dark:text-white">{filteredFeedJobs.length}</strong> active jobs
+                    </div>
                   </div>
                 </div>
               </div>
