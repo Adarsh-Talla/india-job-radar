@@ -71,7 +71,7 @@ function getFresherTier(job) {
   return 1;
 }
 
-const THEME_KEY = 'india_job_tracker_theme_v1';
+const THEME_KEY = 'site-theme';
 const PREFS_KEY = 'india_job_tracker_prefs_v1';
 
 function buildLinkedInSearchUrl(trackFilter, cityFilter, searchQuery) {
@@ -240,10 +240,10 @@ export default function App() {
 
     let controller = null;
     if (themeButtonRef.current) {
-      controller = symbiote(themeButtonRef.current, {
+      controller = symbiote('#theme-toggle', {
         darkClass: 'dark',
         storageKey: THEME_KEY,
-        duration: 1400,
+        duration: 1200,
       });
       themeControllerRef.current = controller;
     }
@@ -582,24 +582,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-hidden bg-[#F5F5F7] text-slate-900 dark:bg-[#090A0F] dark:text-slate-100">
-        {/* Wallpaper-Through-Glass Hero Backdrop */}
-        <div
-          data-symbiote-ignore
-          className="pointer-events-none absolute inset-x-0 top-0 h-[440px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)]"
-          aria-hidden="true"
-        >
-          <img
-            src={`${import.meta.env.BASE_URL}hero-bg.jpg`}
-            alt=""
-            className="h-full w-full object-cover object-center opacity-20 saturate-125 dark:opacity-55"
-          />
-        </div>
-
-        {/* Subtle SVG Noise */}
-        <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-          <div className="noise-overlay absolute inset-0" />
-        </div>
+      <div className="relative min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
 
         {/* Top Utility Header */}
         <header className="relative z-20 mx-auto flex max-w-7xl flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -1087,7 +1070,7 @@ export default function App() {
               {trackFilter !== 'All' && (
                 <div className="glass-panel mb-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-slate-900/10 bg-[#090A0F] dark:border-white/15">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-slate-900/10 bg-slate-100 dark:border-white/15 dark:bg-slate-900/60">
                       <img
                         src={`${import.meta.env.BASE_URL}empty-search.jpg`}
                         alt=""

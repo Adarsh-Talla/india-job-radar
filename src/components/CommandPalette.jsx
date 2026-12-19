@@ -27,7 +27,7 @@ export default function CommandPalette({
     list.push({
       id: 'theme-toggle',
       group: 'Action',
-      label: theme === 'dark' ? 'Switch to Light Mode (Alabaster)' : 'Switch to Dark Mode (Obsidian)',
+      label: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
       icon: theme === 'dark' ? Sun : Moon,
       onRun: () => {
         onToggleTheme();

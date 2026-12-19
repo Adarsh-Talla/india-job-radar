@@ -1,9 +1,6 @@
 name: Daily ATS Job Scrape
 
 on:
-  schedule:
-    - cron: '17 4 * * *'   # 9:47 AM IST (off-peak cron minute)
-    - cron: '23 15 * * *'  # 8:53 PM IST (off-peak cron minute)
   workflow_dispatch:
 
 permissions:

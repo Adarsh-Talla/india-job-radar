@@ -8,7 +8,7 @@ export default function EmptyState({ variant = 'search', title, subtitle, action
 
   return (
     <div className="glass-panel flex flex-col items-center justify-center rounded-2xl px-6 py-14 text-center">
-      <div className="relative mb-5 h-28 w-28 overflow-hidden rounded-3xl border border-slate-900/10 bg-[#090A0F] shadow-lg dark:border-white/15">
+      <div className="relative mb-5 h-28 w-28 overflow-hidden rounded-3xl border border-slate-900/10 bg-slate-100 shadow-lg dark:border-white/15 dark:bg-slate-900/60">
         <img
           src={imgSrc}
           alt=""
