@@ -48,7 +48,7 @@ export default function StatsBar({ stats, scrapeMeta }) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: idx * 0.04 }}
-              className="glass-panel group relative overflow-hidden rounded-2xl px-4 py-3.5 transition-transform duration-200 hover:-translate-y-0.5"
+              className="glass-panel transform-gpu group relative overflow-hidden rounded-2xl px-4 py-3.5 transition-transform duration-200 hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>

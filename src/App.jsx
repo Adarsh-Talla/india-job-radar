@@ -615,7 +615,7 @@ export default function App() {
               onClick={() => setCommandOpen(true)}
               aria-label="Open Command Palette"
               title="Quick Jump (Ctrl+K)"
-              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-transform hover:scale-[1.02] dark:text-slate-200"
             >
               <Command className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-300" strokeWidth={1.75} />
               <span className="hidden sm:inline">Ctrl+K</span>
@@ -625,27 +625,24 @@ export default function App() {
               id="theme-toggle"
               ref={themeButtonRef}
               type="button"
-              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle Light and Dark Mode"
               className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
             >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
+              <span className="hidden items-center gap-1.5 dark:inline-flex">
+                <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Light</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 dark:hidden">
+                <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Dark</span>
+              </span>
             </button>
 
             {isSupabaseConfigured && (
               <button
                 type="button"
                 onClick={() => setSyncModalOpen(true)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition-transform hover:scale-[1.02] ${
                   cloudUser
                     ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200'
                     : 'border-indigo-500/35 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200'
@@ -659,7 +656,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleExportBackup}
-              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-transform hover:scale-[1.02] dark:text-slate-200"
             >
               <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
               Export Backup (.json)
@@ -667,7 +664,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-transform hover:scale-[1.02] dark:text-slate-200"
             >
               <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
               Import Backup
@@ -686,7 +683,7 @@ export default function App() {
         <div className="sticky top-3 z-30 mx-auto mt-4 flex max-w-7xl justify-center px-4">
           <nav
             aria-label="Primary Navigation"
-            className="glass-dock inline-flex flex-wrap items-center justify-center gap-1 rounded-full p-1.5"
+            className="glass-dock transform-gpu inline-flex flex-wrap items-center justify-center gap-1 rounded-full p-1.5"
           >
             {navTabs.map((tab) => {
               const Icon = tab.icon;
@@ -696,7 +693,7 @@ export default function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold sm:text-sm ${
                     isActive
                       ? 'text-slate-950 dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -753,7 +750,7 @@ export default function App() {
               </Suspense>
 
               {/* Frosted Filter Panel */}
-              <div className="glass-panel mb-5 space-y-3.5 rounded-2xl p-4">
+              <div className="glass-panel transform-gpu mb-5 space-y-3.5 rounded-2xl p-4">
                 {/* Horizontally Scrollable Category Pill Strip + Chevrons + Quick-Jump Dropdown */}
                 <div className="flex items-center gap-2">
                   <button
@@ -762,7 +759,7 @@ export default function App() {
                     onClick={() =>
                       categoryStripRef.current?.scrollBy({ left: -240, behavior: 'smooth' })
                     }
-                    className="glass-input hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:text-white"
+                    className="glass-input hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition-opacity hover:opacity-80 sm:inline-flex dark:text-slate-300"
                   >
                     <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
                   </button>
@@ -779,7 +776,7 @@ export default function App() {
                           key={track}
                           type="button"
                           onClick={() => setTrackFilter(track)}
-                          className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                             active
                               ? 'text-white dark:text-slate-950'
                               : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -815,7 +812,7 @@ export default function App() {
                     onClick={() =>
                       categoryStripRef.current?.scrollBy({ left: 240, behavior: 'smooth' })
                     }
-                    className="glass-input hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:text-white"
+                    className="glass-input hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition-opacity hover:opacity-80 sm:inline-flex dark:text-slate-300"
                   >
                     <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
                   </button>
@@ -854,7 +851,7 @@ export default function App() {
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Clear search"
-                        className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                        className="rounded-lg p-1 text-slate-400 transition-opacity hover:opacity-80"
                       >
                         <X className="h-3.5 w-3.5" strokeWidth={2} />
                       </button>
@@ -862,7 +859,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setCommandOpen(true)}
-                        className="hidden rounded-lg border border-slate-900/10 bg-slate-900/5 px-2 py-0.5 text-[11px] font-semibold text-slate-500 transition hover:text-slate-800 sm:inline-flex dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-400 dark:hover:text-white"
+                        className="hidden rounded-lg border border-slate-900/10 bg-slate-900/5 px-2 py-0.5 text-[11px] font-semibold text-slate-500 transition-opacity hover:opacity-80 sm:inline-flex dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-400"
                       >
                         Ctrl+K
                       </button>
@@ -890,7 +887,7 @@ export default function App() {
                           type="button"
                           onClick={() => setRoleTypeFilter(opt.value)}
                           aria-pressed={active}
-                          className={`relative rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                          className={`relative rounded-lg px-2.5 py-1 text-xs font-semibold ${
                             active
                               ? 'text-white dark:text-slate-950'
                               : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -1017,7 +1014,7 @@ export default function App() {
                         setSearchQuery('');
                         setHideAppliedIgnored(false);
                       }}
-                      className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-500/15 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-200"
+                      className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 transition-opacity hover:opacity-85 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-200"
                     >
                       Reset Filters
                     </button>
@@ -1037,7 +1034,7 @@ export default function App() {
                           key={hub.label}
                           type="button"
                           onClick={() => setCityFilter(hub.label)}
-                          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                             active
                               ? 'border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:border-indigo-400/40 dark:bg-indigo-400/20 dark:text-indigo-200'
                               : 'border-slate-900/10 bg-white/40 text-slate-600 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10'
@@ -1055,7 +1052,7 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       title="Open LinkedIn Jobs (India, Entry-Level 0-2 yrs, Last 24h)"
-                      className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[11px] font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200"
+                      className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[11px] font-semibold text-sky-700 transition-opacity hover:opacity-85 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200"
                     >
                       LinkedIn (24h) ↗
                       <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
@@ -1090,7 +1087,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setTrackFilter('All')}
-                    className="glass-input rounded-full px-3 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                    className="glass-input rounded-full px-3 py-1 text-xs font-semibold text-slate-600 transition-opacity hover:opacity-80 dark:text-slate-300"
                   >
                     Clear Track
                   </button>
@@ -1136,7 +1133,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setVisibleFeedCount((prev) => prev + 30)}
-                        className="glass-panel rounded-full px-6 py-2.5 text-xs font-semibold text-slate-800 transition hover:scale-[1.02] dark:text-white"
+                        className="glass-panel rounded-full px-6 py-2.5 text-xs font-semibold text-slate-800 transition-transform hover:scale-[1.02] dark:text-white"
                       >
                         Show 30 More ({filteredFeedJobs.length - visibleFeedCount} remaining)
                       </button>

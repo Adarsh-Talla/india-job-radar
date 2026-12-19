@@ -66,7 +66,7 @@ export default function HiringPulse({ jobs, onFilterCompany, onFilterSkill, onFi
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="glass-panel flex w-full items-center justify-between rounded-2xl px-4 py-2.5 text-left transition hover:border-indigo-400/40"
+        className="glass-panel transform-gpu flex w-full items-center justify-between rounded-2xl px-4 py-2.5 text-left transition-shadow hover:border-indigo-400/40"
       >
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
