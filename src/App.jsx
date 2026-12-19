@@ -48,9 +48,25 @@ import {
   isTimestampWithinHours,
   isWithinHours,
 } from './utils/time';
+import { symbiote } from './utils/symbiote';
+
+const REMOTE_FEED_SOURCES = new Set(['remotive', 'jobicy', 'weworkremotely']);
+
+function getJobRoleType(job) {
+  if (job?.role_type === 'Internship' || job?.role_type === 'Full-Time') {
+    return job.role_type;
+  }
+  return job?.fresher_signal === 'Internship' ? 'Internship' : 'Full-Time';
+}
 
 function getFresherTier(job) {
-  if (job?.fresher_signal === 'Campus / 2027' || job?.fresher_signal === 'Internship') return 3;
+  if (
+    getJobRoleType(job) === 'Internship' ||
+    job?.fresher_signal === 'Campus / 2027' ||
+    job?.fresher_signal === 'Internship'
+  ) {
+    return 3;
+  }
   if (job?.experience_level === 'Fresher (0-1 yr)') return 2;
   return 1;
 }
@@ -137,6 +153,9 @@ function matchesCityHub(job, hubLabel) {
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
+    const root = document.documentElement;
+    if (root.dataset.theme === 'light') return 'light';
+    if (root.dataset.theme === 'dark' || root.classList.contains('dark')) return 'dark';
     try {
       return window.localStorage.getItem(THEME_KEY) || 'dark';
     } catch {
@@ -162,6 +181,7 @@ export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
 
   // Job Feed filters (remembered track & hideAppliedIgnored preferences)
+  const [roleTypeFilter, setRoleTypeFilter] = useState('All');
   const [trackFilter, setTrackFilter] = useState(() => loadSavedPrefs().trackFilter || 'All');
   const [industryFilter, setIndustryFilter] = useState('All');
   const [cityFilter, setCityFilter] = useState('All');
@@ -177,6 +197,8 @@ export default function App() {
 
   const fileInputRef = useRef(null);
   const categoryStripRef = useRef(null);
+  const themeButtonRef = useRef(null);
+  const themeControllerRef = useRef(null);
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -191,7 +213,7 @@ export default function App() {
 
   useEffect(() => {
     setVisibleFeedCount(30);
-  }, [trackFilter, industryFilter, cityFilter, expFilter, freshnessFilter, workModeFilter, sortBy, searchQuery, hideAppliedIgnored]);
+  }, [roleTypeFilter, trackFilter, industryFilter, cityFilter, expFilter, freshnessFilter, workModeFilter, sortBy, searchQuery, hideAppliedIgnored]);
 
   useEffect(() => {
     try {
@@ -204,20 +226,35 @@ export default function App() {
     }
   }, [trackFilter, hideAppliedIgnored]);
 
-  // Sync theme class on <html>
+  // Attach Symbiote reversible theme transition & mirror committed DOM theme to React state
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    const syncState = () => {
+      const next =
+        root.dataset.theme === 'dark' || root.classList.contains('dark') ? 'dark' : 'light';
+      setTheme((prev) => (prev === next ? prev : next));
+    };
+
+    const observer = new MutationObserver(syncState);
+    observer.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
+    let controller = null;
+    if (themeButtonRef.current) {
+      controller = symbiote(themeButtonRef.current, {
+        darkClass: 'dark',
+        storageKey: THEME_KEY,
+        duration: 1400,
+      });
+      themeControllerRef.current = controller;
     }
-    try {
-      window.localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // ignore storage errors
-    }
-  }, [theme]);
+    syncState();
+
+    return () => {
+      observer.disconnect();
+      controller?.destroy();
+      themeControllerRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -352,12 +389,12 @@ export default function App() {
     return [...extras, ...watchlist];
   }, [customWatchlist, watchlist]);
 
-  const filteredFeedJobs = useMemo(() => {
+  const baseFeedJobs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const freshObj = FRESHNESS_OPTIONS.find((f) => f.label === freshnessFilter);
     const freshHours = freshObj ? freshObj.hours : null;
 
-    const list = jobs.filter((job) => {
+    return jobs.filter((job) => {
       if (!job.is_active) return false;
       if (trackFilter !== 'All' && job.track !== trackFilter) return false;
       if (industryFilter !== 'All' && job.industry !== industryFilter) return false;
@@ -376,11 +413,43 @@ export default function App() {
       }
 
       if (q) {
-        const hay = `${job.company} ${job.title} ${job.location} ${job.track || ''} ${job.industry || ''} ${job.fresher_signal || ''} ${(job.skills || []).join(' ')}`.toLowerCase();
+        const hay = `${job.company} ${job.title} ${job.location} ${job.track || ''} ${job.industry || ''} ${job.fresher_signal || ''} ${getJobRoleType(job)} ${(job.skills || []).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+  }, [
+    jobs,
+    trackFilter,
+    industryFilter,
+    cityFilter,
+    expFilter,
+    freshnessFilter,
+    workModeFilter,
+    searchQuery,
+    hideAppliedIgnored,
+    applications,
+  ]);
+
+  const roleTypeCounts = useMemo(() => {
+    let fullTime = 0;
+    let internships = 0;
+    for (const job of baseFeedJobs) {
+      if (getJobRoleType(job) === 'Internship') internships += 1;
+      else fullTime += 1;
+    }
+    return {
+      All: baseFeedJobs.length,
+      'Full-Time': fullTime,
+      Internship: internships,
+    };
+  }, [baseFeedJobs]);
+
+  const filteredFeedJobs = useMemo(() => {
+    const list =
+      roleTypeFilter === 'All'
+        ? [...baseFeedJobs]
+        : baseFeedJobs.filter((job) => getJobRoleType(job) === roleTypeFilter);
 
     if (sortBy === 'Company A–Z') {
       list.sort((a, b) => {
@@ -400,26 +469,25 @@ export default function App() {
         const dayB = getEffectiveDayKey(b);
         const dayA = getEffectiveDayKey(a);
         if (dayB !== dayA) return dayB.localeCompare(dayA);
+        const realB = b.posted_at ? 1 : 0;
+        const realA = a.posted_at ? 1 : 0;
+        if (realB !== realA) return realB - realA;
         const tierDiff = getFresherTier(b) - getFresherTier(a);
         if (tierDiff !== 0) return tierDiff;
+        const directB = REMOTE_FEED_SOURCES.has(b.ats) ? 0 : 1;
+        const directA = REMOTE_FEED_SOURCES.has(a.ats) ? 0 : 1;
+        if (directB !== directA) return directB - directA;
+        const compB =
+          ((b.jd_snippet || '').length >= 120 ? 1 : 0) + Math.min((b.skills || []).length, 4);
+        const compA =
+          ((a.jd_snippet || '').length >= 120 ? 1 : 0) + Math.min((a.skills || []).length, 4);
+        if (compB !== compA) return compB - compA;
         return getEffectiveTimestampMs(b) - getEffectiveTimestampMs(a);
       });
     }
 
     return list;
-  }, [
-    jobs,
-    trackFilter,
-    industryFilter,
-    cityFilter,
-    expFilter,
-    freshnessFilter,
-    workModeFilter,
-    sortBy,
-    searchQuery,
-    hideAppliedIgnored,
-    applications,
-  ]);
+  }, [baseFeedJobs, roleTypeFilter, sortBy]);
 
   const myApplicationJobs = useMemo(() => {
     const items = [];
@@ -514,9 +582,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-hidden bg-[#F5F5F7] text-slate-900 transition-colors duration-300 dark:bg-[#090A0F] dark:text-slate-100">
+      <div className="relative min-h-screen overflow-x-hidden bg-[#F5F5F7] text-slate-900 dark:bg-[#090A0F] dark:text-slate-100">
         {/* Wallpaper-Through-Glass Hero Backdrop */}
         <div
+          data-symbiote-ignore
           className="pointer-events-none absolute inset-x-0 top-0 h-[440px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)]"
           aria-hidden="true"
         >
@@ -527,11 +596,8 @@ export default function App() {
           />
         </div>
 
-        {/* Ambient Aurora Orbs + Subtle SVG Noise */}
+        {/* Subtle SVG Noise */}
         <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-          <div className="animate-drift-slow absolute -left-32 -top-28 h-[460px] w-[460px] rounded-full bg-indigo-400/20 blur-[120px] dark:bg-indigo-500/[0.16]" />
-          <div className="animate-drift-reverse absolute right-[-10%] top-[18%] h-[420px] w-[420px] rounded-full bg-teal-300/20 blur-[120px] dark:bg-teal-500/[0.14]" />
-          <div className="animate-drift-slow absolute bottom-[-12%] left-[28%] h-[380px] w-[380px] rounded-full bg-amber-300/20 blur-[130px] dark:bg-amber-500/[0.12]" />
           <div className="noise-overlay absolute inset-0" />
         </div>
 
@@ -539,6 +605,7 @@ export default function App() {
         <header className="relative z-20 mx-auto flex max-w-7xl flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-3">
             <img
+              data-symbiote-ignore
               src={`${import.meta.env.BASE_URL}logo.png`}
               alt="Job Radar logo"
               className="h-10 w-10 rounded-2xl border border-slate-900/10 object-cover shadow-sm dark:border-white/15"
@@ -572,20 +639,21 @@ export default function App() {
             </button>
 
             <button
+              id="theme-toggle"
+              ref={themeButtonRef}
               type="button"
-              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:scale-[1.02] dark:text-slate-200"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
             >
               {theme === 'dark' ? (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-amber-300" strokeWidth={1.75} />
-                  <span className="hidden sm:inline">Alabaster</span>
+                  <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span className="hidden sm:inline">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-indigo-600" strokeWidth={1.75} />
-                  <span className="hidden sm:inline">Obsidian</span>
+                  <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span className="hidden sm:inline">Dark</span>
                 </>
               )}
             </button>
@@ -821,6 +889,54 @@ export default function App() {
 
                 {/* Secondary Filters */}
                 <div className="flex flex-wrap items-center gap-2">
+                  {/* Role Type Segmented Control: All | Full-Time | Internships */}
+                  <div
+                    role="group"
+                    aria-label="Role type filter"
+                    className="glass-input inline-flex items-center gap-0.5 rounded-xl p-1"
+                  >
+                    {[
+                      { value: 'All', label: 'All', count: roleTypeCounts.All },
+                      { value: 'Full-Time', label: 'Full-Time', count: roleTypeCounts['Full-Time'] },
+                      { value: 'Internship', label: 'Internships', count: roleTypeCounts.Internship },
+                    ].map((opt) => {
+                      const active = roleTypeFilter === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setRoleTypeFilter(opt.value)}
+                          aria-pressed={active}
+                          className={`relative rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                            active
+                              ? 'text-white dark:text-slate-950'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="role-type-pill"
+                              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                              className="absolute inset-0 rounded-lg bg-slate-900 shadow-sm dark:bg-white"
+                            />
+                          )}
+                          <span className="relative z-10 inline-flex items-center gap-1 tabular-nums">
+                            <span>{opt.label}</span>
+                            <span
+                              className={`rounded-full px-1.5 text-[10px] ${
+                                active
+                                  ? 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900'
+                                  : 'bg-slate-900/5 text-slate-500 dark:bg-white/10 dark:text-slate-400'
+                              }`}
+                            >
+                              {opt.count}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <select
                     aria-label="Industry filter"
                     value={industryFilter}
@@ -896,7 +1012,8 @@ export default function App() {
                     Hide Applied &amp; Ignored
                   </label>
 
-                  {(trackFilter !== 'All' ||
+                  {(roleTypeFilter !== 'All' ||
+                    trackFilter !== 'All' ||
                     industryFilter !== 'All' ||
                     cityFilter !== 'All' ||
                     expFilter !== 'All' ||
@@ -907,6 +1024,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => {
+                        setRoleTypeFilter('All');
                         setTrackFilter('All');
                         setIndustryFilter('All');
                         setCityFilter('All');
@@ -1003,6 +1121,7 @@ export default function App() {
                   subtitle="Try switching tracks, widening freshness, or clearing your search query."
                   actionLabel="Reset All Filters"
                   onAction={() => {
+                    setRoleTypeFilter('All');
                     setTrackFilter('All');
                     setIndustryFilter('All');
                     setCityFilter('All');
@@ -1150,7 +1269,13 @@ export default function App() {
               setActiveTab('feed');
               setSearchQuery(comp);
             }}
-            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            onToggleTheme={() => {
+              if (themeControllerRef.current) {
+                themeControllerRef.current.toggle();
+              } else {
+                setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+              }
+            }}
           />
         </Suspense>
       </div>

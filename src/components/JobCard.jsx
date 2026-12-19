@@ -78,6 +78,12 @@ export default function JobCard({
   const clickedAt = tracker?.clicked_at;
   const isSaved = status === 'Saved';
   const skills = Array.isArray(job.skills) ? job.skills.slice(0, 4) : [];
+  const isInternship =
+    (job.role_type || (job.fresher_signal === 'Internship' ? 'Internship' : 'Full-Time')) ===
+    'Internship';
+  const showFresherSignal =
+    Boolean(FRESHER_SIGNAL_STYLES[job.fresher_signal]) &&
+    !(isInternship && job.fresher_signal === 'Internship');
   const signalStyle = FRESHER_SIGNAL_STYLES[job.fresher_signal];
   const postedInfo = formatPostedDate(job.posted_at);
 
@@ -169,7 +175,12 @@ export default function JobCard({
               <span className="rounded-full border border-slate-900/10 bg-white/60 px-2.5 py-0.5 font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
                 {job.experience_level}
               </span>
-              {signalStyle && (
+              {isInternship && (
+                <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 font-semibold text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-400/20 dark:text-emerald-200">
+                  Internship
+                </span>
+              )}
+              {showFresherSignal && (
                 <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${signalStyle}`}>
                   {job.fresher_signal}
                 </span>

@@ -40,6 +40,10 @@ export default function JobDetailDrawer({
   const status = tracker?.status || 'New';
   const notes = tracker?.notes || '';
   const clickedAt = tracker?.clicked_at;
+  const isInternship =
+    job &&
+    (job.role_type || (job.fresher_signal === 'Internship' ? 'Internship' : 'Full-Time')) ===
+      'Internship';
   const postedInfo = job ? formatPostedDate(job.posted_at) : null;
 
   return (
@@ -65,8 +69,13 @@ export default function JobDetailDrawer({
               <div className="flex items-center gap-3">
                 <CompanyAvatar name={job.company} url={job.apply_url} />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {job.company} · {job.ats}
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span>{job.company} · {job.ats}</span>
+                    {isInternship && (
+                      <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-400/20 dark:text-emerald-200">
+                        Internship
+                      </span>
+                    )}
                   </p>
                   <h2 className="mt-0.5 font-display text-lg font-bold text-slate-900 dark:text-white">
                     {job.title}

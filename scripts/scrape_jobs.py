@@ -51,12 +51,13 @@ SSL_CONTEXT = ssl.create_default_context()
 # ---------------------------------------------------------------------------
 
 INDIA_LOCATION_KEYWORDS = [
-    "india",
     "bengaluru",
     "bangalore",
     "mumbai",
+    "navi mumbai",
+    "thane",
     "delhi",
-    "ncr",
+    "new delhi",
     "gurgaon",
     "gurugram",
     "noida",
@@ -66,15 +67,94 @@ INDIA_LOCATION_KEYWORDS = [
     "kolkata",
     "ahmedabad",
     "bhopal",
+    "jaipur",
+    "indore",
+    "chandigarh",
+    "mohali",
+    "kochi",
+    "cochin",
+    "coimbatore",
+    "nagpur",
+    "lucknow",
+    "surat",
+    "vadodara",
+    "baroda",
+    "visakhapatnam",
+    "vizag",
+    "thiruvananthapuram",
+    "trivandrum",
+    "bhubaneswar",
+    "mysuru",
+    "mysore",
     "pan india",
     "remote - india",
+    "india - remote",
     "apac remote",
     "karnataka",
     "maharashtra",
     "telangana",
     "tamil nadu",
     "haryana",
+    "gujarat",
+    "uttar pradesh",
+    "rajasthan",
+    "kerala",
+    "west bengal",
+    "madhya pradesh",
+    "punjab",
+    "odisha",
+    "andhra pradesh",
 ]
+
+INDIA_WORD_RE = re.compile(
+    r"(?:\bindia\b|\bind\b|\bin\s*[-–/]\s*remote\b|\bremote\s*[,/\-–]\s*in\b|\bdelhi\s*[-–/]?\s*ncr\b)",
+    re.IGNORECASE,
+)
+
+NON_INDIA_LOCATION_RE = re.compile(
+    r"\b(indiana|indianapolis|indonesia|indonesian|west indies)\b",
+    re.IGNORECASE,
+)
+
+NON_INDIA_NCR_RE = re.compile(
+    r"\b(ph|philippines|manila|taguig|makati|quezon|cebu|pasig)\b",
+    re.IGNORECASE,
+)
+
+NON_INDIA_REMOTE_TITLE_RE = re.compile(
+    r"(?:"
+    r"\bus[\s-]+remote\b|\bremote[\s-]+us\b|\bus[\s-]+only\b|\busa[\s-]+only\b|"
+    r"\bu\.s\.[\s-]+only\b|\bnorth\s+america\s+only\b|\bemea\s+only\b|"
+    r"\blatam\s+only\b|\beurope\s+only\b|\buk\s+only\b|\bcanada\s+only\b|"
+    r"\bamericas\s+only\b|\beu\s+only\b|\bus\s+citizens?\s+only\b"
+    r")",
+    re.IGNORECASE,
+)
+
+ROLE_TYPE_INTERNSHIP_RE = re.compile(
+    r"(?:"
+    r"\bintern(?:ship|s)?\b|"
+    r"\bsummer\s+intern\b|"
+    r"\bwinter\s+intern\b|"
+    r"\bco-op\b|"
+    r"\bapprentice(?:ship)?\b|"
+    r"\bindustrial\s+trainee\b|"
+    r"\boff-cycle\s+intern\b|"
+    r"\bstudent\s+worker\b"
+    r")",
+    re.IGNORECASE,
+)
+
+SENIOR_URL_RE = re.compile(
+    r"(?:"
+    r"global_experienced_careers|experienced_careers|"
+    r"senior[-_]associate|sr[-_]associate|staff[-_]engineer|"
+    r"principal[-_]|director[-_]"
+    r")",
+    re.IGNORECASE,
+)
+
+REMOTE_FEED_SOURCES = {"remotive", "jobicy", "weworkremotely"}
 
 TRACK_RULES: list[tuple[str, list[str]]] = [
     (
@@ -273,6 +353,7 @@ SENIOR_TITLE_RE = re.compile(
     r"product\s+owner|scrum\s+master|agile\s+coach|"
     r"mid[\s-]+level|mid[\s-]+senior|experienced|lateral|"
     r"specialist\s+ii|analyst\s+ii|engineer\s+ii|"
+    r"(?:engineer|developer|analyst|associate|scientist|designer)\s+[2-5]|"
     r"sde[\s-]*(?:2|3|ii|iii)|mts[\s-]*2|ic[3-5]|l[3-6]|"
     r"level\s*[23]|band\s*[67]|ii|iii|iv|v|"
     r"manager\s+[2-9]|specialist\s+[2-9]|consultant\s+[2-9]"
@@ -311,11 +392,21 @@ MT_LDP_EXCEPTION_RE = re.compile(
 
 BOILERPLATE_HISTORY_RE = re.compile(
     r"(?:"
-    r"\bfor\s+over\s+\d+\s*\+?\s*(?:years?|yrs?)\b|"
-    r"\b\d+\s*\+?\s*(?:years?|yrs?)\s+of\s+(?:legacy|heritage|excellence|leadership|innovation)\b|"
+    r"\bfor\s+(?:over|more\s+than)\s+\d+\s*\+?\s*(?:years?|yrs?)\b|"
+    r"\b(?:with|over|more\s+than)\s+\d+\s*\+?\s*(?:years?|yrs?)\s+(?:in|of|helping|serving|building|delivering)\b|"
+    r"\b\d+\s*\+?\s*(?:years?|yrs?)\s+of\s+(?:legacy|heritage|excellence|leadership|innovation|history|growth|impact)\b|"
     r"\bfounded\s+\d+\s+(?:years?|yrs?)\s+ago\b|"
     r"\bmore\s+than\s+\d+\s+(?:years?|yrs?)\s+in\s+business\b|"
+    r"\bserving\s+clients?\s+for\s+\d+\s*\+?\s*(?:years?|yrs?)\b|"
     r"\bcelebrating\s+\d+\s+(?:years?|yrs?)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+PREFERRED_YEARS_CLAUSE_RE = re.compile(
+    r"(?:"
+    r"(?:preferred|nice\s+to\s+have|good\s+to\s+have|bonus(?:\s+points?)?|plus)\s*[:\-–]?\s*[^.;\n]{0,80}?\b\d{1,2}\s*(?:\+|to|-|–)\s*\d{0,2}\s*\+?\s*(?:years?|yrs?)[^.;\n]{0,60}|"
+    r"[^.;\n]{0,60}?\b\d{1,2}\s*(?:\+|to|-|–)\s*\d{0,2}\s*\+?\s*(?:years?|yrs?)[^.;\n]{0,60}?\b(?:is\s+)?(?:preferred|a\s+plus|nice\s+to\s+have|good\s+to\s+have|bonus|advantageous)\b"
     r")",
     re.IGNORECASE,
 )
@@ -553,8 +644,65 @@ def http_json(
 
 
 def is_india_location(location: str) -> bool:
-    loc = location.lower()
-    return any(kw in loc for kw in INDIA_LOCATION_KEYWORDS)
+    loc = (location or "").lower()
+    if not loc:
+        return False
+    # Reject Philippines Metro Manila ("NCR, ph") falsely matching India's Delhi NCR
+    if "ncr" in loc and NON_INDIA_NCR_RE.search(loc) and not re.search(r"\bindia\b", loc):
+        return False
+    # Reject US/global false substring matches ("Indiana", "Indianapolis", "Indonesia")
+    if NON_INDIA_LOCATION_RE.search(loc) and not re.search(r"\bindia\b", loc):
+        return False
+    if any(kw in loc for kw in INDIA_LOCATION_KEYWORDS):
+        return True
+    if INDIA_WORD_RE.search(loc):
+        return True
+    if re.search(r"\bncr\b", loc) and not NON_INDIA_NCR_RE.search(loc):
+        return True
+    return False
+
+
+def classify_role_type(title: str, employment_type: str = "") -> str:
+    """
+    Classify role strictly as 'Internship' or 'Full-Time' using word-boundary patterns
+    on job title and ATS employment-type metadata only (never full JD prose).
+    """
+    meta = f"{(title or '').replace('_', ' ')} {employment_type or ''}".strip()
+    if ROLE_TYPE_INTERNSHIP_RE.search(meta):
+        return "Internship"
+    return "Full-Time"
+
+
+def is_senior_url(apply_url: str) -> bool:
+    return bool(SENIOR_URL_RE.search(apply_url or ""))
+
+
+def canonical_company_name(name: str) -> str:
+    """Normalize company names and collapse subsidiary prefixes like 'Segment (Twilio)' -> 'twilio'."""
+    raw = (name or "").strip().lower()
+    m = re.search(r"\(([^)]+)\)", raw)
+    if m and m.group(1).strip() in ("twilio", "hul", "refinitiv"):
+        base = m.group(1).strip()
+        if base == "hul":
+            return "unilever"
+        return base
+    raw = re.sub(r"\s*\([^)]*\)", "", raw)
+    raw = re.sub(r"\b(india|inc|ltd|pvt|private|limited|llc|corp|corporation|technologies|global|solutions)\b", "", raw)
+    return re.sub(r"[^a-z0-9]+", " ", raw).strip()
+
+
+def make_dedup_key(company: str, title: str, location: str) -> tuple[str, str, str]:
+    c_key = canonical_company_name(company)
+    t_norm = re.sub(r"\s*[-–|]\s*(remote|hybrid|india|bengaluru|bangalore|mumbai|pune|hyderabad|chennai|delhi|noida|gurgaon|gurugram)\b.*$", "", (title or "").lower())
+    t_key = re.sub(r"[^a-z0-9]+", " ", t_norm).strip()
+    l_low = (location or "").lower()
+    if "remote" in l_low or "anywhere" in l_low or "worldwide" in l_low:
+        l_key = "remote"
+    else:
+        primary_loc = re.split(r"[,;/|]", l_low)[0].strip()
+        primary_loc = primary_loc.replace("bangalore", "bengaluru").replace("gurgaon", "gurugram")
+        l_key = re.sub(r"[^a-z0-9]+", " ", primary_loc).strip()
+    return (c_key, t_key, l_key)
 
 
 def detect_work_mode(location: str, title: str, jd_text: str) -> str:
@@ -600,17 +748,21 @@ def passes_title_experience_filter(title: str) -> bool:
     return True
 
 
-def detect_definitive_fresher(title: str, jd_text: str) -> str | None:
+def detect_definitive_fresher(
+    title: str,
+    jd_text: str,
+    employment_type: str = "",
+) -> str | None:
     """
     Detect high-confidence fresher, campus 2026/2027, internship, trainee, or entry-level signals.
-    Returns fresher_signal label or None.
+    Internship classification strictly comes from title + employment_type metadata.
     """
     norm_title = title.replace("_", " ")
+    if classify_role_type(title, employment_type) == "Internship":
+        return "Internship"
     combined = f"{norm_title} {jd_text[:2500]}".strip()
     if CAMPUS_SIGNALS_RE.search(combined):
         return "Campus / 2027"
-    if INTERN_SIGNALS_RE.search(combined):
-        return "Internship"
     if TRAINEE_SIGNALS_RE.search(combined) or TITLE_ONLY_GET_RE.search(norm_title):
         return "Trainee / GET"
     # Check junior/jr. primarily on title to avoid JD phrases like "mentor junior engineers"
@@ -625,8 +777,9 @@ def detect_definitive_fresher(title: str, jd_text: str) -> str | None:
 
 def extract_required_years(title: str, jd_text: str) -> tuple[bool, str]:
     """
-    Scan title and JD text for experience requirements >= 3 years (or max >= 5)
-    and senior people-management signals after stripping company-history boilerplate.
+    Scan title and JD text for mandatory experience requirements >= 3 years (or max >= 5)
+    and senior people-management signals after stripping company-history boilerplate
+    and preferred/nice-to-have clauses.
     Returns (passes, rejection_reason).
     """
     combined = f"{title.replace('_', ' ')} {jd_text}".strip()
@@ -637,6 +790,7 @@ def extract_required_years(title: str, jd_text: str) -> tuple[bool, str]:
         return False, "exp_3plus_years"
 
     cleaned = BOILERPLATE_HISTORY_RE.sub(" ", combined)
+    cleaned = PREFERRED_YEARS_CLAUSE_RE.sub(" ", cleaned)
     cleaned = WRITTEN_NUM_RE.sub(lambda m: WRITTEN_NUM_MAP[m.group(1).lower()], cleaned)
 
     for m in EXP_RANGE_SCAN_RE.finditer(cleaned):
@@ -658,16 +812,21 @@ def extract_required_years(title: str, jd_text: str) -> tuple[bool, str]:
 def evaluate_job_eligibility(
     title: str,
     jd_text: str,
+    employment_type: str = "",
+    apply_url: str = "",
 ) -> tuple[bool, str, str, str]:
     """
-    Evaluate title, empty-JD guard, and 0-2 yr experience constraints.
+    Evaluate title, URL guard, empty-JD guard, and 0-2 yr experience constraints.
     Returns (passes, experience_level, fresher_signal, rejection_reason).
     """
     if not passes_title_experience_filter(title):
         return False, "", "", "senior_title"
 
+    if apply_url and is_senior_url(apply_url):
+        return False, "", "", "senior_url"
+
     clean_jd = re.sub(r"\s+", " ", jd_text or "").strip()
-    title_fresher = detect_definitive_fresher(title, "")
+    title_fresher = detect_definitive_fresher(title, "", employment_type)
 
     if len(clean_jd) < 80 and not title_fresher:
         return False, "", "", "empty_jd_guard"
@@ -676,7 +835,7 @@ def evaluate_job_eligibility(
     if not passes_years:
         return False, "", "", reason
 
-    signal = title_fresher or detect_definitive_fresher(title, clean_jd)
+    signal = title_fresher or detect_definitive_fresher(title, clean_jd, employment_type)
     if signal:
         return True, "Fresher (0-1 yr)", signal, ""
 
@@ -702,13 +861,32 @@ def fetch_greenhouse(company: dict[str, Any]) -> list[dict[str, Any]]:
     results = []
     for j in jobs:
         loc = (j.get("location") or {}).get("name") or ""
+        offices = [o.get("name") or "" for o in (j.get("offices") or []) if isinstance(o, dict)]
+        if offices:
+            office_str = ", ".join(o for o in offices if o and o.lower() not in loc.lower())
+            if office_str:
+                loc = f"{loc}, {office_str}".strip(", ")
+        depts = " ".join(d.get("name") or "" for d in (j.get("departments") or []) if isinstance(d, dict))
+        emp_meta = ""
+        for meta in (j.get("metadata") or []):
+            if not isinstance(meta, dict):
+                continue
+            mname = (meta.get("name") or "").lower()
+            if "employment" in mname or "type" in mname or "time" in mname:
+                val = meta.get("value")
+                if isinstance(val, str):
+                    emp_meta = f"{emp_meta} {val}".strip()
+        jd = strip_html(j.get("content") or "")
+        if depts and depts.lower() not in jd[:200].lower():
+            jd = f"{depts} {jd}".strip()
         results.append(
             {
                 "raw_id": str(j.get("id", "")),
                 "title": j.get("title") or "",
                 "location": loc,
                 "apply_url": j.get("absolute_url") or "",
-                "jd_text": strip_html(j.get("content") or ""),
+                "jd_text": jd,
+                "employment_type": emp_meta,
                 "posted_at": j.get("first_published") or j.get("updated_at"),
             }
         )
@@ -724,8 +902,12 @@ def fetch_lever(company: dict[str, Any]) -> list[dict[str, Any]]:
     for j in postings:
         cats = j.get("categories") or {}
         loc = cats.get("location") or ""
-        if not loc and isinstance(cats.get("allLocations"), list):
-            loc = ", ".join(cats["allLocations"])
+        if isinstance(cats.get("allLocations"), list):
+            extra = ", ".join(l for l in cats["allLocations"] if l and l.lower() not in loc.lower())
+            if extra:
+                loc = f"{loc}, {extra}".strip(", ")
+        commitment = cats.get("commitment") or ""
+        team_dept = " ".join(p for p in (cats.get("department") or "", cats.get("team") or "") if p)
         jd = j.get("descriptionPlain") or strip_html(j.get("description") or "")
         lists_text = " ".join(
             f"{lst.get('text', '')} {strip_html(lst.get('content', ''))}"
@@ -734,6 +916,8 @@ def fetch_lever(company: dict[str, Any]) -> list[dict[str, Any]]:
         )
         if lists_text.strip():
             jd = f"{jd} {lists_text}".strip()
+        if team_dept:
+            jd = f"{team_dept} {jd}".strip()
         created_ms = j.get("createdAt")
         results.append(
             {
@@ -742,6 +926,7 @@ def fetch_lever(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("hostedUrl") or "",
                 "jd_text": jd,
+                "employment_type": commitment,
                 "posted_at": created_ms,
             }
         )
@@ -756,9 +941,22 @@ def fetch_ashby(company: dict[str, Any]) -> list[dict[str, Any]]:
     results = []
     for j in jobs:
         loc = j.get("location") or j.get("locationName") or ""
+        sec_locs = []
+        for sl in (j.get("secondaryLocations") or []):
+            if isinstance(sl, dict):
+                name = sl.get("location") or sl.get("locationName") or ""
+                if name and name.lower() not in loc.lower():
+                    sec_locs.append(name)
+            elif isinstance(sl, str) and sl.lower() not in loc.lower():
+                sec_locs.append(sl)
+        if sec_locs:
+            loc = f"{loc}, {', '.join(sec_locs)}".strip(", ")
         if j.get("isRemote") and "remote" not in loc.lower():
             loc = f"{loc} (Remote)".strip()
+        dept = " ".join(p for p in (j.get("department") or "", j.get("team") or "") if p)
         jd = j.get("descriptionPlain") or strip_html(j.get("descriptionHtml") or "")
+        if dept:
+            jd = f"{dept} {jd}".strip()
         results.append(
             {
                 "raw_id": str(j.get("id", "")),
@@ -766,6 +964,7 @@ def fetch_ashby(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("jobUrl") or j.get("applyUrl") or "",
                 "jd_text": jd,
+                "employment_type": j.get("employmentType") or "",
                 "posted_at": j.get("publishedAt") or j.get("updatedAt"),
             }
         )
@@ -791,6 +990,7 @@ def fetch_smartrecruiters(
                 loc = f"{loc} (Remote)".strip()
             exp_label = (j.get("experienceLevel") or {}).get("label") or ""
             dept_label = (j.get("department") or {}).get("label") or ""
+            emp_type = (j.get("typeOfEmployment") or {}).get("label") or ""
             title = j.get("name") or ""
             job_id = str(j.get("id") or "")
 
@@ -830,6 +1030,7 @@ def fetch_smartrecruiters(
                     "location": loc,
                     "apply_url": f"https://jobs.smartrecruiters.com/{slug}/{job_id}",
                     "jd_text": jd_text,
+                    "employment_type": emp_type,
                     "posted_at": j.get("releasedDate"),
                 }
             )
@@ -876,9 +1077,15 @@ def fetch_workday(
             bullets = " ".join(j.get("bulletFields") or [])
             jd_text = bullets
             posted_raw = j.get("postedOn")
+            emp_type = ""
 
             # Fetch Workday detail JSON for India + non-senior title candidates (capped at 30 per tenant)
-            if ext_path and is_india_location(loc) and passes_title_experience_filter(title):
+            if (
+                ext_path
+                and is_india_location(loc)
+                and passes_title_experience_filter(title)
+                and not is_senior_url(apply_url)
+            ):
                 stable_id = f"workday_{comp_slug}_{raw_id}"
                 cached = (existing_by_id or {}).get(stable_id)
                 cached_snip = (cached or {}).get("jd_snippet") or ""
@@ -896,6 +1103,13 @@ def fetch_workday(
                             jd_text = desc
                         if info.get("externalUrl"):
                             apply_url = info["externalUrl"]
+                        if info.get("timeType"):
+                            emp_type = str(info["timeType"])
+                        add_locs = info.get("additionalLocations") or []
+                        if isinstance(add_locs, list) and add_locs:
+                            extra = ", ".join(str(x) for x in add_locs if x and str(x).lower() not in loc.lower())
+                            if extra:
+                                loc = f"{loc}, {extra}".strip(", ")
                         if not posted_raw:
                             posted_raw = info.get("postedOn") or info.get("startDate")
                     except Exception:
@@ -908,6 +1122,7 @@ def fetch_workday(
                     "location": loc,
                     "apply_url": apply_url,
                     "jd_text": jd_text,
+                    "employment_type": emp_type,
                     "posted_at": posted_raw,
                 }
             )
@@ -937,6 +1152,7 @@ def fetch_workable(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": apply_url,
                 "jd_text": j.get("department") or "",
+                "employment_type": j.get("employment_type") or "",
                 "posted_at": j.get("published_on") or j.get("created_at"),
             }
         )
@@ -960,10 +1176,13 @@ def fetch_recruitee(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("careers_url") or "",
                 "jd_text": (
-                    strip_html(j.get("description") or "")
+                    (j.get("department") or "")
+                    + " "
+                    + strip_html(j.get("description") or "")
                     + " "
                     + strip_html(j.get("requirements") or "")
                 ).strip(),
+                "employment_type": j.get("employment_type_code") or "",
                 "posted_at": j.get("published_at") or j.get("created_at"),
             }
         )
@@ -985,6 +1204,8 @@ def fetch_breezy(company: dict[str, Any]) -> list[dict[str, Any]]:
             loc = ", ".join(p for p in (city, country) if p)
         if loc_obj.get("is_remote") and "remote" not in loc.lower():
             loc = f"{loc} (Remote)".strip()
+        breezy_type = j.get("type")
+        emp_type = breezy_type.get("name") if isinstance(breezy_type, dict) else (breezy_type or "")
         results.append(
             {
                 "raw_id": str(j.get("id") or ""),
@@ -992,6 +1213,7 @@ def fetch_breezy(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("url") or "",
                 "jd_text": (j.get("department") or "") + " " + (j.get("experience", {}).get("name") if isinstance(j.get("experience"), dict) else ""),
+                "employment_type": str(emp_type or ""),
                 "posted_at": j.get("creation_date") or j.get("published_date"),
             }
         )
@@ -1017,6 +1239,7 @@ def fetch_pinpoint(company: dict[str, Any]) -> list[dict[str, Any]]:
                 "location": loc,
                 "apply_url": j.get("url") or "",
                 "jd_text": strip_html(j.get("description") or ""),
+                "employment_type": j.get("employment_type") or "",
                 "posted_at": j.get("created_at") or j.get("updated_at") or j.get("published_at"),
             }
         )
@@ -1208,6 +1431,7 @@ def scrape_company(
         location = item["location"].strip()
         apply_url = item["apply_url"].strip()
         jd_text = item["jd_text"]
+        emp_type = (item.get("employment_type") or "").strip()
 
         if not title or not apply_url:
             continue
@@ -1221,11 +1445,14 @@ def scrape_company(
             _bump("rejected_stale_30d")
             continue
 
-        passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(title, jd_text)
+        passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(
+            title, jd_text, emp_type, apply_url
+        )
         if not passes_exp:
             _bump(f"rejected_{reject_reason}")
             continue
 
+        role_type = classify_role_type(title, emp_type)
         track = classify_track(title, jd_text)
         job_id = item["raw_id"] or slugify(title)
         stable_id = f"{ats}_{company_slug}_{job_id}"
@@ -1237,6 +1464,7 @@ def scrape_company(
                 "company": name,
                 "ats": ats,
                 "title": title,
+                "role_type": role_type,
                 "track": track,
                 "industry": infer_industry(name, track),
                 "skills": extract_skills(title, jd_text),
@@ -1266,8 +1494,12 @@ REMOTE_APAC_KEYWORDS = [
 ]
 
 
-def is_remote_apac_or_india(location: str) -> bool:
-    loc = location.lower()
+def is_remote_apac_or_india(location: str, title: str = "") -> bool:
+    if title and NON_INDIA_REMOTE_TITLE_RE.search(title):
+        return False
+    loc = (location or "").lower()
+    if NON_INDIA_REMOTE_TITLE_RE.search(loc):
+        return False
     return is_india_location(loc) or any(kw in loc for kw in REMOTE_APAC_KEYWORDS)
 
 
@@ -1288,13 +1520,16 @@ def normalize_remote_feed_job(
     posted_at: str,
     run_ts: str,
     audit: dict[str, int] | None = None,
+    employment_type: str = "",
 ) -> dict[str, Any] | None:
     title = title.strip()
     location = (location or "Worldwide").strip()
     apply_url = apply_url.strip()
     if not title or not apply_url:
         return None
-    if not is_remote_apac_or_india(location):
+    if not is_remote_apac_or_india(location, title):
+        if audit is not None and NON_INDIA_REMOTE_TITLE_RE.search(f"{title} {location}"):
+            audit["rejected_foreign_geo"] = audit.get("rejected_foreign_geo", 0) + 1
         return None
     if audit is not None:
         audit["total_fetched"] = audit.get("total_fetched", 0) + 1
@@ -1303,12 +1538,15 @@ def normalize_remote_feed_job(
         if audit is not None:
             audit["rejected_stale_30d"] = audit.get("rejected_stale_30d", 0) + 1
         return None
-    passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(title, jd_text)
+    passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(
+        title, jd_text, employment_type, apply_url
+    )
     if not passes_exp:
         if audit is not None:
             key = f"rejected_{reject_reason}"
             audit[key] = audit.get(key, 0) + 1
         return None
+    role_type = classify_role_type(title, employment_type)
     track = classify_track(title, jd_text)
     work_mode = "Remote"
     return {
@@ -1316,6 +1554,7 @@ def normalize_remote_feed_job(
         "company": company,
         "ats": source,
         "title": title,
+        "role_type": role_type,
         "track": track,
         "industry": infer_industry(company, track),
         "skills": extract_skills(title, jd_text),
@@ -1348,6 +1587,7 @@ def fetch_remotive_jobs(run_ts: str, audit: dict[str, int] | None = None) -> lis
                 item.get("publication_date") or "",
                 run_ts,
                 audit,
+                str(item.get("job_type") or ""),
             )
             if job:
                 matched.append(job)
@@ -1362,6 +1602,8 @@ def fetch_jobicy_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[
     try:
         _, data = http_json("https://jobicy.com/api/v2/remote-jobs?count=50")
         for item in (data or {}).get("jobs", []):
+            jtype = item.get("jobType")
+            emp_type = ", ".join(str(x) for x in jtype) if isinstance(jtype, list) else str(jtype or "")
             job = normalize_remote_feed_job(
                 "jobicy",
                 str(item.get("id") or ""),
@@ -1373,6 +1615,7 @@ def fetch_jobicy_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[
                 item.get("pubDate") or "",
                 run_ts,
                 audit,
+                emp_type,
             )
             if job:
                 matched.append(job)
@@ -1397,6 +1640,7 @@ def fetch_wwr_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dic
             region = (item.findtext("region") or "Anywhere in the World").strip()
             desc = strip_html(item.findtext("description") or "")
             pub_date = (item.findtext("pubDate") or "").strip()
+            jtype = (item.findtext("type") or "").strip()
             raw_id = link.rstrip("/").split("/")[-1] or str(idx)
             job = normalize_remote_feed_job(
                 "weworkremotely",
@@ -1409,6 +1653,7 @@ def fetch_wwr_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dic
                 pub_date,
                 run_ts,
                 audit,
+                jtype,
             )
             if job:
                 matched.append(job)
@@ -1426,27 +1671,32 @@ def fetch_free_remote_feeds(run_ts: str, audit: dict[str, int] | None = None) ->
     )
 
 
-def sort_key_for_job(job: dict[str, Any]) -> tuple[str, int, float, str]:
+def sort_key_for_job(job: dict[str, Any]) -> tuple[str, int, int, int, int, float, str]:
     """
-    Sort newest effective posting day first, then rank fresher confidence:
-      3 = Campus / 2027 or Internship
-      2 = Fresher (0-1 yr) (Trainee / GET / Entry-Level)
-      1 = Early Career (0-2 yrs)
-    Tie-breaker: exact effective_date timestamp descending.
+    Rank descending by:
+      1. Recency: effective posting day (YYYY-MM-DD) + has real posted_at
+      2. Role Fit & Source Quality: fresher confidence tier + direct ATS over remote feeds
+      3. Completeness: JD snippet >= 120 chars + detected skills count (max 4)
+      4. Exact effective_date timestamp
     """
     first_seen = job.get("first_seen_at") or ""
+    has_real_posted = 1 if job.get("posted_at") else 0
     effective_date = job.get("posted_at") or first_seen
     day_bucket = effective_date[:10]
     signal = job.get("fresher_signal", "")
     exp_lvl = job.get("experience_level", "")
-    if signal in ("Campus / 2027", "Internship"):
+    if job.get("role_type") == "Internship" or signal in ("Campus / 2027", "Internship"):
         tier = 3
     elif exp_lvl == "Fresher (0-1 yr)":
         tier = 2
     else:
         tier = 1
+    is_direct_ats = 0 if job.get("ats") in REMOTE_FEED_SOURCES else 1
+    jd_len = len(job.get("jd_snippet") or "")
+    skills_cnt = min(len(job.get("skills") or []), 4)
+    completeness = (1 if jd_len >= 120 else 0) + skills_cnt
     effective_ts = parse_posted_at_ts(effective_date, first_seen)
-    return (day_bucket, tier, effective_ts, effective_date)
+    return (day_bucket, has_real_posted, tier, is_direct_ats, completeness, effective_ts, effective_date)
 
 
 def main() -> None:
@@ -1468,15 +1718,49 @@ def main() -> None:
     failed = 0
     failed_companies: set[str] = set()
     seen_ids: set[str] = set()
+    seen_dedup: dict[tuple[str, str, str], dict[str, Any]] = {}
     fresh_jobs: list[dict[str, Any]] = []
     audit: dict[str, int] = {
         "total_fetched": 0,
         "rejected_stale_30d": 0,
         "rejected_senior_title": 0,
+        "rejected_senior_url": 0,
         "rejected_exp_3plus_years": 0,
         "rejected_empty_jd_guard": 0,
+        "rejected_foreign_geo": 0,
+        "dedup_dropped": 0,
     }
     audit_lock = threading.Lock()
+
+    def _add_with_dedup(job: dict[str, Any]) -> None:
+        jid = job["id"]
+        if jid in seen_ids:
+            return
+        dkey = make_dedup_key(job.get("company", ""), job.get("title", ""), job.get("location", ""))
+        existing = seen_dedup.get(dkey)
+        if existing is not None:
+            new_is_direct = job.get("ats") not in REMOTE_FEED_SOURCES
+            old_is_direct = existing.get("ats") not in REMOTE_FEED_SOURCES
+            if new_is_direct and not old_is_direct:
+                # Replace remote-feed duplicate with direct company ATS link
+                if jid in existing_by_id:
+                    job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
+                try:
+                    fresh_jobs.remove(existing)
+                except ValueError:
+                    pass
+                seen_ids.add(jid)
+                seen_dedup[dkey] = job
+                fresh_jobs.append(job)
+                audit["dedup_dropped"] += 1
+            else:
+                audit["dedup_dropped"] += 1
+            return
+        seen_ids.add(jid)
+        seen_dedup[dkey] = job
+        if jid in existing_by_id:
+            job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
+        fresh_jobs.append(job)
 
     non_workday = [c for c in companies if c.get("ats") != "workday"]
     workday_comps = [c for c in companies if c.get("ats") == "workday"]
@@ -1491,13 +1775,7 @@ def main() -> None:
             return
         succeeded += 1
         for job in jobs:
-            jid = job["id"]
-            if jid in seen_ids:
-                continue
-            seen_ids.add(jid)
-            if jid in existing_by_id:
-                job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
-            fresh_jobs.append(job)
+            _add_with_dedup(job)
 
     print(f"Scraping live India jobs from {len(companies)} verified companies...")
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -1521,15 +1799,9 @@ def main() -> None:
             _process_future_result(wd_futures[fut], fut.result())
 
     for job in fetch_free_remote_feeds(run_ts, audit):
-        jid = job["id"]
-        if jid in seen_ids:
-            continue
-        seen_ids.add(jid)
-        if jid in existing_by_id:
-            job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
-        fresh_jobs.append(job)
+        _add_with_dedup(job)
 
-    # Purge past leaks & stale (>30d) listings, and auto-expire missing jobs
+    # Purge past leaks & stale (>30d) listings, re-apply role_type & filters, and auto-expire missing jobs
     expired_jobs: list[dict[str, Any]] = []
     preserved_on_error = 0
     purged_leaks = 0
@@ -1547,31 +1819,45 @@ def main() -> None:
             if is_stale_date(effective_old, now_dt):
                 purged_stale += 1
                 continue
+            if old_copy.get("ats") in REMOTE_FEED_SOURCES:
+                if not is_remote_apac_or_india(old_copy.get("location", ""), old_copy.get("title", "")):
+                    purged_leaks += 1
+                    continue
+            elif not is_india_location(old_copy.get("location", "")):
+                purged_leaks += 1
+                continue
             passes_old, exp_tag_old, sig_old, _ = evaluate_job_eligibility(
-                old_copy.get("title", ""), old_copy.get("jd_snippet", "")
+                old_copy.get("title", ""),
+                old_copy.get("jd_snippet", ""),
+                "",
+                old_copy.get("apply_url", ""),
             )
             if not passes_old:
                 purged_leaks += 1
                 continue
+            old_copy["role_type"] = classify_role_type(old_copy.get("title", ""))
+            old_copy["experience_level"] = exp_tag_old
+            old_copy["fresher_signal"] = sig_old
             if (
                 old_copy.get("is_active")
                 and old_copy.get("company", "").lower() in failed_companies
             ):
                 old_copy["is_active"] = True
-                old_copy["experience_level"] = exp_tag_old
-                old_copy["fresher_signal"] = sig_old
+                dkey = make_dedup_key(old_copy.get("company", ""), old_copy.get("title", ""), old_copy.get("location", ""))
+                if dkey in seen_dedup:
+                    audit["dedup_dropped"] += 1
+                    continue
+                seen_dedup[dkey] = old_copy
                 fresh_jobs.append(old_copy)
                 preserved_on_error += 1
             else:
                 old_copy["is_active"] = False
-                old_copy["experience_level"] = exp_tag_old
-                old_copy["fresher_signal"] = sig_old
                 expired_jobs.append(old_copy)
 
     if preserved_on_error:
         print(f"Preserved {preserved_on_error} active jobs from rate-limited/transiently failed companies.")
     if purged_leaks or purged_stale:
-        print(f"Purged {purged_leaks} leaked experienced/empty-JD jobs and {purged_stale} stale (>30d) jobs from history.")
+        print(f"Purged {purged_leaks} leaked/foreign/senior jobs and {purged_stale} stale (>30d) jobs from history.")
 
     all_jobs = fresh_jobs + expired_jobs
     all_jobs.sort(key=sort_key_for_job, reverse=True)
@@ -1593,32 +1879,42 @@ def main() -> None:
     track_counts: dict[str, int] = {}
     ats_counts: dict[str, int] = {}
     signal_counts: dict[str, int] = {}
+    role_counts: dict[str, int] = {"Full-Time": 0, "Internship": 0}
     for j in fresh_jobs:
         track_counts[j["track"]] = track_counts.get(j["track"], 0) + 1
         ats_counts[j["ats"]] = ats_counts.get(j["ats"], 0) + 1
         sig = j.get("fresher_signal") or j.get("experience_level", "Early Career (0-2 yrs)")
         signal_counts[sig] = signal_counts.get(sig, 0) + 1
+        rt = j.get("role_type", "Full-Time")
+        role_counts[rt] = role_counts.get(rt, 0) + 1
 
     total_rejected = (
         audit["rejected_stale_30d"]
         + audit["rejected_senior_title"]
+        + audit["rejected_senior_url"]
         + audit["rejected_exp_3plus_years"]
         + audit["rejected_empty_jd_guard"]
+        + audit["rejected_foreign_geo"]
     )
     with_posted_at = sum(1 for j in fresh_jobs if j.get("posted_at"))
     posted_pct = (with_posted_at / len(fresh_jobs) * 100.0) if fresh_jobs else 0.0
 
     print("\n" + "=" * 72)
     print(f"Companies Succeeded: {succeeded} | Failed: {failed}")
-    print(f"India/APAC Candidates Fetched: {audit['total_fetched']} | Kept Active: {len(fresh_jobs)} | Rejected: {total_rejected}")
     print(
-        f"  Rejections -> stale_30d: {audit['rejected_stale_30d']} | "
-        f"senior_title: {audit['rejected_senior_title']} | "
-        f"exp_3plus_years: {audit['rejected_exp_3plus_years']} | "
-        f"empty_jd_guard: {audit['rejected_empty_jd_guard']}"
+        f"India/APAC Candidates Fetched: {audit['total_fetched']} | Kept Active: {len(fresh_jobs)} "
+        f"(Full-Time: {role_counts['Full-Time']} | Internship: {role_counts['Internship']})"
     )
     print(
-        f"Parsed posted_at Coverage: {with_posted_at}/{len(fresh_jobs)} ({posted_pct:.1f}%) | "
+        f"  Rejections ({total_rejected}) -> stale_30d: {audit['rejected_stale_30d']} | "
+        f"senior_title: {audit['rejected_senior_title']} | "
+        f"senior_url: {audit['rejected_senior_url']} | "
+        f"exp_3plus_years: {audit['rejected_exp_3plus_years']} | "
+        f"empty_jd_guard: {audit['rejected_empty_jd_guard']} | "
+        f"foreign_geo: {audit['rejected_foreign_geo']}"
+    )
+    print(
+        f"Deduplicated: {audit['dedup_dropped']} | Parsed posted_at: {with_posted_at}/{len(fresh_jobs)} ({posted_pct:.1f}%) | "
         f"Expired Retained: {len(expired_jobs)} | Purged Leaks: {purged_leaks} | Purged Stale (>30d): {purged_stale}"
     )
     print("-" * 72)
@@ -1631,14 +1927,18 @@ def main() -> None:
     for ats, cnt in sorted(ats_counts.items()):
         print(f"  ATS    | {ats:<26} : {cnt}")
     print("-" * 72)
-    print("Top 15 Kept Jobs (Latest Posted Date + Fresher Confidence):")
     active_sorted = [j for j in all_jobs if j.get("is_active")]
-    for idx, j in enumerate(active_sorted[:15], 1):
+    print("Top 10 Full-Time Roles:")
+    ft_top = [j for j in active_sorted if j.get("role_type") == "Full-Time"][:10]
+    for idx, j in enumerate(ft_top, 1):
         pdate = (j.get("posted_at") or "No Date")[:10]
-        print(
-            f"  {idx:>2}. [{pdate}] [{j.get('fresher_signal')}] "
-            f"{j['company']} — {j['title']} ({j['experience_level']})"
-        )
+        print(f"  {idx:>2}. [{pdate}] [{j.get('ats')}] {j['company']} — {j['title']} ({j.get('fresher_signal')})")
+    print("-" * 72)
+    print("Top 10 Internship Roles:")
+    intern_top = [j for j in active_sorted if j.get("role_type") == "Internship"][:10]
+    for idx, j in enumerate(intern_top, 1):
+        pdate = (j.get("posted_at") or "No Date")[:10]
+        print(f"  {idx:>2}. [{pdate}] [{j.get('ats')}] {j['company']} — {j['title']} ({j.get('location')})")
     print("=" * 72)
 
 

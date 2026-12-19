@@ -121,6 +121,7 @@ export default function CompanyAvatar({ name, url, size = 'md' }) {
 
   return (
     <div
+      data-symbiote-ignore
       className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-slate-900/10 bg-white/80 shadow-sm dark:border-white/15 dark:bg-white/[0.06] ${sizeClass}`}
       aria-hidden="true"
     >
