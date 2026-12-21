@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html
 import json
+import random
 import re
 import shutil
 import ssl
@@ -37,7 +38,7 @@ JOBS_OUT = PUBLIC_DATA_DIR / "jobs.json"
 META_OUT = PUBLIC_DATA_DIR / "scrape_meta.json"
 WATCHLIST_OUT = PUBLIC_DATA_DIR / "manual_watchlist.json"
 
-TIMEOUT_SECONDS = 12
+TIMEOUT_SECONDS = 14
 MAX_WORKERS = 16
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -393,13 +394,30 @@ MT_LDP_EXCEPTION_RE = re.compile(
 BOILERPLATE_HISTORY_RE = re.compile(
     r"(?:"
     r"\bfor\s+(?:over|more\s+than)\s+\d+\s*\+?\s*(?:years?|yrs?)\b|"
-    r"\b(?:with|over|more\s+than)\s+\d+\s*\+?\s*(?:years?|yrs?)\s+(?:in|of|helping|serving|building|delivering)\b|"
-    r"\b\d+\s*\+?\s*(?:years?|yrs?)\s+of\s+(?:legacy|heritage|excellence|leadership|innovation|history|growth|impact)\b|"
+    r"\b(?:with|over|more\s+than)\s+\d+\s*\+?\s*(?:years?|yrs?)\s+(?:in|of|helping|serving|building|delivering|across)\b|"
+    r"\b\d+\s*\+?\s*(?:years?|yrs?)\s+of\s+(?:legacy|heritage|excellence|leadership|innovation|history|growth|impact|industry|market|global|serving)\b|"
     r"\bfounded\s+\d+\s+(?:years?|yrs?)\s+ago\b|"
-    r"\bmore\s+than\s+\d+\s+(?:years?|yrs?)\s+in\s+business\b|"
-    r"\bserving\s+clients?\s+for\s+\d+\s*\+?\s*(?:years?|yrs?)\b|"
+    r"\bestablished\s+\d+\s+(?:years?|yrs?)\s+ago\b|"
+    r"\bmore\s+than\s+\d+\s+(?:years?|yrs?)\s+in\s+(?:business|the\s+industry|the\s+market)\b|"
+    r"\bserving\s+(?:clients?|customers?)\s+for\s+\d+\s*\+?\s*(?:years?|yrs?)\b|"
     r"\bcelebrating\s+\d+\s+(?:years?|yrs?)\b"
     r")",
+    re.IGNORECASE,
+)
+
+EDUCATION_DURATION_RE = re.compile(
+    r"\b(?:2|3|4|5)[\s-]+(?:year|yr)s?\s+(?:full[\s-]+time\s+)?(?:undergraduate\s+|graduate\s+|post[\s-]+graduate\s+)?"
+    r"(?:degree|bachelor'?s?|b\.?\s*tech|b\.?\s*e\.?|btech|mba|master'?s?|diploma|college|university|graduation|program)\b",
+    re.IGNORECASE,
+)
+
+ENTRY_ROLE_FALLBACK_RE = re.compile(
+    r"\b(analyst|associate|software\s+engineer|developer|data\s+engineer|operations|coordinator|executive|get|apm)\b",
+    re.IGNORECASE,
+)
+
+REQUIRED_FRESHER_RE = re.compile(
+    r"\b(0\s*[-–to]+\s*[12]\s*(?:years?|yrs?)|fresher|freshers|no\s+prior\s+experience|entry[\s-]+level)\b",
     re.IGNORECASE,
 )
 
@@ -492,7 +510,8 @@ def now_iso() -> str:
 
 
 WORKDAY_DAYS_AGO_RE = re.compile(r"posted\s+(\d+)\+?\s+days?\s+ago", re.IGNORECASE)
-STALE_DAYS_LIMIT = 30
+STALE_DAYS_LIMIT = 60
+RECENT_TIER_DAYS = 14
 
 
 def parse_posted_date(raw_value: Any, ref_iso: str = "") -> str | None:
@@ -535,8 +554,11 @@ def parse_posted_date(raw_value: Any, ref_iso: str = "") -> str | None:
             m = WORKDAY_DAYS_AGO_RE.search(lower)
             if m:
                 days = int(m.group(1))
+                # Workday "Posted 30+ Days Ago" has no exact date; return None so live req stays in Tier 3 without fake date
+                if "+" in raw and days >= 30:
+                    return None
                 if "+" in raw:
-                    days = max(days + 1, STALE_DAYS_LIMIT + 1)
+                    days += 1
                 dt = ref_dt - timedelta(days=days)
 
         if dt is None:
@@ -574,7 +596,7 @@ def parse_posted_date(raw_value: Any, ref_iso: str = "") -> str | None:
 
 
 def is_stale_date(date_iso: str | None, now_dt: datetime) -> bool:
-    """Return True if date_iso is strictly older than STALE_DAYS_LIMIT (30 days)."""
+    """Return True if date_iso is strictly older than STALE_DAYS_LIMIT (60 days). Missing dates are kept."""
     if not date_iso:
         return False
     try:
@@ -638,6 +660,11 @@ def http_json(
         except urllib.error.HTTPError as exc:
             if exc.code == 429 and retry_429 and attempt < attempts - 1:
                 time.sleep(2.0 * (attempt + 1) + 0.5)
+                continue
+            raise
+        except (TimeoutError, urllib.error.URLError):
+            if retry_429 and attempt < 1:
+                time.sleep(1.0)
                 continue
             raise
     return 0, None
@@ -737,7 +764,9 @@ def classify_track(title: str, jd_text: str) -> str:
 def passes_title_experience_filter(title: str) -> bool:
     """Strict title-only check before making optional detail API requests."""
     norm = title.replace("_", " ")
-    if SENIOR_TITLE_RE.search(norm):
+    # Avoid false positive on "Lead Generation" / "Lead Gen" marketing/sales roles
+    norm_check = re.sub(r"\blead\s+gen(?:eration)?\b", " ", norm, flags=re.IGNORECASE)
+    if SENIOR_TITLE_RE.search(norm_check):
         return False
     if re.search(r"\bmanager\b", norm, re.IGNORECASE):
         if not ALLOWED_MANAGER_RE.search(norm):
@@ -789,10 +818,13 @@ def extract_required_years(title: str, jd_text: str) -> tuple[bool, str]:
     if PEOPLE_MGMT_RE.search(combined) and not MT_LDP_EXCEPTION_RE.search(combined):
         return False, "exp_3plus_years"
 
-    cleaned = BOILERPLATE_HISTORY_RE.sub(" ", combined)
+    cleaned = EDUCATION_DURATION_RE.sub(" ", combined)
+    cleaned = BOILERPLATE_HISTORY_RE.sub(" ", cleaned)
     cleaned = PREFERRED_YEARS_CLAUSE_RE.sub(" ", cleaned)
     cleaned = WRITTEN_NUM_RE.sub(lambda m: WRITTEN_NUM_MAP[m.group(1).lower()], cleaned)
 
+    has_explicit_fresher_req = bool(REQUIRED_FRESHER_RE.search(cleaned))
+    # First evaluate full ranges (e.g. "1-3 years", "2-4 years", "3-5 years")
     for m in EXP_RANGE_SCAN_RE.finditer(cleaned):
         low_s = m.group(1) or m.group(3)
         high_s = m.group(2) or m.group(4)
@@ -801,9 +833,18 @@ def extract_required_years(title: str, jd_text: str) -> tuple[bool, str]:
         if low >= 3 or high >= 5:
             return False, "exp_3plus_years"
 
-    for m in EXP_MIN_SCAN_RE.finditer(cleaned):
+    # Strip already-evaluated range spans so EXP_MIN_SCAN_RE never misreads
+    # the upper bound of valid "1-3 years" / "2-4 years" ranges as MIN(3)/MIN(4)
+    cleaned_no_ranges = EXP_RANGE_SCAN_RE.sub(" ", cleaned)
+
+    for m in EXP_MIN_SCAN_RE.finditer(cleaned_no_ranges):
         val = next((int(g) for g in m.groups() if g is not None), None)
         if val is not None and 3 <= val <= 30:
+            # If the JD explicitly asks for 0-2 yrs / fresher, tolerate isolated "3+ years" only when near bonus/plus wording
+            if has_explicit_fresher_req:
+                ctx = cleaned_no_ranges[max(0, m.start() - 35): min(len(cleaned_no_ranges), m.end() + 35)]
+                if re.search(r"\b(prefer|plus|bonus|ideal|nice|good|advantage)\b", ctx, re.IGNORECASE):
+                    continue
             return False, "exp_3plus_years"
 
     return True, ""
@@ -816,7 +857,8 @@ def evaluate_job_eligibility(
     apply_url: str = "",
 ) -> tuple[bool, str, str, str]:
     """
-    Evaluate title, URL guard, empty-JD guard, and 0-2 yr experience constraints.
+    Evaluate title, URL guard, empty-JD guard (with clean entry-role fallback),
+    and 0-2 yr experience constraints.
     Returns (passes, experience_level, fresher_signal, rejection_reason).
     """
     if not passes_title_experience_filter(title):
@@ -828,7 +870,11 @@ def evaluate_job_eligibility(
     clean_jd = re.sub(r"\s+", " ", jd_text or "").strip()
     title_fresher = detect_definitive_fresher(title, "", employment_type)
 
-    if len(clean_jd) < 80 and not title_fresher:
+    if len(clean_jd) < 80:
+        if title_fresher:
+            return True, "Fresher (0-1 yr)", title_fresher, ""
+        if ENTRY_ROLE_FALLBACK_RE.search(title.replace("_", " ")):
+            return True, "Early Career (0-2 yrs)", "Early Career (0-2 yrs)", ""
         return False, "", "", "empty_jd_guard"
 
     passes_years, reason = extract_required_years(title, clean_jd)
@@ -984,8 +1030,11 @@ def fetch_smartrecruiters(
         content = data.get("content", []) if isinstance(data, dict) else []
         for j in content:
             loc_obj = j.get("location") or {}
+            country_code = (loc_obj.get("country") or "").strip().lower()
             parts = [loc_obj.get("city") or "", loc_obj.get("region") or "", loc_obj.get("country") or ""]
             loc = ", ".join(p for p in parts if p)
+            if country_code == "in" and "india" not in loc.lower():
+                loc = f"{loc}, India".strip(", ")
             if loc_obj.get("remote"):
                 loc = f"{loc} (Remote)".strip()
             exp_label = (j.get("experienceLevel") or {}).get("label") or ""
@@ -1052,82 +1101,102 @@ def fetch_workday(
 
     results = []
     details_fetched = 0
-    for offset in range(0, 100, 20):
-        if offset > 0:
-            time.sleep(0.35)
-        payload = {
-            "appliedFacets": {},
-            "limit": 20,
-            "offset": offset,
-            "searchText": "India",
-        }
-        _, data = http_json(url, method="POST", payload=payload, extra_headers=headers)
-        if not isinstance(data, dict):
-            break
-        postings = data.get("jobPostings") or []
-        total = data.get("total") or 0
-        for j in postings:
-            ext_path = j.get("externalPath") or ""
-            if ext_path and not ext_path.startswith("/"):
-                ext_path = "/" + ext_path
-            apply_url = f"https://{tenant}.{wd}.myworkdayjobs.com/en-US/{board}{ext_path}"
-            title = j.get("title") or ""
-            raw_id = ext_path.rstrip("/").split("/")[-1] or slugify(title)
-            loc = j.get("locationsText") or "India"
-            bullets = " ".join(j.get("bulletFields") or [])
-            jd_text = bullets
-            posted_raw = j.get("postedOn")
-            emp_type = ""
+    seen_ext_paths: set[str] = set()
+    raw_postings: list[dict[str, Any]] = []
 
-            # Fetch Workday detail JSON for India + non-senior title candidates (capped at 30 per tenant)
-            if (
-                ext_path
-                and is_india_location(loc)
-                and passes_title_experience_filter(title)
-                and not is_senior_url(apply_url)
-            ):
-                stable_id = f"workday_{comp_slug}_{raw_id}"
-                cached = (existing_by_id or {}).get(stable_id)
-                cached_snip = (cached or {}).get("jd_snippet") or ""
-                if len(cached_snip) >= 80:
-                    jd_text = f"{bullets} {cached_snip}".strip()
-                elif details_fetched < 30:
-                    try:
-                        details_fetched += 1
-                        time.sleep(0.15)
-                        detail_url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}{ext_path}"
-                        _, detail = http_json(detail_url, retry_429=False)
-                        info = (detail or {}).get("jobPostingInfo") or {}
-                        desc = strip_html(info.get("jobDescription") or "")
-                        if desc:
-                            jd_text = desc
-                        if info.get("externalUrl"):
-                            apply_url = info["externalUrl"]
-                        if info.get("timeType"):
-                            emp_type = str(info["timeType"])
-                        add_locs = info.get("additionalLocations") or []
-                        if isinstance(add_locs, list) and add_locs:
-                            extra = ", ".join(str(x) for x in add_locs if x and str(x).lower() not in loc.lower())
-                            if extra:
-                                loc = f"{loc}, {extra}".strip(", ")
-                        if not posted_raw:
-                            posted_raw = info.get("postedOn") or info.get("startDate")
-                    except Exception:
-                        pass
+    def _collect_workday_pages(search_text: str, max_offset: int) -> int:
+        added = 0
+        for offset in range(0, max_offset, 20):
+            if offset > 0:
+                time.sleep(0.35)
+            payload = {
+                "appliedFacets": {},
+                "limit": 20,
+                "offset": offset,
+                "searchText": search_text,
+            }
+            _, data = http_json(url, method="POST", payload=payload, extra_headers=headers)
+            if not isinstance(data, dict):
+                break
+            postings = data.get("jobPostings") or []
+            total = data.get("total") or 0
+            for p in postings:
+                ep = p.get("externalPath") or ""
+                if ep and ep in seen_ext_paths:
+                    continue
+                if ep:
+                    seen_ext_paths.add(ep)
+                raw_postings.append(p)
+                added += 1
+            if len(postings) < 20 or (total and offset + 20 >= total):
+                break
+        return added
 
-            results.append(
-                {
-                    "raw_id": raw_id,
-                    "title": title,
-                    "location": loc,
-                    "apply_url": apply_url,
-                    "jd_text": jd_text,
-                    "employment_type": emp_type,
-                    "posted_at": posted_raw,
-                }
-            )
-        if len(postings) < 20 or (total and offset + 20 >= total):
-            break
+    india_hits = _collect_workday_pages("India", 100)
+    # City-indexed Workday fallback when searchText="India" yields very few postings
+    if india_hits < 5:
+        _collect_workday_pages("", 40)
+
+    for j in raw_postings:
+        ext_path = j.get("externalPath") or ""
+        if ext_path and not ext_path.startswith("/"):
+            ext_path = "/" + ext_path
+        apply_url = f"https://{tenant}.{wd}.myworkdayjobs.com/en-US/{board}{ext_path}"
+        title = j.get("title") or ""
+        raw_id = ext_path.rstrip("/").split("/")[-1] or slugify(title)
+        bullets = " ".join(j.get("bulletFields") or [])
+        loc = j.get("locationsText") or bullets or ""
+        jd_text = bullets
+        posted_raw = j.get("postedOn")
+        emp_type = ""
+
+        # Fetch Workday detail JSON for India + non-senior title candidates (capped at 30 per tenant)
+        if (
+            ext_path
+            and is_india_location(loc)
+            and passes_title_experience_filter(title)
+            and not is_senior_url(apply_url)
+        ):
+            stable_id = f"workday_{comp_slug}_{raw_id}"
+            cached = (existing_by_id or {}).get(stable_id)
+            cached_snip = (cached or {}).get("jd_snippet") or ""
+            if len(cached_snip) >= 80:
+                jd_text = f"{bullets} {cached_snip}".strip()
+            elif details_fetched < 20:
+                try:
+                    details_fetched += 1
+                    time.sleep(0.15)
+                    detail_url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}{ext_path}"
+                    _, detail = http_json(detail_url, retry_429=False)
+                    info = (detail or {}).get("jobPostingInfo") or {}
+                    desc = strip_html(info.get("jobDescription") or "")
+                    if desc:
+                        jd_text = desc
+                    if info.get("externalUrl"):
+                        apply_url = info["externalUrl"]
+                    if info.get("timeType"):
+                        emp_type = str(info["timeType"])
+                    add_locs = info.get("additionalLocations") or []
+                    if isinstance(add_locs, list) and add_locs:
+                        extra = ", ".join(str(x) for x in add_locs if x and str(x).lower() not in loc.lower())
+                        if extra:
+                            loc = f"{loc}, {extra}".strip(", ")
+                    if not posted_raw:
+                        posted_raw = info.get("postedOn") or info.get("startDate")
+                except Exception:
+                    pass
+
+        results.append(
+            {
+                "raw_id": raw_id,
+                "title": title,
+                "location": loc,
+                "apply_url": apply_url,
+                "jd_text": jd_text,
+                "employment_type": emp_type,
+                "posted_at": posted_raw,
+            }
+        )
     return results
 
 
@@ -1671,32 +1740,41 @@ def fetch_free_remote_feeds(run_ts: str, audit: dict[str, int] | None = None) ->
     )
 
 
-def sort_key_for_job(job: dict[str, Any]) -> tuple[str, int, int, int, int, float, str]:
+def sort_key_for_job(job: dict[str, Any]) -> tuple[int, str, int, int, int, float, str]:
     """
-    Rank descending by:
-      1. Recency: effective posting day (YYYY-MM-DD) + has real posted_at
-      2. Role Fit & Source Quality: fresher confidence tier + direct ATS over remote feeds
-      3. Completeness: JD snippet >= 120 chars + detected skills count (max 4)
-      4. Exact effective_date timestamp
+    3-tier ranking descending:
+      Tier 3 (Top):    Valid posted_at within last 14 days
+      Tier 2 (Middle): Valid posted_at between 15-60 days
+      Tier 1 (Bottom): Active ATS jobs with posted_at: None (rolling/undated)
+    Within each tier: day_bucket desc -> fresher/intern/campus tier -> direct ATS -> JD/skills completeness -> exact timestamp.
     """
     first_seen = job.get("first_seen_at") or ""
-    has_real_posted = 1 if job.get("posted_at") else 0
-    effective_date = job.get("posted_at") or first_seen
+    posted_at = job.get("posted_at")
+    effective_date = posted_at or first_seen
     day_bucket = effective_date[:10]
+    effective_ts = parse_posted_at_ts(effective_date, first_seen)
+
+    if posted_at:
+        age_days = max(0.0, (time.time() - effective_ts) / 86400.0) if effective_ts else 999.0
+        recency_tier = 3 if age_days <= RECENT_TIER_DAYS else 2
+    else:
+        recency_tier = 1
+        day_bucket = first_seen[:10]
+
     signal = job.get("fresher_signal", "")
     exp_lvl = job.get("experience_level", "")
     if job.get("role_type") == "Internship" or signal in ("Campus / 2027", "Internship"):
-        tier = 3
+        fresher_tier = 3
     elif exp_lvl == "Fresher (0-1 yr)":
-        tier = 2
+        fresher_tier = 2
     else:
-        tier = 1
+        fresher_tier = 1
+
     is_direct_ats = 0 if job.get("ats") in REMOTE_FEED_SOURCES else 1
     jd_len = len(job.get("jd_snippet") or "")
     skills_cnt = min(len(job.get("skills") or []), 4)
-    completeness = (1 if jd_len >= 120 else 0) + skills_cnt
-    effective_ts = parse_posted_at_ts(effective_date, first_seen)
-    return (day_bucket, has_real_posted, tier, is_direct_ats, completeness, effective_ts, effective_date)
+    completeness = (1 if jd_len >= 80 else 0) + (1 if jd_len >= 120 else 0) + skills_cnt
+    return (recency_tier, day_bucket, fresher_tier, is_direct_ats, completeness, effective_ts, effective_date)
 
 
 def main() -> None:
@@ -1717,6 +1795,7 @@ def main() -> None:
     succeeded = 0
     failed = 0
     failed_companies: set[str] = set()
+    failed_details: list[str] = []
     seen_ids: set[str] = set()
     seen_dedup: dict[tuple[str, str, str], dict[str, Any]] = {}
     fresh_jobs: list[dict[str, Any]] = []
@@ -1771,6 +1850,7 @@ def main() -> None:
         if not ok:
             failed += 1
             failed_companies.add(comp["name"].lower())
+            failed_details.append(f"{comp['name']} ({comp['ats']}): {err}")
             print(f"[WARN] {comp['name']} ({comp['ats']}): {err}")
             return
         succeeded += 1
@@ -1905,8 +1985,16 @@ def main() -> None:
         f"India/APAC Candidates Fetched: {audit['total_fetched']} | Kept Active: {len(fresh_jobs)} "
         f"(Full-Time: {role_counts['Full-Time']} | Internship: {role_counts['Internship']})"
     )
+    exp_counts = {
+        "Fresher (0-1 yr)": sum(1 for j in fresh_jobs if j.get("experience_level") == "Fresher (0-1 yr)"),
+        "Early Career (0-2 yrs)": sum(1 for j in fresh_jobs if j.get("experience_level") == "Early Career (0-2 yrs)"),
+    }
     print(
-        f"  Rejections ({total_rejected}) -> stale_30d: {audit['rejected_stale_30d']} | "
+        f"  Experience -> Fresher (0-1 yr): {exp_counts['Fresher (0-1 yr)']} | "
+        f"Early Career (0-2 yrs): {exp_counts['Early Career (0-2 yrs)']}"
+    )
+    print(
+        f"  Rejections ({total_rejected}) -> stale_60d: {audit['rejected_stale_30d']} | "
         f"senior_title: {audit['rejected_senior_title']} | "
         f"senior_url: {audit['rejected_senior_url']} | "
         f"exp_3plus_years: {audit['rejected_exp_3plus_years']} | "
@@ -1914,9 +2002,14 @@ def main() -> None:
         f"foreign_geo: {audit['rejected_foreign_geo']}"
     )
     print(
-        f"Deduplicated: {audit['dedup_dropped']} | Parsed posted_at: {with_posted_at}/{len(fresh_jobs)} ({posted_pct:.1f}%) | "
-        f"Expired Retained: {len(expired_jobs)} | Purged Leaks: {purged_leaks} | Purged Stale (>30d): {purged_stale}"
+        f"Deduplicated: {audit['dedup_dropped']} | Dated posted_at: {with_posted_at}/{len(fresh_jobs)} ({posted_pct:.1f}%) | "
+        f"Expired Retained: {len(expired_jobs)} | Purged Leaks: {purged_leaks} | Purged Stale (>60d): {purged_stale}"
     )
+    if failed_details:
+        print("-" * 72)
+        print("Top 10 Failed Companies (for review; companies.json untouched):")
+        for line in failed_details[:10]:
+            print(f"  - {line}")
     print("-" * 72)
     for sig_name in ("Campus / 2027", "Internship", "Trainee / GET", "Entry-Level", "Early Career (0-2 yrs)"):
         print(f"  Signal | {sig_name:<26} : {signal_counts.get(sig_name, 0)}")
@@ -1928,17 +2021,14 @@ def main() -> None:
         print(f"  ATS    | {ats:<26} : {cnt}")
     print("-" * 72)
     active_sorted = [j for j in all_jobs if j.get("is_active")]
-    print("Top 10 Full-Time Roles:")
-    ft_top = [j for j in active_sorted if j.get("role_type") == "Full-Time"][:10]
-    for idx, j in enumerate(ft_top, 1):
-        pdate = (j.get("posted_at") or "No Date")[:10]
-        print(f"  {idx:>2}. [{pdate}] [{j.get('ats')}] {j['company']} — {j['title']} ({j.get('fresher_signal')})")
-    print("-" * 72)
-    print("Top 10 Internship Roles:")
-    intern_top = [j for j in active_sorted if j.get("role_type") == "Internship"][:10]
-    for idx, j in enumerate(intern_top, 1):
-        pdate = (j.get("posted_at") or "No Date")[:10]
-        print(f"  {idx:>2}. [{pdate}] [{j.get('ats')}] {j['company']} — {j['title']} ({j.get('location')})")
+    print("20 Random Kept Jobs (Spot-Check):")
+    sample_jobs = random.sample(active_sorted, min(20, len(active_sorted)))
+    for idx, j in enumerate(sample_jobs, 1):
+        pdate = (j.get("posted_at") or "None")[:10]
+        print(
+            f"  {idx:>2}. [{pdate}] [{j.get('role_type')}] [{j.get('experience_level')}] "
+            f"{j['company']} — {j['title']}"
+        )
     print("=" * 72)
 
 
