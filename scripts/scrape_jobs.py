@@ -1315,6 +1315,181 @@ def fetch_pinpoint(company: dict[str, Any]) -> list[dict[str, Any]]:
     return results
 
 
+def fetch_eightfold(
+    company: dict[str, Any],
+    existing_by_id: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    host = (company.get("host") or f"{company['slug']}.eightfold.ai").strip().rstrip("/")
+    domain = (company.get("domain") or "").strip()
+    comp_slug = slugify(company["name"])
+    results: list[dict[str, Any]] = []
+    details_fetched = 0
+    seen_ids: set[str] = set()
+
+    for offset in range(0, 100, 10):
+        if offset > 0:
+            time.sleep(0.25)
+        qs = f"start={offset}&num=10&location=India"
+        if domain:
+            qs = f"domain={domain}&{qs}"
+        url = f"https://{host}/api/apply/v2/jobs?{qs}"
+        _, data = http_json(url)
+        positions = (data or {}).get("positions") or [] if isinstance(data, dict) else []
+        total = (data or {}).get("count") or 0
+        if not positions:
+            break
+
+        for j in positions:
+            job_id = str(j.get("id") or j.get("display_job_id") or "")
+            if not job_id or job_id in seen_ids:
+                continue
+            seen_ids.add(job_id)
+
+            title = (j.get("name") or j.get("posting_name") or "").strip()
+            locs = j.get("locations") or []
+            loc = j.get("location") or ""
+            if isinstance(locs, list) and locs:
+                extra = ", ".join(str(x) for x in locs if x and str(x).lower() not in loc.lower())
+                if extra:
+                    loc = f"{loc}, {extra}".strip(", ")
+            wlo = (j.get("work_location_option") or "").lower()
+            if "remote" in wlo and "remote" not in loc.lower():
+                loc = f"{loc} (Remote)".strip()
+
+            apply_url = j.get("canonicalPositionUrl") or f"https://{host}/careers/job/{job_id}"
+            dept = " ".join(p for p in (j.get("department") or "", j.get("business_unit") or "") if p)
+            jd_text = strip_html(j.get("job_description") or "")
+            if dept and dept.lower() not in jd_text[:150].lower():
+                jd_text = f"{dept} {jd_text}".strip()
+            emp_type = str(j.get("position_type") or j.get("employment_type") or "")
+            posted_raw = j.get("t_create") or j.get("t_update")
+
+            if (
+                len(jd_text) < 80
+                and is_india_location(loc)
+                and passes_title_experience_filter(title)
+                and not is_senior_url(apply_url)
+            ):
+                stable_id = f"eightfold_{comp_slug}_{job_id}"
+                cached = (existing_by_id or {}).get(stable_id)
+                cached_snip = (cached or {}).get("jd_snippet") or ""
+                if len(cached_snip) >= 80:
+                    jd_text = f"{dept} {cached_snip}".strip()
+                elif details_fetched < 25:
+                    try:
+                        details_fetched += 1
+                        time.sleep(0.15)
+                        dqs = f"?domain={domain}" if domain else ""
+                        _, detail = http_json(
+                            f"https://{host}/api/apply/v2/jobs/{job_id}{dqs}",
+                            retry_429=False,
+                        )
+                        if isinstance(detail, dict):
+                            desc = strip_html(detail.get("job_description") or "")
+                            if desc:
+                                jd_text = f"{dept} {desc}".strip()
+                            if not posted_raw:
+                                posted_raw = detail.get("t_create") or detail.get("t_update")
+                    except Exception:
+                        pass
+
+            results.append(
+                {
+                    "raw_id": job_id,
+                    "title": title,
+                    "location": loc,
+                    "apply_url": apply_url,
+                    "jd_text": jd_text,
+                    "employment_type": emp_type,
+                    "posted_at": posted_raw,
+                }
+            )
+
+        if len(positions) < 10 or (total and offset + 10 >= total):
+            break
+    return results
+
+
+def fetch_ultipro(company: dict[str, Any]) -> list[dict[str, Any]]:
+    host = (company.get("host") or "recruiting.ultipro.com").strip().rstrip("/")
+    tenant = company["tenant"].strip()
+    board_id = company["board_id"].strip()
+    url = f"https://{host}/{tenant}/JobBoard/{board_id}/JobBoardView/LoadSearchResults"
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+
+    results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for skip in range(0, 200, 50):
+        if skip > 0:
+            time.sleep(0.25)
+        payload = {
+            "opportunitySearch": {
+                "Top": 50,
+                "Skip": skip,
+                "QueryString": "",
+                "OrderBy": [{"Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": False}],
+                "Filters": [],
+            },
+            "matchCriteria": {},
+        }
+        _, data = http_json(url, method="POST", payload=payload, extra_headers=headers)
+        opportunities = (data or {}).get("opportunities") or [] if isinstance(data, dict) else []
+        total = (data or {}).get("totalCount") or 0
+        if not opportunities:
+            break
+
+        for j in opportunities:
+            opp_id = str(j.get("Id") or j.get("Code") or "")
+            if not opp_id or opp_id in seen_ids:
+                continue
+            seen_ids.add(opp_id)
+
+            title = (j.get("Title") or "").strip()
+            loc_parts: list[str] = []
+            is_remote = False
+            for loc_obj in (j.get("Locations") or []):
+                if not isinstance(loc_obj, dict):
+                    continue
+                if loc_obj.get("IsRemote"):
+                    is_remote = True
+                addr = loc_obj.get("Address") or {}
+                city = addr.get("City") or loc_obj.get("LocalizedName") or ""
+                state = (addr.get("State") or {}).get("Name") if isinstance(addr.get("State"), dict) else (addr.get("State") or "")
+                country = (addr.get("Country") or {}).get("Name") if isinstance(addr.get("Country"), dict) else (addr.get("Country") or "")
+                piece = ", ".join(p for p in (city, state, country) if p)
+                if piece and piece not in loc_parts:
+                    loc_parts.append(piece)
+            loc = "; ".join(loc_parts)
+            if is_remote and "remote" not in loc.lower():
+                loc = f"{loc} (Remote)".strip()
+
+            emp_type = ""
+            if j.get("FullTime") is True:
+                emp_type = "Full-Time"
+            elif j.get("FullTime") is False:
+                emp_type = "Part-Time"
+            category = j.get("JobCategoryName") or ""
+            brief = strip_html(j.get("BriefDescription") or "")
+            jd_text = f"{category} {brief}".strip()
+            apply_url = f"https://{host}/{tenant}/JobBoard/{board_id}/OpportunityDetail?opportunityId={opp_id}"
+
+            results.append(
+                {
+                    "raw_id": opp_id,
+                    "title": title,
+                    "location": loc,
+                    "apply_url": apply_url,
+                    "jd_text": jd_text,
+                    "employment_type": emp_type,
+                    "posted_at": j.get("PostedDate"),
+                }
+            )
+
+        if len(opportunities) < 50 or (total and skip + 50 >= total):
+            break
+    return results
+
+
 FETCHERS = {
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
@@ -1325,6 +1500,8 @@ FETCHERS = {
     "recruitee": fetch_recruitee,
     "breezy": fetch_breezy,
     "pinpoint": fetch_pinpoint,
+    "eightfold": fetch_eightfold,
+    "ultipro": fetch_ultipro,
 }
 
 
@@ -1474,7 +1651,7 @@ def scrape_company(
         return False, [], f"Unsupported ATS: {ats}"
 
     try:
-        if ats in ("smartrecruiters", "workday"):
+        if ats in ("smartrecruiters", "workday", "eightfold"):
             raw_jobs = fetcher(company, existing_by_id)
         else:
             raw_jobs = fetcher(company)
