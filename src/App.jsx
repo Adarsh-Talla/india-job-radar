@@ -466,21 +466,27 @@ export default function App() {
       });
     } else {
       list.sort((a, b) => {
+        const getRecencyTier = (job) => {
+          if (!job?.posted_at) return 1;
+          const ts = getEffectiveTimestampMs(job);
+          if (!ts) return 1;
+          const ageDays = Math.max(0, (Date.now() - ts) / 86_400_000);
+          return ageDays <= 14 ? 3 : 2;
+        };
+        const rtDiff = getRecencyTier(b) - getRecencyTier(a);
+        if (rtDiff !== 0) return rtDiff;
         const dayB = getEffectiveDayKey(b);
         const dayA = getEffectiveDayKey(a);
         if (dayB !== dayA) return dayB.localeCompare(dayA);
-        const realB = b.posted_at ? 1 : 0;
-        const realA = a.posted_at ? 1 : 0;
-        if (realB !== realA) return realB - realA;
         const tierDiff = getFresherTier(b) - getFresherTier(a);
         if (tierDiff !== 0) return tierDiff;
         const directB = REMOTE_FEED_SOURCES.has(b.ats) ? 0 : 1;
         const directA = REMOTE_FEED_SOURCES.has(a.ats) ? 0 : 1;
         if (directB !== directA) return directB - directA;
-        const compB =
-          ((b.jd_snippet || '').length >= 120 ? 1 : 0) + Math.min((b.skills || []).length, 4);
-        const compA =
-          ((a.jd_snippet || '').length >= 120 ? 1 : 0) + Math.min((a.skills || []).length, 4);
+        const lenB = (b.jd_snippet || '').length;
+        const lenA = (a.jd_snippet || '').length;
+        const compB = (lenB >= 80 ? 1 : 0) + (lenB >= 120 ? 1 : 0) + Math.min((b.skills || []).length, 4);
+        const compA = (lenA >= 80 ? 1 : 0) + (lenA >= 120 ? 1 : 0) + Math.min((a.skills || []).length, 4);
         if (compB !== compA) return compB - compA;
         return getEffectiveTimestampMs(b) - getEffectiveTimestampMs(a);
       });

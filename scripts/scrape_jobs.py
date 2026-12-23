@@ -352,7 +352,7 @@ SENIOR_TITLE_RE = re.compile(
     r"vp|vice\s+president|avp|svp|evp|agm|dgm|gm|general\s+manager|head\s+of|"
     r"chief|partner|architect|deputy|supervisor|superintendent|"
     r"product\s+owner|scrum\s+master|agile\s+coach|"
-    r"mid[\s-]+level|mid[\s-]+senior|experienced|lateral|"
+    r"intermediate|mid[\s-]+level|mid[\s-]+senior|experienced|lateral|"
     r"specialist\s+ii|analyst\s+ii|engineer\s+ii|"
     r"(?:engineer|developer|analyst|associate|scientist|designer)\s+[2-5]|"
     r"sde[\s-]*(?:2|3|ii|iii)|mts[\s-]*2|ic[3-5]|l[3-6]|"
@@ -471,14 +471,6 @@ CAMPUS_SIGNALS_RE = re.compile(
     r"new\s+grad|new\s+graduate|recent\s+graduate|university\s+grad|university\s+hiring|"
     r"early\s+talent|early\s+careers|young\s+leaders|leadership\s+development\s+program|"
     r"ldp|rotational\s+program"
-    r")\b",
-    re.IGNORECASE,
-)
-
-INTERN_SIGNALS_RE = re.compile(
-    r"\b("
-    r"summer\s+intern|winter\s+intern|internship|intern|co[\s-]+op|"
-    r"apprenticeship|apprentice"
     r")\b",
     re.IGNORECASE,
 )
@@ -1974,6 +1966,7 @@ def main() -> None:
     failed_companies: set[str] = set()
     failed_details: list[str] = []
     seen_ids: set[str] = set()
+    seen_urls: set[str] = set()
     seen_dedup: dict[tuple[str, str, str], dict[str, Any]] = {}
     fresh_jobs: list[dict[str, Any]] = []
     audit: dict[str, int] = {
@@ -1992,6 +1985,10 @@ def main() -> None:
         jid = job["id"]
         if jid in seen_ids:
             return
+        norm_url = (job.get("apply_url") or "").strip().rstrip("/").lower()
+        if norm_url and norm_url in seen_urls:
+            audit["dedup_dropped"] += 1
+            return
         dkey = make_dedup_key(job.get("company", ""), job.get("title", ""), job.get("location", ""))
         existing = seen_dedup.get(dkey)
         if existing is not None:
@@ -2005,7 +2002,12 @@ def main() -> None:
                     fresh_jobs.remove(existing)
                 except ValueError:
                     pass
+                old_url = (existing.get("apply_url") or "").strip().rstrip("/").lower()
+                if old_url:
+                    seen_urls.discard(old_url)
                 seen_ids.add(jid)
+                if norm_url:
+                    seen_urls.add(norm_url)
                 seen_dedup[dkey] = job
                 fresh_jobs.append(job)
                 audit["dedup_dropped"] += 1
@@ -2013,6 +2015,8 @@ def main() -> None:
                 audit["dedup_dropped"] += 1
             return
         seen_ids.add(jid)
+        if norm_url:
+            seen_urls.add(norm_url)
         seen_dedup[dkey] = job
         if jid in existing_by_id:
             job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
