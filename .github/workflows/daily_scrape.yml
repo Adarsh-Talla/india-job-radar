@@ -34,6 +34,11 @@ jobs:
           fi
 
       - name: Run Multi-ATS Job Scraper
+        env:
+          STARTUP_JOBS_API_KEY: ${{ secrets.STARTUP_JOBS_API_KEY }}
+          HIMALAYAS_API_KEY: ${{ secrets.HIMALAYAS_API_KEY }}
+          THEMUSE_API_KEY: ${{ secrets.THEMUSE_API_KEY }}
+          JOOBLE_INDIA_API_KEY: ${{ secrets.JOOBLE_INDIA_API_KEY }}
         run: python scripts/scrape_jobs.py
 
       - name: Keep Supabase Project Awake (Free-Tier Ping)
