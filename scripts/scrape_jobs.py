@@ -37,8 +37,16 @@ PUBLIC_DATA_DIR = ROOT_DIR / "public" / "data"
 COMPANIES_FILE = DATA_DIR / "companies.json"
 WATCHLIST_SRC = DATA_DIR / "manual_watchlist.json"
 JOBS_OUT = PUBLIC_DATA_DIR / "jobs.json"
+ARCHIVED_OUT = PUBLIC_DATA_DIR / "archived_jobs.json"
 META_OUT = PUBLIC_DATA_DIR / "scrape_meta.json"
 WATCHLIST_OUT = PUBLIC_DATA_DIR / "manual_watchlist.json"
+GROQ_CACHE_FILE = DATA_DIR / "groq_cache.json"
+
+ARCHIVE_RETENTION_DAYS = 90
+SUSPECT_DEAD_404_STREAK = 5
+GROQ_MAX_JOBS_PER_RUN = 25
+GROQ_BATCH_SIZE = 5
+GROQ_SLEEP_SECONDS = 3.0
 
 TIMEOUT_SECONDS = 14
 MAX_WORKERS = 16
@@ -2397,16 +2405,185 @@ def sort_key_for_job(job: dict[str, Any]) -> tuple[int, str, int, int, int, floa
     return (recency_tier, day_bucket, fresher_tier, is_direct_ats, completeness, effective_ts, effective_date)
 
 
+def run_groq_borderline_classifier(
+    fresh_jobs: list[dict[str, Any]],
+    expired_jobs: list[dict[str, Any]],
+    run_ts: str,
+) -> tuple[int, int]:
+    """
+    Classify up to 25 uncached ambiguous Early Career (0-2 yrs) jobs per run
+    using Groq's free tier (openai/gpt-oss-20b), batched 5 per call with 3s sleep.
+    Returns (checked_count, rejected_count).
+    """
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key:
+        print("GROQ_API_KEY not set; skipping borderline AI check.")
+        return 0, 0
+
+    cache: dict[str, dict[str, Any]] = {}
+    if GROQ_CACHE_FILE.exists():
+        try:
+            loaded = json.loads(GROQ_CACHE_FILE.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                cache = loaded
+        except Exception:
+            cache = {}
+
+    # Apply cached decisions first
+    rejected_by_cache = 0
+    keep_after_cache: list[dict[str, Any]] = []
+    candidates: list[dict[str, Any]] = []
+    for job in fresh_jobs:
+        jid = job["id"]
+        if jid in cache:
+            dec = cache[jid]
+            if dec.get("eligible_0_2_yrs") is False:
+                job["is_active"] = False
+                expired_jobs.append(job)
+                rejected_by_cache += 1
+                continue
+            if dec.get("role_type") in ("Internship", "Full-Time"):
+                job["role_type"] = dec["role_type"]
+            if isinstance(dec.get("clean_skills"), list) and dec["clean_skills"]:
+                job["skills"] = [str(s) for s in dec["clean_skills"][:6]]
+            keep_after_cache.append(job)
+            continue
+
+        keep_after_cache.append(job)
+        if (
+            job.get("experience_level") == "Early Career (0-2 yrs)"
+            and len(job.get("jd_snippet") or "") >= 80
+            and len(candidates) < GROQ_MAX_JOBS_PER_RUN
+        ):
+            candidates.append(job)
+
+    if not candidates:
+        fresh_jobs[:] = keep_after_cache
+        print(f"Groq borderline check: 0 uncached candidates (cached rejections: {rejected_by_cache}).")
+        return 0, rejected_by_cache
+
+    url = "https://api.groq.com/openai/v1/chat/completions"
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    checked = 0
+    newly_rejected = 0
+
+    for i in range(0, len(candidates), GROQ_BATCH_SIZE):
+        if i > 0:
+            time.sleep(GROQ_SLEEP_SECONDS)
+        batch = candidates[i : i + GROQ_BATCH_SIZE]
+        items_payload = [
+            {
+                "id": j["id"],
+                "title": j.get("title", ""),
+                "company": j.get("company", ""),
+                "jd_snippet": (j.get("jd_snippet") or "")[:420],
+            }
+            for j in batch
+        ]
+        prompt = (
+            "Classify each India early-career job (0-2 years experience max). "
+            "Return JSON strictly as {\"decisions\": [{\"id\": str, \"eligible_0_2_yrs\": bool, "
+            "\"role_type\": \"Internship\"|\"Full-Time\", \"clean_skills\": [str]}]}. "
+            "Mark eligible_0_2_yrs=false if clearly 3+ years, senior, lead, or manager. "
+            f"Jobs: {json.dumps(items_payload, ensure_ascii=False)}"
+        )
+        payload = {
+            "model": "openai/gpt-oss-20b",
+            "response_format": {"type": "json_object"},
+            "temperature": 0,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+        try:
+            resp = api_json(url, method="POST", payload=payload, extra_headers=headers, timeout=15)
+            content = (((resp or {}).get("choices") or [{}])[0].get("message") or {}).get("content") or "{}"
+            parsed = json.loads(content)
+            decisions = parsed.get("decisions") or []
+            dec_map = {str(d.get("id")): d for d in decisions if isinstance(d, dict) and d.get("id")}
+            for job in batch:
+                jid = job["id"]
+                dec = dec_map.get(jid)
+                if not dec:
+                    continue
+                cache[jid] = {
+                    "eligible_0_2_yrs": bool(dec.get("eligible_0_2_yrs", True)),
+                    "role_type": dec.get("role_type") if dec.get("role_type") in ("Internship", "Full-Time") else job.get("role_type", "Full-Time"),
+                    "clean_skills": dec.get("clean_skills") if isinstance(dec.get("clean_skills"), list) else [],
+                    "checked_at": run_ts,
+                }
+                checked += 1
+        except Exception as exc:
+            print(f"[WARN] Groq batch failed (falling back to regex): {exc}")
+            continue
+
+    final_fresh: list[dict[str, Any]] = []
+    for job in keep_after_cache:
+        jid = job["id"]
+        dec = cache.get(jid)
+        if dec and dec.get("eligible_0_2_yrs") is False:
+            job["is_active"] = False
+            expired_jobs.append(job)
+            newly_rejected += 1
+            continue
+        if dec:
+            if dec.get("role_type") in ("Internship", "Full-Time"):
+                job["role_type"] = dec["role_type"]
+            if isinstance(dec.get("clean_skills"), list) and dec["clean_skills"]:
+                job["skills"] = [str(s) for s in dec["clean_skills"][:6]]
+        final_fresh.append(job)
+
+    fresh_jobs[:] = final_fresh
+    try:
+        GROQ_CACHE_FILE.write_text(json.dumps(cache, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except Exception as exc:
+        print(f"[WARN] Failed to write groq_cache.json: {exc}")
+
+    print(f"Groq borderline check: {checked} jobs classified, {rejected_by_cache + newly_rejected} rejected.")
+    return checked, rejected_by_cache + newly_rejected
+
+
+def prune_archived_jobs(jobs: list[dict[str, Any]], now_dt: datetime) -> list[dict[str, Any]]:
+    """Retain expired/closed jobs up to ARCHIVE_RETENTION_DAYS (90 days)."""
+    cutoff_secs = ARCHIVE_RETENTION_DAYS * 86400
+    kept: list[dict[str, Any]] = []
+    for j in jobs:
+        ts_str = j.get("last_seen_at") or j.get("first_seen_at") or ""
+        if not ts_str:
+            continue
+        try:
+            dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            if (now_dt - dt).total_seconds() <= cutoff_secs:
+                kept.append(j)
+        except Exception:
+            continue
+    return kept
+
+
 def main() -> None:
     PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     companies: list[dict[str, Any]] = json.loads(COMPANIES_FILE.read_text(encoding="utf-8"))
     existing_jobs: list[dict[str, Any]] = []
-    if JOBS_OUT.exists():
+    for src_path in (JOBS_OUT, ARCHIVED_OUT):
+        if src_path.exists():
+            try:
+                loaded = json.loads(src_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    existing_jobs.extend(loaded)
+            except Exception:
+                pass
+
+    prev_meta: dict[str, Any] = {}
+    if META_OUT.exists():
         try:
-            existing_jobs = json.loads(JOBS_OUT.read_text(encoding="utf-8"))
+            loaded_meta = json.loads(META_OUT.read_text(encoding="utf-8"))
+            if isinstance(loaded_meta, dict):
+                prev_meta = loaded_meta
         except Exception:
-            existing_jobs = []
+            prev_meta = {}
+    company_health: dict[str, dict[str, Any]] = dict(prev_meta.get("company_health") or {})
+    newly_flagged_dead: list[str] = []
 
     existing_by_id: dict[str, dict[str, Any]] = {j["id"]: j for j in existing_jobs if "id" in j}
     now_dt = datetime.now(timezone.utc)
@@ -2479,13 +2656,30 @@ def main() -> None:
     def _process_future_result(comp: dict[str, Any], res: tuple[bool, list[dict[str, Any]], str]) -> None:
         nonlocal succeeded, failed
         ok, jobs, err = res
+        cname = comp["name"]
+        rec = dict(company_health.get(cname) or {"consecutive_404": 0, "consecutive_zero_jobs": 0, "suspect_dead": False})
         if not ok:
             failed += 1
-            failed_companies.add(comp["name"].lower())
-            failed_details.append(f"{comp['name']} ({comp['ats']}): {err}")
-            print(f"[WARN] {comp['name']} ({comp['ats']}): {err}")
+            failed_companies.add(cname.lower())
+            failed_details.append(f"{cname} ({comp['ats']}): {err}")
+            rec["last_status"] = err
+            if "404" in err:
+                rec["consecutive_404"] = int(rec.get("consecutive_404", 0)) + 1
+                if rec["consecutive_404"] >= SUSPECT_DEAD_404_STREAK and not rec.get("suspect_dead"):
+                    rec["suspect_dead"] = True
+                    newly_flagged_dead.append(f"{cname} ({comp['ats']})")
+            company_health[cname] = rec
+            print(f"[WARN] {cname} ({comp['ats']}): {err}")
             return
         succeeded += 1
+        rec["last_status"] = "OK"
+        rec["consecutive_404"] = 0
+        if len(jobs) == 0:
+            rec["consecutive_zero_jobs"] = int(rec.get("consecutive_zero_jobs", 0)) + 1
+        else:
+            rec["consecutive_zero_jobs"] = 0
+            rec["suspect_dead"] = False
+        company_health[cname] = rec
         for job in jobs:
             _add_with_dedup(job)
 
@@ -2572,18 +2766,40 @@ def main() -> None:
     if purged_leaks or purged_stale:
         print(f"Purged {purged_leaks} leaked/foreign/senior jobs and {purged_stale} stale (>30d) jobs from history.")
 
-    all_jobs = fresh_jobs + expired_jobs
-    all_jobs.sort(key=sort_key_for_job, reverse=True)
+    # Optional free Groq AI borderline classifier (skipped cleanly if GROQ_API_KEY is unset)
+    groq_checked, groq_rejected = run_groq_borderline_classifier(fresh_jobs, expired_jobs, run_ts)
 
-    JOBS_OUT.write_text(json.dumps(all_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Enforce <= 420 char jd_snippet cap on every output record
+    for j in fresh_jobs:
+        if j.get("jd_snippet") and len(j["jd_snippet"]) > 420:
+            j["jd_snippet"] = make_jd_snippet(j["jd_snippet"], 420)
+    for j in expired_jobs:
+        if j.get("jd_snippet") and len(j["jd_snippet"]) > 420:
+            j["jd_snippet"] = make_jd_snippet(j["jd_snippet"], 420)
+
+    # Split outputs: active -> jobs.json (lean for mobile), expired (90-day retention) -> archived_jobs.json
+    fresh_jobs.sort(key=sort_key_for_job, reverse=True)
+    archived_jobs = prune_archived_jobs(expired_jobs, now_dt)
+    archived_jobs.sort(key=sort_key_for_job, reverse=True)
+    all_jobs = fresh_jobs + archived_jobs
+
+    JOBS_OUT.write_text(json.dumps(fresh_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    ARCHIVED_OUT.write_text(json.dumps(archived_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     meta = {
         "last_run_at": run_ts,
         "companies_succeeded": succeeded,
         "companies_failed": failed,
         "total_active_jobs": len(fresh_jobs),
+        "total_archived_jobs": len(archived_jobs),
+        "last_alerted_at": prev_meta.get("last_alerted_at") or "",
+        "company_health": company_health,
     }
     META_OUT.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+
+    jobs_kb = JOBS_OUT.stat().st_size / 1024.0
+    arch_kb = ARCHIVED_OUT.stat().st_size / 1024.0
+    dead_count = sum(1 for v in company_health.values() if v.get("suspect_dead"))
 
     if WATCHLIST_SRC.exists():
         shutil.copy2(WATCHLIST_SRC, WATCHLIST_OUT)
@@ -2636,8 +2852,17 @@ def main() -> None:
     )
     print(
         f"Deduplicated: {audit['dedup_dropped']} | Dated posted_at: {with_posted_at}/{len(fresh_jobs)} ({posted_pct:.1f}%) | "
-        f"Expired Retained: {len(expired_jobs)} | Purged Leaks: {purged_leaks} | Purged Stale (>60d): {purged_stale}"
+        f"Archived (90d): {len(archived_jobs)} | Purged Leaks: {purged_leaks} | Purged Stale (>60d): {purged_stale}"
     )
+    print(
+        f"File Sizes -> jobs.json: {jobs_kb:.1f} KB (active only) | archived_jobs.json: {arch_kb:.1f} KB"
+    )
+    print(
+        f"Groq Checked: {groq_checked} | Groq Rejected: {groq_rejected} | "
+        f"Suspect Dead Slugs: {dead_count} (newly flagged: {len(newly_flagged_dead)})"
+    )
+    if newly_flagged_dead:
+        print("  Newly Flagged Dead:", ", ".join(newly_flagged_dead))
     if failed_details:
         print("-" * 72)
         print("Top 10 Failed Companies (for review; companies.json untouched):")
