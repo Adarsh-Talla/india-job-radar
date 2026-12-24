@@ -16,10 +16,14 @@ import {
   MapPin,
   ExternalLink,
   X,
+  Sparkles,
+  Link2,
+  Check,
 } from 'lucide-react';
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
 import EmptyState from './components/EmptyState';
+import { getUserSkills, saveUserSkills } from './utils/skillMatch';
 
 const JobDetailDrawer = lazy(() => import('./components/JobDetailDrawer'));
 const WatchlistTab = lazy(() => import('./components/WatchlistTab'));
@@ -151,7 +155,82 @@ function matchesCityHub(job, hubLabel) {
   return hub.keywords.some((kw) => loc.includes(kw));
 }
 
+function readInitialUrlParams() {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const rawTab = (sp.get('tab') || '').toLowerCase();
+    const tab = rawTab === 'applications' || rawTab === 'watchlist' ? rawTab : 'feed';
+
+    const rawType = (sp.get('type') || sp.get('roleType') || '').toLowerCase();
+    const roleType =
+      rawType === 'internship' || rawType === 'internships'
+        ? 'Internship'
+        : rawType === 'full-time' || rawType === 'fulltime'
+        ? 'Full-Time'
+        : 'All';
+
+    const rawTrack = (sp.get('track') || '').trim().toLowerCase();
+    const trackMatch = rawTrack
+      ? ALL_CATEGORIES.find(
+          (c) => c.toLowerCase() === rawTrack || c.toLowerCase().startsWith(rawTrack)
+        )
+      : null;
+
+    const rawExp = (sp.get('exp') || sp.get('experience') || '').trim().toLowerCase();
+    const expMatch = rawExp
+      ? EXP_OPTIONS.find((e) => e.toLowerCase() === rawExp || e.toLowerCase().includes(rawExp))
+      : null;
+
+    const rawCity = (sp.get('city') || '').trim().toLowerCase();
+    const cityMatch = rawCity
+      ? CITY_HUBS.find((h) => h.label.toLowerCase() === rawCity)
+      : null;
+
+    const rawMode = (sp.get('mode') || sp.get('workMode') || '').trim().toLowerCase();
+    const modeMatch = rawMode
+      ? WORK_MODE_OPTIONS.find((m) => m.toLowerCase() === rawMode)
+      : null;
+
+    const rawFresh = (sp.get('freshness') || '').trim().toLowerCase();
+    const freshMatch = rawFresh
+      ? FRESHNESS_OPTIONS.find(
+          (f) => f.label.toLowerCase() === rawFresh || f.label.toLowerCase().includes(rawFresh)
+        )
+      : null;
+
+    return {
+      hasUrlFilters: sp.toString().length > 0,
+      tab,
+      roleType,
+      track: trackMatch || null,
+      exp: expMatch || null,
+      city: cityMatch ? cityMatch.label : null,
+      workMode: modeMatch || null,
+      freshness: freshMatch ? freshMatch.label : null,
+      q: sp.get('q') || '',
+    };
+  } catch {
+    return {
+      hasUrlFilters: false,
+      tab: 'feed',
+      roleType: 'All',
+      track: null,
+      exp: null,
+      city: null,
+      workMode: null,
+      freshness: null,
+      q: '',
+    };
+  }
+}
+
 export default function App() {
+  const initialUrlRef = useRef(null);
+  if (initialUrlRef.current === null) {
+    initialUrlRef.current = readInitialUrlParams();
+  }
+  const initUrl = initialUrlRef.current;
+
   const [theme, setTheme] = useState(() => {
     const root = document.documentElement;
     if (root.dataset.theme === 'light') return 'light';
@@ -163,8 +242,10 @@ export default function App() {
     }
   });
 
-  const [activeTab, setActiveTab] = useState('feed');
+  const [activeTab, setActiveTab] = useState(initUrl.tab || 'feed');
   const [jobs, setJobs] = useState([]);
+  const [archivedJobsById, setArchivedJobsById] = useState({});
+  const [archivedLoaded, setArchivedLoaded] = useState(false);
   const [watchlist, setWatchlist] = useState([]);
   const [scrapeMeta, setScrapeMeta] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -174,22 +255,28 @@ export default function App() {
   const [applications, setApplications] = useState(() => getApplications());
   const [watchlistChecks, setWatchlistChecks] = useState(() => getWatchlistChecks());
   const [customWatchlist, setCustomWatchlist] = useState(() => getCustomWatchlist());
+  const [userSkills, setUserSkills] = useState(() => getUserSkills());
+  const [skillsOpen, setSkillsOpen] = useState(false);
+  const [skillsDraft, setSkillsDraft] = useState(() => getUserSkills().join(', '));
+  const [viewLinkCopied, setViewLinkCopied] = useState(false);
   const [backupNotice, setBackupNotice] = useState('');
   const [cloudUser, setCloudUser] = useState(null);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState(null);
   const [commandOpen, setCommandOpen] = useState(false);
 
-  // Job Feed filters (remembered track & hideAppliedIgnored preferences)
-  const [roleTypeFilter, setRoleTypeFilter] = useState('All');
-  const [trackFilter, setTrackFilter] = useState(() => loadSavedPrefs().trackFilter || 'All');
+  // Job Feed filters (URL params override saved preferences on initial load)
+  const [roleTypeFilter, setRoleTypeFilter] = useState(initUrl.roleType || 'All');
+  const [trackFilter, setTrackFilter] = useState(
+    () => initUrl.track || loadSavedPrefs().trackFilter || 'All'
+  );
   const [industryFilter, setIndustryFilter] = useState('All');
-  const [cityFilter, setCityFilter] = useState('All');
-  const [expFilter, setExpFilter] = useState('All');
-  const [freshnessFilter, setFreshnessFilter] = useState('All Active');
-  const [workModeFilter, setWorkModeFilter] = useState('All');
+  const [cityFilter, setCityFilter] = useState(initUrl.city || 'All');
+  const [expFilter, setExpFilter] = useState(initUrl.exp || 'All');
+  const [freshnessFilter, setFreshnessFilter] = useState(initUrl.freshness || 'All Active');
+  const [workModeFilter, setWorkModeFilter] = useState(initUrl.workMode || 'All');
   const [sortBy, setSortBy] = useState('Newest First');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initUrl.q || '');
   const [hideAppliedIgnored, setHideAppliedIgnored] = useState(
     () => Boolean(loadSavedPrefs().hideAppliedIgnored)
   );
@@ -199,6 +286,52 @@ export default function App() {
   const categoryStripRef = useRef(null);
   const themeButtonRef = useRef(null);
   const themeControllerRef = useRef(null);
+
+  // Sync active filters bidirectionally to shareable URL query params (no reload)
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams();
+      if (activeTab && activeTab !== 'feed') sp.set('tab', activeTab);
+      if (roleTypeFilter !== 'All') sp.set('type', roleTypeFilter);
+      if (trackFilter !== 'All') sp.set('track', trackFilter);
+      if (expFilter !== 'All') sp.set('exp', expFilter);
+      if (cityFilter !== 'All') sp.set('city', cityFilter);
+      if (workModeFilter !== 'All') sp.set('mode', workModeFilter);
+      if (freshnessFilter !== 'All Active') sp.set('freshness', freshnessFilter);
+      if (searchQuery.trim()) sp.set('q', searchQuery.trim());
+      const qs = sp.toString();
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', nextUrl);
+    } catch {
+      // ignore history errors
+    }
+  }, [activeTab, roleTypeFilter, trackFilter, expFilter, cityFilter, workModeFilter, freshnessFilter, searchQuery]);
+
+  // Lazy-load archived_jobs.json ONLY when opening My Applications with missing tracked IDs
+  useEffect(() => {
+    if (activeTab !== 'applications' || loading || archivedLoaded) return;
+    const missingIds = Object.keys(applications).filter((id) => !jobs.some((j) => j.id === id));
+    if (missingIds.length === 0) return;
+
+    let cancelled = false;
+    setArchivedLoaded(true);
+    fetch(`${import.meta.env.BASE_URL}data/archived_jobs.json`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list) => {
+        if (cancelled || !Array.isArray(list)) return;
+        const map = {};
+        for (const item of list) {
+          if (item?.id) map[item.id] = { ...item, is_active: false };
+        }
+        setArchivedJobsById(map);
+      })
+      .catch(() => {
+        // leave snapshot fallback intact
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, loading, archivedLoaded, applications, jobs]);
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -503,8 +636,11 @@ export default function App() {
       if (!hasStatus && !hasNotes) continue;
 
       const liveJob = jobsById[jobId];
+      const archivedJob = archivedJobsById[jobId];
       const mergedJob = liveJob
         ? liveJob
+        : archivedJob
+        ? { ...archivedJob, is_active: false }
         : record.jobSnapshot
         ? { ...record.jobSnapshot, is_active: false }
         : null;
@@ -513,7 +649,7 @@ export default function App() {
     }
     items.sort((a, b) => (b.tracker.updated_at || '').localeCompare(a.tracker.updated_at || ''));
     return items;
-  }, [applications, jobsById]);
+  }, [applications, jobsById, archivedJobsById]);
 
   useEffect(() => {
     if (!loading && jobs.length > 0 && trackFilter !== 'All' && !visibleCategories.includes(trackFilter)) {
@@ -615,6 +751,78 @@ export default function App() {
                 {backupNotice}
               </span>
             )}
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setSkillsDraft(userSkills.join(', '));
+                  setSkillsOpen((prev) => !prev);
+                }}
+                aria-label="Edit My Skills"
+                className={`glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-transform hover:scale-[1.02] ${
+                  userSkills.length > 0
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-300" strokeWidth={1.75} />
+                <span>My Skills{userSkills.length > 0 ? ` (${userSkills.length})` : ''}</span>
+              </button>
+
+              {skillsOpen && (
+                <div className="glass-panel absolute right-0 top-11 z-40 w-80 rounded-2xl p-4 shadow-2xl">
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="font-display text-xs font-bold text-slate-900 dark:text-white">
+                      My Resume Skills
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSkillsOpen(false)}
+                      aria-label="Close skills editor"
+                      className="rounded-lg p-1 text-slate-400 hover:opacity-80"
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </button>
+                  </div>
+                  <p className="mb-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    Comma-separated list saved locally for instant match badges.
+                  </p>
+                  <textarea
+                    rows={3}
+                    value={skillsDraft}
+                    onChange={(e) => setSkillsDraft(e.target.value)}
+                    placeholder="Python, SQL, Excel, Power BI, Figma, DCF"
+                    className="glass-input w-full rounded-xl p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:text-white"
+                  />
+                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveUserSkills([]);
+                        setUserSkills([]);
+                        setSkillsDraft('');
+                        setSkillsOpen(false);
+                      }}
+                      className="text-[11px] font-semibold text-rose-600 hover:opacity-80 dark:text-rose-300"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const saved = saveUserSkills(skillsDraft);
+                        setUserSkills(saved);
+                        setSkillsOpen(false);
+                      }}
+                      className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
+                    >
+                      Save Skills
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -1025,6 +1233,34 @@ export default function App() {
                       Reset Filters
                     </button>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (navigator.clipboard) {
+                        navigator.clipboard
+                          .writeText(window.location.href)
+                          .then(() => {
+                            setViewLinkCopied(true);
+                            setTimeout(() => setViewLinkCopied(false), 1800);
+                          })
+                          .catch(() => {});
+                      }
+                    }}
+                    className="glass-input inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition-opacity hover:opacity-85 dark:text-slate-200"
+                  >
+                    {viewLinkCopied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" strokeWidth={2} />
+                        <span>Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <span>Copy View Link</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1126,6 +1362,7 @@ export default function App() {
                         key={job.id}
                         job={job}
                         index={idx}
+                        userSkills={userSkills}
                         tracker={applications[job.id]}
                         onApplyClick={handleApplyClick}
                         onStatusChange={handleStatusChange}
@@ -1185,6 +1422,7 @@ export default function App() {
                       key={job.id}
                       job={job}
                       index={idx}
+                      userSkills={userSkills}
                       tracker={tracker}
                       onApplyClick={handleApplyClick}
                       onStatusChange={handleStatusChange}
@@ -1220,6 +1458,7 @@ export default function App() {
           <JobDetailDrawer
             job={selectedJob}
             tracker={selectedJob ? applications[selectedJob.id] : null}
+            userSkills={userSkills}
             onClose={() => setSelectedJobId(null)}
             onApplyClick={handleApplyClick}
             onStatusChange={handleStatusChange}

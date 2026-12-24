@@ -4,6 +4,7 @@ import { ExternalLink, MapPin, Calendar, StickyNote, AlertCircle, Check, Link2, 
 import { JOB_STATUSES } from '../services/storage';
 import { formatShortDate } from '../utils/time';
 import { formatPostedDate } from '../utils/formatPostedDate';
+import { matchJobSkills } from '../utils/skillMatch';
 import CompanyAvatar from './CompanyAvatar';
 
 const TRACK_COLORS = {
@@ -64,6 +65,7 @@ export default function JobCard({
   job,
   tracker,
   index = 0,
+  userSkills = [],
   onApplyClick,
   onStatusChange,
   onNotesChange,
@@ -86,6 +88,7 @@ export default function JobCard({
     !(isInternship && job.fresher_signal === 'Internship');
   const signalStyle = FRESHER_SIGNAL_STYLES[job.fresher_signal];
   const postedInfo = formatPostedDate(job.posted_at);
+  const skillMatch = matchJobSkills(job, userSkills);
 
   function handleCopyLink() {
     if (navigator.clipboard && job.apply_url) {
@@ -199,6 +202,18 @@ export default function JobCard({
                 >
                   <Calendar className="h-3 w-3" strokeWidth={1.75} />
                   {postedInfo.label}
+                </span>
+              )}
+              {userSkills.length > 0 && skillMatch.total > 0 && skillMatch.matched.length > 0 && (
+                <span
+                  title={`Matched: ${skillMatch.matched.join(', ')}${skillMatch.missing.length ? ` | Missing: ${skillMatch.missing.join(', ')}` : ''}`}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-semibold tabular-nums ${
+                    skillMatch.scorePct >= 60
+                      ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-400/20 dark:text-emerald-200'
+                      : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-400/15 dark:text-indigo-200'
+                  }`}
+                >
+                  {skillMatch.matched.length}/{skillMatch.total} match
                 </span>
               )}
             </div>
