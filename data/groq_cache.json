@@ -1,0 +1,276 @@
+{
+  "ashby_atlan_dbb8cec5-f9b8-46af-bbbe-9638c5646638": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "ashby_bureau_a0a110d0-efce-4058-908a-f02b3e24f8a9": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Sales",
+      "Customer Support",
+      "Risk Management",
+      "Compliance",
+      "Fraud Prevention",
+      "Identity Management"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "ashby_headout_12182874-e512-405c-8851-13931a5b4c69": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Data Analytics",
+      "Dashboarding",
+      "Reporting",
+      "Growth Analytics",
+      "Marketing Analytics",
+      "Product Analytics"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "ashby_headout_575a9f45-486b-4368-a69c-aab596733817": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Software Testing",
+      "Automation",
+      "QA",
+      "Test Cases",
+      "Selenium",
+      "Python",
+      "JavaScript"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "ashby_plane_0076054c-1df5-4f73-88b0-2af635e20f51": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "DevOps",
+      "CI/CD",
+      "Kubernetes",
+      "Docker",
+      "Cloud",
+      "Automation",
+      "Scripting"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "ashby_openai_bf036b23-cd23-46d0-a02f-4b1483f4698a": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "engineering",
+      "product",
+      "security",
+      "transformation",
+      "deployment"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "ashby_snowflake_86da04ed-74b3-4cde-aa86-98cb580f63a6": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "cloud",
+      "support",
+      "AI",
+      "problem solving",
+      "curiosity"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_chargepoint_8959757002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "technical support",
+      "engineering"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_chargepoint_8924808002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "training",
+      "content development",
+      "education",
+      "communication"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_launchdarkly_8237456003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "recruiting",
+      "coordination",
+      "talent acquisition",
+      "interview scheduling",
+      "candidate communication"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_flexport_8484649": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "logistics",
+      "supply chain",
+      "ocean freight",
+      "operations",
+      "data analysis",
+      "communication"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_glean_4755669005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "accounting",
+      "finance",
+      "bookkeeping",
+      "Excel",
+      "financial reporting"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_razorpay_4759115005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "financial analysis",
+      "data analysis",
+      "Excel",
+      "SQL",
+      "financial modeling"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_razorpay_4764692005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "risk analysis",
+      "compliance",
+      "data analysis",
+      "Excel",
+      "SQL"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_gitlab_8940982002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "software development",
+      "Python",
+      "Java",
+      "AI",
+      "ML",
+      "Git",
+      "DevOps",
+      "CI/CD",
+      "GitLab"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_gitlab_8970804002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Quality Assurance",
+      "Testing",
+      "Automation",
+      "Selenium",
+      "Git",
+      "CI/CD",
+      "DevSecOps",
+      "Bug Tracking",
+      "Regression Testing"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_gitlab_8956660002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Recruiting",
+      "Talent Acquisition",
+      "Sourcing",
+      "ATS",
+      "Candidate Screening",
+      "Interview Coordination",
+      "R&D",
+      "APJ",
+      "Communication",
+      "Stakeholder Management"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_gitlab_8916232002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Software Engineering",
+      "Release Engineering",
+      "CI/CD",
+      "Git",
+      "Scripting",
+      "Linux",
+      "Automation",
+      "DevOps",
+      "GitLab",
+      "Testing",
+      "Debugging"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_gitlab_8887401002": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Account Management",
+      "Sales",
+      "Enterprise Sales",
+      "Client Relationship",
+      "Negotiation",
+      "Revenue Growth",
+      "Strategic Planning",
+      "Communication"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  },
+  "greenhouse_databricks_8878948002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "Machine Learning",
+      "Large Language Models",
+      "Python",
+      "PyTorch",
+      "TensorFlow",
+      "Data Pipelines",
+      "ML Ops",
+      "Databricks",
+      "Spark",
+      "Cloud",
+      "Model Deployment",
+      "Performance Tuning"
+    ],
+    "checked_at": "2026-12-24T09:34:40Z"
+  }
+}
