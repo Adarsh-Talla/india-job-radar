@@ -24,7 +24,41 @@ PUBLIC_DATA_DIR = ROOT_DIR / "public" / "data"
 JOBS_FILE = PUBLIC_DATA_DIR / "jobs.json"
 META_FILE = PUBLIC_DATA_DIR / "scrape_meta.json"
 
-MAX_ALERTS = 12
+ALERT_CONFIG = {
+    # Exact or partial match against job["track"] (empty list = all tracks)
+    "preferred_tracks": [
+        "Product",
+        "Analytics",
+        "Data",
+        "Finance",
+        "Program",
+        "Strategy",
+        "AI",
+    ],
+    # Case-insensitive substring match against job["location"] (empty list = all cities)
+    "preferred_cities": [
+        "Hyderabad",
+        "Bengaluru",
+        "Bangalore",
+        "Pune",
+        "Mumbai",
+        "Delhi",
+        "NCR",
+        "Gurugram",
+        "Gurgaon",
+        "Noida",
+        "Remote",
+        "India",  # catches "Pan India" / "India (Remote)"
+    ],
+    # Allowed values: "Internship", "Full-Time" (empty list = both)
+    "preferred_role_types": ["Internship", "Full-Time"],
+    # Always allow high-signal campus / 2027 fresher postings even if city is unspecified
+    "always_include_campus": True,
+    # Max jobs per Telegram message to prevent spam
+    "max_jobs_per_alert": 12,
+}
+
+MAX_ALERTS = ALERT_CONFIG["max_jobs_per_alert"]
 HIGH_SIGNALS = {"Internship", "Campus / 2027", "Trainee / GET", "Entry-Level"}
 SSL_CONTEXT = ssl.create_default_context()
 
@@ -48,12 +82,38 @@ def post_json(url: str, payload: dict[str, Any], timeout: int = 12) -> int:
         return resp.getcode()
 
 
+def matches_alert_config(job: dict[str, Any]) -> bool:
+    """Filter a job against top-level ALERT_CONFIG preferences (empty list = allow all)."""
+    role_type = (job.get("role_type") or "Full-Time").strip()
+    pref_roles = [r.strip().lower() for r in ALERT_CONFIG.get("preferred_role_types", []) if r.strip()]
+    if pref_roles and role_type.lower() not in pref_roles:
+        return False
+
+    track = (job.get("track") or "").lower()
+    pref_tracks = [t.strip().lower() for t in ALERT_CONFIG.get("preferred_tracks", []) if t.strip()]
+    if pref_tracks and not any(pt in track for pt in pref_tracks):
+        return False
+
+    signal_lower = (job.get("fresher_signal") or "").lower()
+    is_campus = "campus" in signal_lower or "2027" in signal_lower or "2026" in signal_lower
+    if is_campus and ALERT_CONFIG.get("always_include_campus", True):
+        return True
+
+    location = (job.get("location") or "").lower()
+    pref_cities = [c.strip().lower() for c in ALERT_CONFIG.get("preferred_cities", []) if c.strip()]
+    if pref_cities and not any(pc in location for pc in pref_cities):
+        return False
+
+    return True
+
+
 def select_new_high_signal_jobs(
     jobs: list[dict[str, Any]],
     last_alerted_at: str,
     last_run_at: str,
 ) -> list[dict[str, Any]]:
     cutoff = last_alerted_at or last_run_at
+    limit = int(ALERT_CONFIG.get("max_jobs_per_alert", MAX_ALERTS))
     selected: list[dict[str, Any]] = []
     for job in jobs:
         if not job.get("is_active"):
@@ -72,10 +132,10 @@ def select_new_high_signal_jobs(
             or job.get("fresher_signal") in HIGH_SIGNALS
             or job.get("experience_level") == "Fresher (0-1 yr)"
         )
-        if is_high:
+        if is_high and matches_alert_config(job):
             selected.append(job)
 
-    return selected[:MAX_ALERTS]
+    return selected[:limit]
 
 
 def send_discord(webhook_url: str, jobs: list[dict[str, Any]]) -> None:
