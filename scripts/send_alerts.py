@@ -10,6 +10,7 @@ Reads optional secrets strictly from os.environ:
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import os
@@ -56,6 +57,12 @@ ALERT_CONFIG = {
     "always_include_campus": True,
     # Max jobs per Telegram message to prevent spam
     "max_jobs_per_alert": 12,
+    # Case-insensitive substrings in job title to skip from alerts
+    "exclude_keywords": [
+        "ca industrial trainee",
+        "chartered accountant",
+        "articleship",
+    ],
 }
 
 MAX_ALERTS = ALERT_CONFIG["max_jobs_per_alert"]
@@ -82,8 +89,34 @@ def post_json(url: str, payload: dict[str, Any], timeout: int = 12) -> int:
         return resp.getcode()
 
 
+def format_location(loc: str | None) -> str:
+    """Shorten repetitive or overly long multi-country location strings for alerts."""
+    raw = (loc or "").strip()
+    if not raw:
+        return "India"
+
+    parts = [p.strip() for p in raw.split(",") if p.strip()]
+    deduped: list[str] = []
+    for part in parts:
+        if not deduped or part.lower() != deduped[-1].lower():
+            deduped.append(part)
+
+    if len(deduped) > 3:
+        joined = ", ".join(deduped)
+        if "india" in joined.lower():
+            return "India (Multi-Region / Remote)"
+        return joined if len(joined) <= 45 else joined[:42].rstrip() + "..."
+
+    return ", ".join(deduped)
+
+
 def matches_alert_config(job: dict[str, Any]) -> bool:
     """Filter a job against top-level ALERT_CONFIG preferences (empty list = allow all)."""
+    title_lower = (job.get("title") or "").lower()
+    exclude_kws = [kw.strip().lower() for kw in ALERT_CONFIG.get("exclude_keywords", []) if kw.strip()]
+    if exclude_kws and any(kw in title_lower for kw in exclude_kws):
+        return False
+
     role_type = (job.get("role_type") or "Full-Time").strip()
     pref_roles = [r.strip().lower() for r in ALERT_CONFIG.get("preferred_role_types", []) if r.strip()]
     if pref_roles and role_type.lower() not in pref_roles:
@@ -107,6 +140,14 @@ def matches_alert_config(job: dict[str, Any]) -> bool:
     return True
 
 
+def is_high_signal(job: dict[str, Any]) -> bool:
+    return (
+        job.get("role_type") == "Internship"
+        or job.get("fresher_signal") in HIGH_SIGNALS
+        or job.get("experience_level") == "Fresher (0-1 yr)"
+    )
+
+
 def select_new_high_signal_jobs(
     jobs: list[dict[str, Any]],
     last_alerted_at: str,
@@ -127,12 +168,7 @@ def select_new_high_signal_jobs(
             if cutoff and first_seen != cutoff:
                 continue
 
-        is_high = (
-            job.get("role_type") == "Internship"
-            or job.get("fresher_signal") in HIGH_SIGNALS
-            or job.get("experience_level") == "Fresher (0-1 yr)"
-        )
-        if is_high and matches_alert_config(job):
+        if is_high_signal(job) and matches_alert_config(job):
             selected.append(job)
 
     return selected[:limit]
@@ -142,7 +178,7 @@ def send_discord(webhook_url: str, jobs: list[dict[str, Any]]) -> None:
     lines = []
     for j in jobs:
         badge = "Intern" if j.get("role_type") == "Internship" else (j.get("fresher_signal") or "Fresher")
-        loc = j.get("location") or "India"
+        loc = format_location(j.get("location"))
         url = j.get("apply_url") or ""
         lines.append(f"• **[{badge}]** **{j.get('company')}** — [{j.get('title')}]({url}) *({loc})*")
 
@@ -165,19 +201,24 @@ def send_discord(webhook_url: str, jobs: list[dict[str, Any]]) -> None:
     print(f"Discord alert sent (HTTP {code}) for {len(jobs)} jobs.")
 
 
-def send_telegram(bot_token: str, chat_id: str, jobs: list[dict[str, Any]]) -> None:
+def format_telegram_message(jobs: list[dict[str, Any]]) -> str:
     lines = [f"<b>{len(jobs)} New Fresher / Internship Roles in India</b>", ""]
     for j in jobs:
         badge = html.escape("Intern" if j.get("role_type") == "Internship" else (j.get("fresher_signal") or "Fresher"))
         company = html.escape(str(j.get("company") or ""))
         title = html.escape(str(j.get("title") or ""))
-        loc = html.escape(str(j.get("location") or "India"))
+        loc = html.escape(format_location(j.get("location")))
         url = html.escape(str(j.get("apply_url") or ""), quote=True)
         lines.append(f"• <b>[{badge}] {company}</b> — <a href=\"{url}\">{title}</a> (<i>{loc}</i>)")
 
     text = "\n".join(lines)
     if len(text) > 3950:
         text = text[:3940].rsplit("\n", 1)[0]
+    return text
+
+
+def send_telegram(bot_token: str, chat_id: str, jobs: list[dict[str, Any]]) -> None:
+    text = format_telegram_message(jobs)
 
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     payload = {
@@ -190,7 +231,48 @@ def send_telegram(bot_token: str, chat_id: str, jobs: list[dict[str, Any]]) -> N
     print(f"Telegram alert sent (HTTP {code}) for {len(jobs)} jobs.")
 
 
+def run_dry_run(jobs: list[dict[str, Any]]) -> None:
+    active_jobs = [j for j in jobs if j.get("is_active")]
+    high_signal_jobs = [j for j in active_jobs if is_high_signal(j)]
+    passed = [j for j in high_signal_jobs if matches_alert_config(j)]
+    filtered_out = len(high_signal_jobs) - len(passed)
+    limit = int(ALERT_CONFIG.get("max_jobs_per_alert", MAX_ALERTS))
+    preview = passed[:limit]
+
+    print("=== DRY RUN: ALERT PREVIEW ===")
+    print(f"Total active jobs evaluated: {len(active_jobs)}")
+    print(f"High-signal candidates: {len(high_signal_jobs)}")
+    print(f"Passed ALERT_CONFIG: {len(passed)}")
+    print(f"Filtered out by ALERT_CONFIG: {filtered_out}")
+    print(f"Preview capped at max_jobs_per_alert={limit}: {len(preview)}")
+    print()
+
+    if not preview:
+        print("No jobs matched ALERT_CONFIG.")
+        return
+
+    print("--- Exact Telegram Message Preview (HTML) ---")
+    print(format_telegram_message(preview))
+    print("--- End Preview ---")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Send or preview India Job Radar alerts.")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview matching alerts from public/data/jobs.json without sending webhooks or updating scrape_meta.json.",
+    )
+    args = parser.parse_args()
+
+    if args.dry_run:
+        if not JOBS_FILE.exists():
+            print("Missing public/data/jobs.json; cannot run dry-run.")
+            return
+        jobs: list[dict[str, Any]] = json.loads(JOBS_FILE.read_text(encoding="utf-8"))
+        run_dry_run(jobs)
+        return
+
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     tg_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -204,7 +286,7 @@ def main() -> None:
         print("Missing jobs.json or scrape_meta.json; skipping alerts.")
         return
 
-    jobs: list[dict[str, Any]] = json.loads(JOBS_FILE.read_text(encoding="utf-8"))
+    jobs = json.loads(JOBS_FILE.read_text(encoding="utf-8"))
     meta: dict[str, Any] = json.loads(META_FILE.read_text(encoding="utf-8"))
 
     last_alerted_at = meta.get("last_alerted_at") or ""
