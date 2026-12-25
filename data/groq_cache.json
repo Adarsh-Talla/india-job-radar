@@ -1150,5 +1150,264 @@
       "Materials"
     ],
     "checked_at": "2026-12-25T13:00:26Z"
+  },
+  "workday_3m-india_Supplier-Asset-Program-Specialist_R01173702-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_Category-Development-Marketer_R01164172": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_Field-KA-Sales_R01164173": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_Sales-Analyst_R01164365": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_SIBG-Commercialization-Leader_R01167643": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_Quality-Engineer_R01168115": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Quality Engineering",
+      "Process Improvement"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_Process-Engineer_R01168516": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Process Engineering",
+      "Process Optimization"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_ESC-Project-Leader_R01172630": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Process Excellence",
+      "Continuous Improvement"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_3m-india_Activation-Marketer--Commercial-Branding_R01174075": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Activation Marketing",
+      "Branding",
+      "Digital Marketing"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Learning---Development-Trainer--Soft-Skill-_R205265-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Learning & Development",
+      "Soft Skills Training",
+      "Facilitation"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Survey-Review-Advisor_R198819": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "cargo survey",
+      "quality assurance",
+      "claims assessment",
+      "liability determination",
+      "recovery",
+      "loss prevention",
+      "gap analysis",
+      "surveyor engagement"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Incident-Advisor---Marine-and-Landside_R204980": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "incident management",
+      "maritime casualties",
+      "strategic support",
+      "operational support"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_MCL-FinOps-Specialist_R208002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "order management",
+      "customer onboarding",
+      "data validation",
+      "system updates",
+      "case management",
+      "contract management"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_CCL-Operations-Specialist_R207944": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer experience",
+      "customer channel management",
+      "case management",
+      "customer onboarding",
+      "relationship management",
+      "contract management",
+      "dispute management",
+      "administrative support"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Tender-Process-Expert_R206436": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "tender process",
+      "contract",
+      "logistics",
+      "innovation",
+      "transformation",
+      "efficiency",
+      "sustainability",
+      "excellence"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Ocean-Dispute-Resolution-Specialist_R207932": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "process management",
+      "dispute resolution",
+      "knowledge sharing",
+      "best practices",
+      "waste elimination",
+      "service delivery",
+      "on the job training"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Analyst--PTP_R205632": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "accounting operations",
+      "financial transactions",
+      "regulatory compliance",
+      "cost accounting",
+      "budget accounting",
+      "variance analysis"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Process-Expert_R200774-1": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "process improvement",
+      "innovation",
+      "transformation",
+      "efficiency",
+      "sustainability",
+      "collaboration",
+      "continuous learning"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Talent-Acquisition-Specialist_R207018": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "workforce staffing",
+      "recruiting",
+      "employer branding",
+      "talent sourcing",
+      "job advertising",
+      "applicant evaluation",
+      "screening",
+      "interviewing",
+      "offer generation",
+      "contract generation",
+      "executive search",
+      "onboarding"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Associate-Cost-controller_R206330": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "cost control",
+      "financial analysis",
+      "budget monitoring",
+      "efficiency",
+      "sustainability",
+      "collaboration",
+      "continuous learning"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Ocean-Customer-Experience-Specialist_R205932": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer experience"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Associate-Cost-controller_R205761": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "cost control"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Documentation-Specialist_R207448": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "documentation"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Specialist_R202355": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "workday_a-p-moller-maersk_Ocean-Disputes-Specialist_R207330": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "dispute resolution"
+    ],
+    "checked_at": "2026-12-25T17:34:21Z"
   }
 }
