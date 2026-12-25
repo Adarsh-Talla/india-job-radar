@@ -1,10 +1,10 @@
 {
-  "last_run_at": "2026-12-25T03:00:27Z",
+  "last_run_at": "2026-12-25T13:00:26Z",
   "companies_succeeded": 160,
   "companies_failed": 0,
-  "total_active_jobs": 268,
-  "total_archived_jobs": 286,
-  "last_alerted_at": "2026-12-25T03:00:27Z",
+  "total_active_jobs": 271,
+  "total_archived_jobs": 297,
+  "last_alerted_at": "2026-12-25T13:00:26Z",
   "company_health": {
     "Atlan": {
       "consecutive_404": 0,
@@ -14,43 +14,43 @@
     },
     "Linear": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Dovetail": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Navi": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Drata": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Miro": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Bounce": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Amplitude": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -62,37 +62,37 @@
     },
     "ClickUp": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "SigNoz": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Hopper": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "PostHog": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Kong": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Scaler": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -104,49 +104,49 @@
     },
     "GetYourGuide": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Notion": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "ElevenLabs": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Snyk": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Thoughtworks": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Webflow": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Vanta": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Zapier": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -158,73 +158,73 @@
     },
     "Supabase": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Tekion": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Algolia": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "BlueStone": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Airtable": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Adyen": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Perplexity": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Buildkite": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Xero": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Plaid": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "CircleCI": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Ramp": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -236,127 +236,127 @@
     },
     "Contentful": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Asana": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Carta": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Discord": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Druva": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Chime": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Box": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Duolingo": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Brex": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Affirm": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Dropbox": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Airbnb": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "FourKites": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Coinbase": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Groww": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Glance": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "HackerRank": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Figma": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Grafana Labs": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "InMobi": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Instacart": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -374,31 +374,31 @@
     },
     "Mercury": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Mixpanel": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "observe.ai": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Lyft": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Intercom": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -410,7 +410,7 @@
     },
     "Project44": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -422,13 +422,13 @@
     },
     "Porter": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Agoda": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -440,7 +440,7 @@
     },
     "Pinterest": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -458,13 +458,13 @@
     },
     "Datadog": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Slice": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -476,13 +476,13 @@
     },
     "Robinhood": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Reddit": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -494,7 +494,7 @@
     },
     "Scale AI": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -506,25 +506,25 @@
     },
     "TripAdvisor": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Typeform": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Tower Research Capital": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Turing": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -548,13 +548,13 @@
     },
     "Zolo": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Vercel": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -572,7 +572,7 @@
     },
     "Zeta Global": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -584,49 +584,49 @@
     },
     "Braze": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Samsara": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "LinkedIn": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Toast": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Oliver Wyman": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Hevo": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Toast India": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Codility": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -638,7 +638,7 @@
     },
     "Mindtickle": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -650,25 +650,25 @@
     },
     "Deel": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Confluent": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Cvent": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Pocket FM": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -680,13 +680,13 @@
     },
     "Accenture": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Everstage": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -698,25 +698,25 @@
     },
     "Nutanix": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "WiseTech Global": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Multiplier": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Harness": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -728,31 +728,31 @@
     },
     "Rapido": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Freshworks": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Canva": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Gap Inc. India": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Grab": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -764,7 +764,7 @@
     },
     "MoEngage": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -776,25 +776,25 @@
     },
     "NielsenIQ": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Make (Integromat)": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Zendesk": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Saint-Gobain India": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -806,13 +806,13 @@
     },
     "ServiceNow": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Roland Berger": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -824,7 +824,7 @@
     },
     "Bosch India": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 3,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -836,7 +836,7 @@
     },
     "Wise": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -854,13 +854,13 @@
     },
     "Coupa": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 4,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Zeta": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 3,
+      "consecutive_zero_jobs": 4,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -896,7 +896,7 @@
     },
     "Blackstone": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 3,
+      "consecutive_zero_jobs": 4,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -908,7 +908,7 @@
     },
     "Kantar": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 3,
+      "consecutive_zero_jobs": 4,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -932,7 +932,7 @@
     },
     "PwC India": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 3,
+      "consecutive_zero_jobs": 4,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -956,7 +956,7 @@
     },
     "Wellington Management": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 3,
+      "consecutive_zero_jobs": 4,
       "suspect_dead": false,
       "last_status": "OK"
     },
