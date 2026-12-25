@@ -574,5 +574,309 @@
       "Problem Solving"
     ],
     "checked_at": "2026-12-24T13:00:30Z"
+  },
+  "greenhouse_zscaler_5271559007": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Python",
+      "Cloud Infrastructure",
+      "Operations",
+      "SRE",
+      "DevOps",
+      "Security",
+      "Zero Trust"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "greenhouse_zscaler_5266827007": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Threat Research",
+      "Security Operations",
+      "Exposure Management",
+      "Zero Trust"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "lever_meesho_50cc1796-0481-4067-a569-239298e67907": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Control Tower",
+      "Supply Chain Management",
+      "Grocery",
+      "Distribution",
+      "Logistics",
+      "Data Analytics"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "lever_meesho_3ee032da-ddff-4eb3-8bf6-14818b935920": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "HR Business Partner",
+      "Human Resources",
+      "People Strategy",
+      "Talent Management",
+      "DICE"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_sutherland-global_744000168917450": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Technical Support",
+      "TSS",
+      "Artificial Intelligence",
+      "Automation",
+      "Cloud Engineering",
+      "Advanced Analytics",
+      "Digital Engineering"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_sutherland-global_744000167089189": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "DataStage",
+      "AI",
+      "Automation",
+      "Cloud Engineering",
+      "Advanced Analytics"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888849": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Service",
+      "Sales",
+      "Communication",
+      "Teamwork",
+      "Fashion Knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888610": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Service",
+      "Sales",
+      "Communication",
+      "Teamwork",
+      "Fashion Knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888723": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Service",
+      "Sales",
+      "Communication",
+      "Teamwork",
+      "Fashion Knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888718": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Service",
+      "Sales",
+      "Communication",
+      "Teamwork",
+      "Fashion Knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888075": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "fashion",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168887850": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "fashion",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888155": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "fashion",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888528": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "fashion",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888469": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "fashion",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888389": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "retail",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168887663": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "retail",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888189": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "retail",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168887527": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "retail",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168887802": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "retail",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168888039": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "communication",
+      "teamwork",
+      "product knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168886241": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "communication",
+      "teamwork",
+      "product knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168887939": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "communication",
+      "teamwork",
+      "product knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168886661": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "communication",
+      "teamwork",
+      "product knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
+  },
+  "smartrecruiters_h-m-india_744000168887379": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer service",
+      "sales",
+      "communication",
+      "teamwork",
+      "product knowledge"
+    ],
+    "checked_at": "2026-12-25T03:00:27Z"
   }
 }
