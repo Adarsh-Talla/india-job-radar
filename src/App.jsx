@@ -54,7 +54,7 @@ import {
 } from './utils/time';
 import { symbiote } from './utils/symbiote';
 
-const REMOTE_FEED_SOURCES = new Set(['remotive', 'jobicy', 'weworkremotely']);
+const REMOTE_FEED_SOURCES = new Set(['startupjobs', 'meetfrank', 'remotive', 'jobicy', 'weworkremotely', 'himalayas', 'remoteok', 'workingnomads']);
 
 function getJobRoleType(job) {
   if (job?.role_type === 'Internship' || job?.role_type === 'Full-Time') {

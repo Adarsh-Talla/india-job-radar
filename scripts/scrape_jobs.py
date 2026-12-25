@@ -166,16 +166,22 @@ SENIOR_URL_RE = re.compile(
 )
 
 REMOTE_FEED_SOURCES = {
+    "startupjobs",
+    "meetfrank",
+}
+
+REMOVED_SOURCES = {
+    "himalayas",
     "remotive",
     "jobicy",
     "weworkremotely",
-    "startupjobs",
-    "himalayas",
-    "meetfrank",
     "themuse",
     "remoteok",
     "workingnomads",
     "jooble",
+    "pinpoint",
+    "recruitee",
+    "adzuna",
 }
 
 TRACK_RULES: list[tuple[str, list[str]]] = [
@@ -1213,121 +1219,6 @@ def fetch_workday(
     return results
 
 
-def fetch_workable(company: dict[str, Any]) -> list[dict[str, Any]]:
-    slug = company["slug"]
-    url = f"https://apply.workable.com/api/v1/widget/accounts/{slug}"
-    _, data = http_json(url)
-    jobs = data.get("jobs", []) if isinstance(data, dict) else []
-    results = []
-    for j in jobs:
-        loc_obj = j.get("location") or {}
-        parts = [loc_obj.get("city") or "", loc_obj.get("country") or ""]
-        loc = ", ".join(p for p in parts if p)
-        if loc_obj.get("telecommuting") or j.get("telecommuting"):
-            loc = f"{loc} (Remote)".strip()
-        shortcode = str(j.get("shortcode") or "")
-        apply_url = j.get("url") or (f"https://apply.workable.com/{slug}/j/{shortcode}/" if shortcode else "")
-        results.append(
-            {
-                "raw_id": shortcode or slugify(j.get("title") or ""),
-                "title": j.get("title") or "",
-                "location": loc,
-                "apply_url": apply_url,
-                "jd_text": j.get("department") or "",
-                "employment_type": j.get("employment_type") or "",
-                "posted_at": j.get("published_on") or j.get("created_at"),
-            }
-        )
-    return results
-
-
-def fetch_recruitee(company: dict[str, Any]) -> list[dict[str, Any]]:
-    slug = company["slug"]
-    url = f"https://{slug}.recruitee.com/api/offers/"
-    _, data = http_json(url)
-    offers = data.get("offers", []) if isinstance(data, dict) else []
-    results = []
-    for j in offers:
-        loc = j.get("location") or ", ".join(p for p in (j.get("city"), j.get("country")) if p)
-        if j.get("remote") and "remote" not in loc.lower():
-            loc = f"{loc} (Remote)".strip()
-        results.append(
-            {
-                "raw_id": str(j.get("id") or ""),
-                "title": j.get("title") or "",
-                "location": loc,
-                "apply_url": j.get("careers_url") or "",
-                "jd_text": (
-                    (j.get("department") or "")
-                    + " "
-                    + strip_html(j.get("description") or "")
-                    + " "
-                    + strip_html(j.get("requirements") or "")
-                ).strip(),
-                "employment_type": j.get("employment_type_code") or "",
-                "posted_at": j.get("published_at") or j.get("created_at"),
-            }
-        )
-    return results
-
-
-def fetch_breezy(company: dict[str, Any]) -> list[dict[str, Any]]:
-    slug = company["slug"]
-    url = f"https://{slug}.breezy.hr/json"
-    _, data = http_json(url)
-    positions = data if isinstance(data, list) else []
-    results = []
-    for j in positions:
-        loc_obj = j.get("location") or {}
-        loc = loc_obj.get("name") or ""
-        if not loc:
-            country = (loc_obj.get("country") or {}).get("name") or ""
-            city = loc_obj.get("city") or ""
-            loc = ", ".join(p for p in (city, country) if p)
-        if loc_obj.get("is_remote") and "remote" not in loc.lower():
-            loc = f"{loc} (Remote)".strip()
-        breezy_type = j.get("type")
-        emp_type = breezy_type.get("name") if isinstance(breezy_type, dict) else (breezy_type or "")
-        results.append(
-            {
-                "raw_id": str(j.get("id") or ""),
-                "title": j.get("name") or "",
-                "location": loc,
-                "apply_url": j.get("url") or "",
-                "jd_text": (j.get("department") or "") + " " + (j.get("experience", {}).get("name") if isinstance(j.get("experience"), dict) else ""),
-                "employment_type": str(emp_type or ""),
-                "posted_at": j.get("creation_date") or j.get("published_date"),
-            }
-        )
-    return results
-
-
-def fetch_pinpoint(company: dict[str, Any]) -> list[dict[str, Any]]:
-    slug = company["slug"]
-    url = f"https://{slug}.pinpointhq.com/postings.json"
-    _, data = http_json(url)
-    postings = data.get("data", []) if isinstance(data, dict) else []
-    results = []
-    for j in postings:
-        loc_obj = j.get("location") or {}
-        loc = loc_obj.get("name") or ""
-        wtype = (j.get("workplace_type") or "").lower()
-        if wtype == "remote" and "remote" not in loc.lower():
-            loc = f"{loc} (Remote)".strip()
-        results.append(
-            {
-                "raw_id": str(j.get("id") or ""),
-                "title": j.get("title") or "",
-                "location": loc,
-                "apply_url": j.get("url") or "",
-                "jd_text": strip_html(j.get("description") or ""),
-                "employment_type": j.get("employment_type") or "",
-                "posted_at": j.get("created_at") or j.get("updated_at") or j.get("published_at"),
-            }
-        )
-    return results
-
-
 def fetch_eightfold(
     company: dict[str, Any],
     existing_by_id: dict[str, dict[str, Any]] | None = None,
@@ -1423,98 +1314,13 @@ def fetch_eightfold(
     return results
 
 
-def fetch_ultipro(company: dict[str, Any]) -> list[dict[str, Any]]:
-    host = (company.get("host") or "recruiting.ultipro.com").strip().rstrip("/")
-    tenant = company["tenant"].strip()
-    board_id = company["board_id"].strip()
-    url = f"https://{host}/{tenant}/JobBoard/{board_id}/JobBoardView/LoadSearchResults"
-    headers = {"Content-Type": "application/json", "Accept": "application/json"}
-
-    results: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
-    for skip in range(0, 200, 50):
-        if skip > 0:
-            time.sleep(0.25)
-        payload = {
-            "opportunitySearch": {
-                "Top": 50,
-                "Skip": skip,
-                "QueryString": "",
-                "OrderBy": [{"Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": False}],
-                "Filters": [],
-            },
-            "matchCriteria": {},
-        }
-        _, data = http_json(url, method="POST", payload=payload, extra_headers=headers)
-        opportunities = (data or {}).get("opportunities") or [] if isinstance(data, dict) else []
-        total = (data or {}).get("totalCount") or 0
-        if not opportunities:
-            break
-
-        for j in opportunities:
-            opp_id = str(j.get("Id") or j.get("Code") or "")
-            if not opp_id or opp_id in seen_ids:
-                continue
-            seen_ids.add(opp_id)
-
-            title = (j.get("Title") or "").strip()
-            loc_parts: list[str] = []
-            is_remote = False
-            for loc_obj in (j.get("Locations") or []):
-                if not isinstance(loc_obj, dict):
-                    continue
-                if loc_obj.get("IsRemote"):
-                    is_remote = True
-                addr = loc_obj.get("Address") or {}
-                city = addr.get("City") or loc_obj.get("LocalizedName") or ""
-                state = (addr.get("State") or {}).get("Name") if isinstance(addr.get("State"), dict) else (addr.get("State") or "")
-                country = (addr.get("Country") or {}).get("Name") if isinstance(addr.get("Country"), dict) else (addr.get("Country") or "")
-                piece = ", ".join(p for p in (city, state, country) if p)
-                if piece and piece not in loc_parts:
-                    loc_parts.append(piece)
-            loc = "; ".join(loc_parts)
-            if is_remote and "remote" not in loc.lower():
-                loc = f"{loc} (Remote)".strip()
-
-            emp_type = ""
-            if j.get("FullTime") is True:
-                emp_type = "Full-Time"
-            elif j.get("FullTime") is False:
-                emp_type = "Part-Time"
-            category = j.get("JobCategoryName") or ""
-            brief = strip_html(j.get("BriefDescription") or "")
-            jd_text = f"{category} {brief}".strip()
-            apply_url = f"https://{host}/{tenant}/JobBoard/{board_id}/OpportunityDetail?opportunityId={opp_id}"
-
-            results.append(
-                {
-                    "raw_id": opp_id,
-                    "title": title,
-                    "location": loc,
-                    "apply_url": apply_url,
-                    "jd_text": jd_text,
-                    "employment_type": emp_type,
-                    "posted_at": j.get("PostedDate"),
-                }
-            )
-
-        if len(opportunities) < 50 or (total and skip + 50 >= total):
-            break
-    return results
-
-
 FETCHERS = {
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
     "ashby": fetch_ashby,
     "smartrecruiters": fetch_smartrecruiters,
     "workday": fetch_workday,
-    "workable": fetch_workable,
-    "recruitee": fetch_recruitee,
-    "breezy": fetch_breezy,
-    "pinpoint": fetch_pinpoint,
     "eightfold": fetch_eightfold,
-    "ultipro": fetch_ultipro,
 }
 
 
@@ -1857,96 +1663,23 @@ def normalize_remote_feed_job(
     return job_obj
 
 
-def fetch_remotive_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dict[str, Any]]:
-    matched: list[dict[str, Any]] = []
-    try:
-        _, data = http_json("https://remotive.com/api/remote-jobs")
-        for item in (data or {}).get("jobs", []):
-            job = normalize_remote_feed_job(
-                "remotive",
-                str(item.get("id") or ""),
-                (item.get("company_name") or "Remote Company").strip(),
-                item.get("title") or "",
-                item.get("candidate_required_location") or "Worldwide",
-                item.get("url") or "",
-                strip_html(item.get("description") or ""),
-                item.get("publication_date") or "",
-                run_ts,
-                audit,
-                str(item.get("job_type") or ""),
-            )
-            if job:
-                matched.append(job)
-        print(f"Remotive matched {len(matched)} India/APAC/Worldwide early-career jobs.")
-    except Exception as exc:
-        print(f"[WARN] Remotive feed failed: {exc}")
-    return matched
-
-
-def fetch_jobicy_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dict[str, Any]]:
-    matched: list[dict[str, Any]] = []
-    try:
-        _, data = http_json("https://jobicy.com/api/v2/remote-jobs?count=50")
-        for item in (data or {}).get("jobs", []):
-            jtype = item.get("jobType")
-            emp_type = ", ".join(str(x) for x in jtype) if isinstance(jtype, list) else str(jtype or "")
-            job = normalize_remote_feed_job(
-                "jobicy",
-                str(item.get("id") or ""),
-                (item.get("companyName") or "Remote Company").strip(),
-                item.get("jobTitle") or "",
-                item.get("jobGeo") or "Worldwide",
-                item.get("url") or "",
-                strip_html(item.get("jobDescription") or item.get("jobExcerpt") or ""),
-                item.get("pubDate") or "",
-                run_ts,
-                audit,
-                emp_type,
-            )
-            if job:
-                matched.append(job)
-        print(f"Jobicy matched {len(matched)} India/APAC/Worldwide early-career jobs.")
-    except Exception as exc:
-        print(f"[WARN] Jobicy feed failed: {exc}")
-    return matched
-
-
-def fetch_wwr_jobs(run_ts: str, audit: dict[str, int] | None = None) -> list[dict[str, Any]]:
-    matched: list[dict[str, Any]] = []
-    try:
-        xml_raw = http_text("https://weworkremotely.com/remote-jobs.rss")
-        root = ET.fromstring(xml_raw)
-        for idx, item in enumerate(root.findall("./channel/item")):
-            full_title = (item.findtext("title") or "").strip()
-            if ":" in full_title:
-                company, title = [part.strip() for part in full_title.split(":", 1)]
-            else:
-                company, title = "We Work Remotely", full_title
-            link = (item.findtext("link") or "").strip()
-            region = (item.findtext("region") or "Anywhere in the World").strip()
-            desc = strip_html(item.findtext("description") or "")
-            pub_date = (item.findtext("pubDate") or "").strip()
-            jtype = (item.findtext("type") or "").strip()
-            raw_id = link.rstrip("/").split("/")[-1] or str(idx)
-            job = normalize_remote_feed_job(
-                "weworkremotely",
-                raw_id,
-                company,
-                title,
-                region,
-                link,
-                desc,
-                pub_date,
-                run_ts,
-                audit,
-                jtype,
-            )
-            if job:
-                matched.append(job)
-        print(f"We Work Remotely matched {len(matched)} India/APAC/Worldwide early-career jobs.")
-    except Exception as exc:
-        print(f"[WARN] We Work Remotely RSS failed: {exc}")
-    return matched
+def format_startup_location(loc: Any, item: dict[str, Any]) -> str:
+    """Normalize Startup Jobs API location (dict, list, or string) into clean text."""
+    if isinstance(loc, dict):
+        parts = [loc.get("city"), loc.get("state"), loc.get("country")]
+        cleaned = [str(p).strip() for p in parts if p and str(p).strip()]
+        if cleaned:
+            return ", ".join(cleaned)
+    elif isinstance(loc, list):
+        cleaned = [format_startup_location(x, item) for x in loc if x]
+        cleaned = [c for c in cleaned if c]
+        if cleaned:
+            return " / ".join(dict.fromkeys(cleaned))
+    elif isinstance(loc, str) and loc.strip():
+        return loc.strip()
+    if item.get("workplace_type") == "remote":
+        return "Remote"
+    return "Worldwide"
 
 
 def fetch_startup_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
@@ -1982,14 +1715,15 @@ def fetch_startup_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tupl
                     raw_count += 1
                     comp_obj = item.get("company")
                     company = (comp_obj.get("name") if isinstance(comp_obj, dict) else (item.get("company_name") or comp_obj)) or "Startup"
-                    loc = item.get("location") or item.get("country") or ("Remote" if item.get("workplace_type") == "remote" else "Worldwide")
+                    raw_loc = item.get("location") or item.get("country")
+                    loc = format_startup_location(raw_loc, item)
                     emp_type = str(item.get("employment_type") or item.get("job_type") or "")
                     job = normalize_remote_feed_job(
                         "startupjobs",
                         raw_id or slugify(item.get("title") or ""),
                         str(company).strip(),
                         str(item.get("title") or ""),
-                        str(loc),
+                        loc,
                         str(link),
                         strip_html(str(item.get("description") or item.get("body") or "")),
                         str(item.get("published_at") or item.get("created_at") or ""),
@@ -2049,56 +1783,6 @@ def fetch_startup_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tupl
     return matched, raw_count
 
 
-def fetch_himalayas_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
-    """Himalayas Remote Jobs Search API (zero-key; optional HIMALAYAS_API_KEY)."""
-    matched: list[dict[str, Any]] = []
-    raw_count = 0
-    seen: set[str] = set()
-    api_key = os.environ.get("HIMALAYAS_API_KEY", "").strip()
-    headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
-    urls = [
-        "https://himalayas.app/jobs/api/search?country=IN&seniority=Entry-level&ai_training=hide&sort=recent",
-        "https://himalayas.app/jobs/api/search?country=IN&employment_type=Intern&ai_training=hide&sort=recent",
-        "https://himalayas.app/jobs/api/search?worldwide=true&seniority=Entry-level&ai_training=hide&sort=recent",
-    ]
-    for url in urls:
-        try:
-            data = api_json(url, extra_headers=headers, timeout=12)
-            for item in (data or {}).get("jobs", []):
-                if not isinstance(item, dict):
-                    continue
-                link = item.get("applicationLink") or item.get("guid") or ""
-                if not link or link in seen:
-                    continue
-                seen.add(link)
-                raw_count += 1
-                loc_res = item.get("locationRestrictions") or []
-                loc = ", ".join(str(x) for x in loc_res if x) if isinstance(loc_res, list) else str(loc_res or "")
-                if not loc:
-                    loc = "India" if "country=IN" in url else "Worldwide"
-                raw_id = slugify(str(item.get("guid") or link.rstrip("/").split("/")[-1]))
-                job = normalize_remote_feed_job(
-                    "himalayas",
-                    raw_id,
-                    str(item.get("companyName") or "Remote Company").strip(),
-                    str(item.get("title") or ""),
-                    loc,
-                    str(link),
-                    strip_html(str(item.get("description") or item.get("excerpt") or "")),
-                    item.get("pubDate") or "",
-                    run_ts,
-                    audit,
-                    str(item.get("employmentType") or ""),
-                    "Himalayas",
-                )
-                if job:
-                    matched.append(job)
-        except Exception as exc:
-            print(f"[WARN] Himalayas API failed ({url}): {exc}")
-    print(f"Himalayas fetched {raw_count}, matched {len(matched)} India/APAC early-career jobs.")
-    return matched, raw_count
-
-
 def fetch_meetfrank_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
     """MeetFrank AI Jobs API (zero-key)."""
     matched: list[dict[str, Any]] = []
@@ -2154,213 +1838,17 @@ def fetch_meetfrank_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tu
     return matched, raw_count
 
 
-def fetch_themuse_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
-    """The Muse Public API (zero-key; optional THEMUSE_API_KEY)."""
-    matched: list[dict[str, Any]] = []
-    raw_count = 0
-    seen: set[str] = set()
-    api_key = os.environ.get("THEMUSE_API_KEY", "").strip()
-    locations = ["Bengaluru, India", "Mumbai, India", "Hyderabad, India", "Flexible / Remote"]
-    levels = ["Entry Level", "Internship"]
-
-    for level in levels:
-        for loc_q in locations:
-            for page in (1, 2):
-                params: dict[str, str] = {"page": str(page), "level": level, "location": loc_q}
-                if api_key:
-                    params["api_key"] = api_key
-                url = f"https://www.themuse.com/api/public/jobs?{urllib.parse.urlencode(params)}"
-                try:
-                    data = api_json(url, timeout=12)
-                    results = (data or {}).get("results") or []
-                    if not results:
-                        break
-                    for item in results:
-                        if not isinstance(item, dict):
-                            continue
-                        jid = str(item.get("id") or "")
-                        if not jid or jid in seen:
-                            continue
-                        seen.add(jid)
-                        raw_count += 1
-                        comp_obj = item.get("company") or {}
-                        company = str(comp_obj.get("name") if isinstance(comp_obj, dict) else "The Muse Company")
-                        locs = [l.get("name") or "" for l in (item.get("locations") or []) if isinstance(l, dict)]
-                        loc_str = ", ".join(x for x in locs if x) or loc_q
-                        refs = item.get("refs") or {}
-                        link = str(refs.get("landing_page") or "") if isinstance(refs, dict) else ""
-                        emp_type = "Internship" if level == "Internship" else ""
-                        job = normalize_remote_feed_job(
-                            "themuse",
-                            jid,
-                            company.strip(),
-                            str(item.get("name") or ""),
-                            loc_str,
-                            link,
-                            strip_html(str(item.get("contents") or "")),
-                            str(item.get("publication_date") or ""),
-                            run_ts,
-                            audit,
-                            emp_type,
-                            "The Muse",
-                        )
-                        if job:
-                            matched.append(job)
-                except Exception as exc:
-                    print(f"[WARN] The Muse API failed ({level}, {loc_q}, p{page}): {exc}")
-                    break
-    print(f"The Muse fetched {raw_count}, matched {len(matched)} India/APAC early-career jobs.")
-    return matched, raw_count
-
-
-def fetch_remoteok_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
-    """RemoteOK API (zero-key; skip index 0 metadata object)."""
-    matched: list[dict[str, Any]] = []
-    raw_count = 0
-    try:
-        data = api_json("https://remoteok.com/api", timeout=12)
-        items = data[1:] if isinstance(data, list) and len(data) > 1 else []
-        for item in items:
-            if not isinstance(item, dict):
-                continue
-            raw_count += 1
-            loc = str(item.get("location") or "").strip() or "Worldwide"
-            tags = " ".join(str(t) for t in (item.get("tags") or []) if t)
-            jd = f"{tags} {strip_html(str(item.get('description') or ''))}".strip()
-            link = str(item.get("url") or item.get("apply_url") or "")
-            job = normalize_remote_feed_job(
-                "remoteok",
-                str(item.get("id") or item.get("slug") or ""),
-                str(item.get("company") or "Remote Company").strip(),
-                str(item.get("position") or item.get("title") or ""),
-                loc,
-                link,
-                jd,
-                item.get("date") or item.get("epoch") or "",
-                run_ts,
-                audit,
-                "",
-                "RemoteOK",
-            )
-            if job:
-                matched.append(job)
-        print(f"RemoteOK fetched {raw_count}, matched {len(matched)} India/APAC early-career jobs.")
-    except Exception as exc:
-        print(f"[WARN] RemoteOK API failed: {exc}")
-    return matched, raw_count
-
-
-def fetch_workingnomads_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
-    """Working Nomads API (zero-key)."""
-    matched: list[dict[str, Any]] = []
-    raw_count = 0
-    try:
-        data = api_json("https://www.workingnomads.com/api/exposed_jobs/", timeout=12)
-        items = data if isinstance(data, list) else []
-        for idx, item in enumerate(items):
-            if not isinstance(item, dict):
-                continue
-            raw_count += 1
-            link = str(item.get("url") or "")
-            loc = str(item.get("location") or "").strip() or "Anywhere"
-            tags = str(item.get("tags") or "")
-            cat = str(item.get("category_name") or "")
-            jd = f"{cat} {tags} {strip_html(str(item.get('description') or ''))}".strip()
-            raw_id = link.rstrip("/").split("/")[-1] or str(idx)
-            job = normalize_remote_feed_job(
-                "workingnomads",
-                raw_id,
-                str(item.get("company_name") or "Remote Company").strip(),
-                str(item.get("title") or ""),
-                loc,
-                link,
-                jd,
-                str(item.get("pub_date") or ""),
-                run_ts,
-                audit,
-                "",
-                "Working Nomads",
-            )
-            if job:
-                matched.append(job)
-        print(f"Working Nomads fetched {raw_count}, matched {len(matched)} India/APAC early-career jobs.")
-    except Exception as exc:
-        print(f"[WARN] Working Nomads API failed: {exc}")
-    return matched, raw_count
-
-
-def fetch_jooble_india_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
-    """Jooble India API (runs only when JOOBLE_INDIA_API_KEY is set)."""
-    api_key = os.environ.get("JOOBLE_INDIA_API_KEY", "").strip()
-    if not api_key:
-        print("Jooble India key not set; skipping.")
-        return [], 0
-
-    matched: list[dict[str, Any]] = []
-    raw_count = 0
-    seen: set[str] = set()
-    url = f"https://in.jooble.org/api/{api_key}"
-    queries = [
-        "fresher analyst",
-        "software engineer intern",
-        "product analyst",
-        "business analyst fresher",
-    ]
-    for q in queries:
-        try:
-            data = api_json(url, method="POST", payload={"keywords": q, "location": "India", "page": "1"}, timeout=12)
-            for item in (data or {}).get("jobs", []):
-                if not isinstance(item, dict):
-                    continue
-                link = str(item.get("link") or "")
-                jid = str(item.get("id") or "")
-                key = jid or link
-                if not key or key in seen:
-                    continue
-                seen.add(key)
-                raw_count += 1
-                job = normalize_remote_feed_job(
-                    "jooble",
-                    jid or slugify(str(item.get("title") or "")),
-                    str(item.get("company") or "Jooble Employer").strip(),
-                    str(item.get("title") or ""),
-                    str(item.get("location") or "India"),
-                    link,
-                    strip_html(str(item.get("snippet") or "")),
-                    str(item.get("updated") or ""),
-                    run_ts,
-                    audit,
-                    str(item.get("type") or ""),
-                    "Jooble India",
-                )
-                if job:
-                    matched.append(job)
-        except Exception as exc:
-            print(f"[WARN] Jooble India query failed ({q}): {exc}")
-    print(f"Jooble India fetched {raw_count}, matched {len(matched)} India early-career jobs.")
-    return matched, raw_count
-
-
 def fetch_free_remote_feeds(
     run_ts: str,
     audit: dict[str, int] | None = None,
     source_audit: dict[str, tuple[int, int]] | None = None,
 ) -> list[dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
-    jobs.extend(fetch_remotive_jobs(run_ts, audit))
-    jobs.extend(fetch_jobicy_jobs(run_ts, audit))
-    jobs.extend(fetch_wwr_jobs(run_ts, audit))
-
-    new_sources = [
+    active_sources = [
         ("Startup Jobs", fetch_startup_jobs),
-        ("Himalayas", fetch_himalayas_jobs),
         ("MeetFrank", fetch_meetfrank_jobs),
-        ("The Muse", fetch_themuse_jobs),
-        ("RemoteOK", fetch_remoteok_jobs),
-        ("Working Nomads", fetch_workingnomads_jobs),
-        ("Jooble India", fetch_jooble_india_jobs),
     ]
-    for label, fn in new_sources:
+    for label, fn in active_sources:
         items, raw_cnt = fn(run_ts, audit)
         jobs.extend(items)
         if source_audit is not None:
@@ -2716,6 +2204,9 @@ def main() -> None:
     for jid, old_job in existing_by_id.items():
         if jid not in seen_ids:
             old_copy = dict(old_job)
+            if (old_copy.get("ats") or "").lower() in REMOVED_SOURCES:
+                purged_leaks += 1
+                continue
             if not old_copy.get("industry"):
                 old_copy["industry"] = infer_industry(
                     old_copy.get("company", ""), old_copy.get("track", "")
