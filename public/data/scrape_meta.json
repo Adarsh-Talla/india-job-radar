@@ -626,7 +626,7 @@
     },
     "Codility": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -650,19 +650,19 @@
     },
     "Deel": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Confluent": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Cvent": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -680,13 +680,13 @@
     },
     "Accenture": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Everstage": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -698,25 +698,25 @@
     },
     "Nutanix": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "WiseTech Global": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Multiplier": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Harness": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -728,7 +728,7 @@
     },
     "Rapido": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -764,7 +764,7 @@
     },
     "MoEngage": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -782,13 +782,13 @@
     },
     "Make (Integromat)": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
     "Zendesk": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 2,
+      "consecutive_zero_jobs": 5,
       "suspect_dead": false,
       "last_status": "OK"
     },
@@ -908,7 +908,7 @@
     },
     "Kantar": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 1,
+      "consecutive_zero_jobs": 4,
       "suspect_dead": false,
       "last_status": "HTTP 429"
     },
@@ -932,7 +932,7 @@
     },
     "PwC India": {
       "consecutive_404": 0,
-      "consecutive_zero_jobs": 1,
+      "consecutive_zero_jobs": 4,
       "suspect_dead": false,
       "last_status": "HTTP 429"
     },
