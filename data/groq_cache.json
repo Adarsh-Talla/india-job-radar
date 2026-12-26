@@ -1687,5 +1687,323 @@
       "legal compliance"
     ],
     "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_3m-india_application-Engineer_R01174793": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "application engineering",
+      "graphics",
+      "product support",
+      "technical troubleshooting",
+      "customer interaction"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_3m-india_Technical-Associate-Quality_R01171658": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "quality assurance",
+      "testing",
+      "process improvement",
+      "documentation"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_3m-india_Sales-Specialist_R01175405-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "channel sales",
+      "customer relationship",
+      "product knowledge"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_a-p-moller-maersk_Landside-Operations-Associate--LSO-FLOBC-_R206594": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "operations",
+      "logistics",
+      "transportation",
+      "administration"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_lseg-refinitiv_Assistant-Manager--Tech-Services_R0124255": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "procurement",
+      "sourcing",
+      "project management",
+      "team leadership"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Analyst--Central-FP-A--India_R-184669": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "finance",
+      "FP&A",
+      "budgeting",
+      "data analysis",
+      "financial reporting",
+      "transaction management"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Analyst-ISC-Finance-Mfg_R-182231": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "finance",
+      "manufacturing finance",
+      "budgeting",
+      "compliance",
+      "operational budgets",
+      "financial analysis"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Regulatory-Specialist--SARA_R-182593-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "regulatory affairs",
+      "compliance",
+      "technical knowledge",
+      "regulatory strategy",
+      "category management"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive---TT---Sitamarhi---Bihar-North-West_R-184430-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "base sales",
+      "NPD",
+      "promotions",
+      "territory management"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive---TT-Alwar_R-184386-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "base sales",
+      "NPD",
+      "promotions",
+      "territory management"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive---Omni---Bhubaneswar---East-Omni_R-184388-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "base sales",
+      "NPD",
+      "promotions",
+      "visibility",
+      "retail delivery"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive---TT---Muzaffarpur-Rural---Bihar-North-West_R-184429-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "base sales",
+      "NPD",
+      "promotions",
+      "visibility",
+      "retail delivery"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive--TT---Sikkim---North-Bengal_R-184934-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "base sales",
+      "NPD",
+      "promotions",
+      "visibility",
+      "retail delivery"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Executive-Sales---TT-Goa_R-185228-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "base sales",
+      "NPD",
+      "promotions",
+      "visibility",
+      "retail delivery"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive---TT---Biharsarif---Bi-Jhar_R-185254-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "base sales",
+      "NPD",
+      "promotions",
+      "visibility",
+      "retail delivery"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive--TT-Delhi_R-185384-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "customer relationship",
+      "sales optimization",
+      "NPD",
+      "promotions",
+      "retail visibility"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_roche-india_Cluster-Head---Maharashtra_202612-133227": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "leadership",
+      "strategic planning",
+      "regional management"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_roche-india_Executive-Assistant_202606-116959": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "administration",
+      "calendar management",
+      "communication",
+      "confidentiality",
+      "office software"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_salesforce_Named-Account-Executive---TTH--Aviation_JR371843": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "account management",
+      "sales",
+      "aviation industry",
+      "CRM"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_unilever-hul_Supply-Planner-Specialist_R-1189194-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "logistics",
+      "supply chain",
+      "inventory management",
+      "transportation",
+      "vendor management"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_unilever-hul_Territory-Sales-Officer---PRO_R-1192965": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "assortment-driven sales",
+      "beauty and personal care",
+      "premium SKUs",
+      "distribution",
+      "customer relationship",
+      "category planning",
+      "operational excellence",
+      "in-store execution"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_unilever-hul_Key-Account-Executive_R-1192673": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "key account management",
+      "category planning",
+      "operational excellence",
+      "customer relationship",
+      "in-store execution",
+      "business growth",
+      "DMart account"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_wells-fargo_Securities-Operations-Associate-Trade-Settlement_R-582937": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "trade settlement",
+      "securities operations",
+      "trade processing",
+      "settlement",
+      "compliance",
+      "risk",
+      "trade lifecycle"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_wells-fargo_Sourcing-Associate--CSI--GLBA-_R-588248": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sourcing",
+      "procurement",
+      "compliance",
+      "GLBA",
+      "CSI",
+      "vendor management",
+      "contract negotiation"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_wells-fargo_Securities-Operations-Specialist-Annuity_R-587477": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "annuity",
+      "securities operations",
+      "settlement",
+      "compliance",
+      "risk",
+      "trade lifecycle"
+    ],
+    "checked_at": "2026-12-26T13:00:25Z"
   }
 }
