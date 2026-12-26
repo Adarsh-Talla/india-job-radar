@@ -1409,5 +1409,283 @@
       "dispute resolution"
     ],
     "checked_at": "2026-12-25T17:34:21Z"
+  },
+  "greenhouse_razorpayx_4759115005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Financial Operations",
+      "Financial Analysis",
+      "Data Analysis",
+      "Excel",
+      "SQL"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "greenhouse_razorpayx_4764692005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Risk Management",
+      "Risk Assessment",
+      "Data Analysis",
+      "Excel",
+      "SQL"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_a-p-moller-maersk_Air-Operations---FinOps-Specialist_R206273": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Air Operations",
+      "FinOps",
+      "Financial Operations",
+      "Data Analysis",
+      "Excel"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_a-p-moller-maersk_Assistant-Manager---Operations_R193605": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Operations Management",
+      "Warehouse Management",
+      "Logistics",
+      "Inventory Management"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_a-p-moller-maersk_A2-Accounting-Associate_R206019": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Accounting",
+      "Cost Accounting",
+      "Financial Analysis",
+      "Excel",
+      "Data Analysis"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_a-p-moller-maersk_Analyst_R206046": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "SAP",
+      "banking portals",
+      "payment operations",
+      "domestic payments",
+      "international payments",
+      "transaction monitoring",
+      "issue resolution"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_a-p-moller-maersk_Associate-Buyer---Provisions--PPE---Local-Consumables_R205011-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "procurement",
+      "sourcing",
+      "purchasing",
+      "receiving",
+      "indirect procurement",
+      "office equipment",
+      "travel",
+      "maintenance"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_diageo-india_Executive---Replenishment-Planner_JR1127760": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "replenishment planning",
+      "demand forecasting",
+      "supply chain"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_diageo-india_Systems-Key-User--Supply-Chain-_JR1133179-1": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "key user",
+      "supply chain systems",
+      "SAP"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_diageo-india_Process-Analyst--Commercial-Experience-Service-Delivery_JR1133459-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "process analysis",
+      "service delivery",
+      "commercial experience"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_diageo-india_Assistant-Manager---Global-Reward-Operations_JR1133517-1": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "HR",
+      "Reward Management",
+      "Operations",
+      "Analytics"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_diageo-india_Process-Analyst--Commercial-Experience_JR1133452-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Process Improvement",
+      "Data Analysis",
+      "Stakeholder Management",
+      "Communication"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_abb_Field-service-Engineer_JR00033864": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Technical Support",
+      "Troubleshooting",
+      "Customer Service",
+      "Mechanical",
+      "Electrical"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_abb_XMLNAME-00_JR00012030": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_abb_Accounting---Reporting-Analyst-Payable_JR00014248": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Accounting",
+      "Reporting",
+      "Payables",
+      "Finance",
+      "Excel",
+      "SAP"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_abb_ABB-Talent-Pool-Unpause---Returnee-program----Finance---Human-Resources---Sales---Marketing---Supply-Chain---Engineering-Automation_JR00021264": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Finance",
+      "Human Resources",
+      "Information Systems"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_abb_Field-Service-Engineer_JR00022363": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Field Service",
+      "Engineering",
+      "Troubleshooting",
+      "Maintenance"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Associate---Accounts-Payable--Fixed-Term-_R0125914": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Accounts Payable",
+      "Invoice Processing",
+      "Expense Management",
+      "Excel"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Content-Analyst_R0125030-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Content Analysis",
+      "Metadata Management",
+      "Compliance",
+      "Research"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Site-Reliability-Engineer_R0124230": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Site Reliability",
+      "DevOps",
+      "Linux",
+      "Monitoring",
+      "Scripting"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Sales-Specialist--Worflows---Treasury---Global-Markets_R0124807-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "account management",
+      "treasury",
+      "global markets"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Content-Analyst---Italian-Language_R0125607": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "content analysis",
+      "database",
+      "operations"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Assistant-Controller_R0125526": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "accounting",
+      "finance",
+      "controller"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Compliance-Analyst_R0125123": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "technology assurance",
+      "audit",
+      "attestation",
+      "engineering"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
+  },
+  "workday_lseg-refinitiv_Legal-Counsel---Commercial-Contracts_R0125665": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "legal contracting",
+      "commercial contracts",
+      "legal compliance"
+    ],
+    "checked_at": "2026-12-26T03:00:30Z"
   }
 }
