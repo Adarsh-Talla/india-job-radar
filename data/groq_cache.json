@@ -2005,5 +2005,132 @@
       "trade lifecycle"
     ],
     "checked_at": "2026-12-26T13:00:25Z"
+  },
+  "workday_wells-fargo_Sourcing-Coordinator-Quality-Assurance---Signature-support-_R-591282": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sourcing",
+      "quality assurance",
+      "signature support",
+      "coordination"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "workday_wells-fargo_Operations-Processor_R-592760": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "operations",
+      "processing"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "workday_wells-fargo_Sourcing-Associate_R-587757": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sourcing",
+      "administration"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "workday_wells-fargo_Institutional-Investment-Operations-Representative_R-581861": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "investment operations",
+      "trade support",
+      "institutional"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_fnz_6b2921e58f27608e6875bae2": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "cloud security",
+      "public cloud",
+      "cybersecurity",
+      "engineering"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_modulr_6b2bbf45fb9e3dfda5def959": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "curiosity",
+      "experimentation",
+      "innovation",
+      "embedded payments",
+      "fintech"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_graphcore_6b2233628f27608e68752280": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "verification",
+      "AI processors",
+      "RTL",
+      "testbench",
+      "stimulus",
+      "checkers",
+      "assertions",
+      "debugging",
+      "workload management",
+      "priorities"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_fnz_6b1b0967fb9e3dfda5dd8209": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "corporate IT systems",
+      "servers",
+      "end-user interfaces",
+      "availability",
+      "stability",
+      "performance",
+      "2nd line support",
+      "3rd line support",
+      "engineering"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_fnz_6b1b0962fb9e3dfda5dd8179": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI security",
+      "data specialist",
+      "wealth management platform",
+      "modern technology",
+      "business"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_fnz_6b0741b18c67502f7a9b8002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AppSec",
+      "AI",
+      "Penetration Testing"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_fnz_6b026c3882e8202bfd29f928": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AppSec",
+      "Automation",
+      "Security"
+    ],
+    "checked_at": "2026-12-27T03:00:36Z"
   }
 }
