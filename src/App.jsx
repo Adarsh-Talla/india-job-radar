@@ -743,6 +743,17 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const hasActiveFilters =
+    roleTypeFilter !== 'All' ||
+    trackFilter !== 'All' ||
+    industryFilter !== 'All' ||
+    cityFilter !== 'All' ||
+    expFilter !== 'All' ||
+    freshnessFilter !== 'All Active' ||
+    workModeFilter !== 'All' ||
+    searchQuery.trim() !== '' ||
+    hideAppliedIgnored;
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -1251,15 +1262,7 @@ export default function App() {
                     Hide Applied &amp; Ignored
                   </label>
 
-                  {(roleTypeFilter !== 'All' ||
-                    trackFilter !== 'All' ||
-                    industryFilter !== 'All' ||
-                    cityFilter !== 'All' ||
-                    expFilter !== 'All' ||
-                    freshnessFilter !== 'All Active' ||
-                    workModeFilter !== 'All' ||
-                    searchQuery.trim() !== '' ||
-                    hideAppliedIgnored) && (
+                  {hasActiveFilters && (
                     <button
                       type="button"
                       onClick={() => {
