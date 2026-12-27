@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
 import {
+  ArrowUp,
   Briefcase,
   BookmarkCheck,
   Building,
@@ -471,10 +472,13 @@ export default function App() {
   const stats = useMemo(() => {
     const activeJobs = jobs.filter((j) => j.is_active);
     const newToday = activeJobs.filter((j) => isWithinHours(j.first_seen_at, 24)).length;
+    const internshipCount = activeJobs.filter((j) => getJobRoleType(j) === 'Internship').length;
     const appList = Object.values(applications);
     return {
       newToday,
       totalActive: activeJobs.length,
+      fullTimeCount: activeJobs.length - internshipCount,
+      internshipCount,
       clickedApply: appList.filter((a) => a.status === 'Clicked Apply').length,
       appliedOnPortal: appList.filter((a) => a.status === 'Applied on Portal').length,
       interviews: appList.filter((a) => a.status === 'Interview').length,
@@ -722,9 +726,31 @@ export default function App() {
     { id: 'watchlist', label: 'Manual Watchlist', count: combinedWatchlist.length, icon: Building },
   ];
 
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  useEffect(() => {
+    function onScroll() {
+      setShowBackToTop(window.scrollY > 480);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        {/* Subtle GPU-accelerated scroll progress hairline */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
+          className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[2px] bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400"
+        />
 
         {/* Top Utility Header */}
         <header className="relative z-20 mx-auto flex max-w-7xl flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -941,8 +967,26 @@ export default function App() {
           <StatsBar stats={stats} scrapeMeta={scrapeMeta} />
 
           {loading && (
-            <div className="glass-panel rounded-2xl p-12 text-center text-sm text-slate-500 dark:text-slate-400">
-              Loading live job feed...
+            <div className="space-y-3.5" aria-busy="true" aria-label="Loading live job feed">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="glass-panel animate-pulse rounded-2xl p-5"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <div className="h-11 w-11 shrink-0 rounded-xl bg-slate-900/10 dark:bg-white/10" />
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <div className="h-3 w-28 rounded-full bg-slate-900/10 dark:bg-white/10" />
+                      <div className="h-5 w-2/3 rounded-lg bg-slate-900/10 dark:bg-white/10" />
+                      <div className="flex gap-2">
+                        <div className="h-5 w-24 rounded-full bg-slate-900/5 dark:bg-white/5" />
+                        <div className="h-5 w-20 rounded-full bg-slate-900/5 dark:bg-white/5" />
+                        <div className="h-5 w-16 rounded-full bg-slate-900/5 dark:bg-white/5" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
@@ -1304,6 +1348,36 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                {hasActiveFilters && (
+                  <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-900/5 pt-2.5 dark:border-white/10">
+                    <span className="mr-1 text-[11px] font-medium text-slate-400">Active:</span>
+                    {[
+                      trackFilter !== 'All' && { key: 'track', label: trackFilter, clear: () => setTrackFilter('All') },
+                      roleTypeFilter !== 'All' && { key: 'role', label: roleTypeFilter, clear: () => setRoleTypeFilter('All') },
+                      industryFilter !== 'All' && { key: 'ind', label: industryFilter, clear: () => setIndustryFilter('All') },
+                      cityFilter !== 'All' && { key: 'city', label: cityFilter, clear: () => setCityFilter('All') },
+                      expFilter !== 'All' && { key: 'exp', label: expFilter, clear: () => setExpFilter('All') },
+                      workModeFilter !== 'All' && { key: 'wm', label: workModeFilter, clear: () => setWorkModeFilter('All') },
+                      freshnessFilter !== 'All Active' && { key: 'fresh', label: freshnessFilter, clear: () => setFreshnessFilter('All Active') },
+                      searchQuery.trim() && { key: 'q', label: `"${searchQuery.trim()}"`, clear: () => setSearchQuery('') },
+                      hideAppliedIgnored && { key: 'hide', label: 'Hide Applied', clear: () => setHideAppliedIgnored(false) },
+                    ]
+                      .filter(Boolean)
+                      .map((chip) => (
+                        <button
+                          key={chip.key}
+                          type="button"
+                          onClick={chip.clear}
+                          aria-label={`Remove filter ${chip.label}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 dark:border-indigo-400/30 dark:bg-indigo-400/15 dark:text-indigo-200 dark:hover:bg-indigo-400/25"
+                        >
+                          <span>{chip.label}</span>
+                          <span aria-hidden="true" className="text-xs leading-none">×</span>
+                        </button>
+                      ))}
+                  </div>
+                )}
               </div>
 
               {trackFilter !== 'All' && (
@@ -1373,13 +1447,15 @@ export default function App() {
                   </div>
                   {filteredFeedJobs.length > visibleFeedCount && (
                     <div className="mt-6 flex justify-center">
-                      <button
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
                         type="button"
                         onClick={() => setVisibleFeedCount((prev) => prev + 30)}
-                        className="glass-panel rounded-full px-6 py-2.5 text-xs font-semibold text-slate-800 transition-transform hover:scale-[1.02] dark:text-white"
+                        className="glass-panel cursor-pointer rounded-full px-6 py-2.5 text-xs font-semibold text-slate-800 dark:text-white"
                       >
                         Show 30 More ({filteredFeedJobs.length - visibleFeedCount} remaining)
-                      </button>
+                      </motion.button>
                     </div>
                   )}
                 </>
@@ -1503,6 +1579,25 @@ export default function App() {
             }}
           />
         </Suspense>
+        <AnimatePresence>
+          {showBackToTop && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 16, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.92 }}
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              aria-label="Scroll back to top"
+              title="Back to top"
+              className="glass-dock fixed bottom-5 right-5 z-30 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-slate-800 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 dark:text-white"
+            >
+              <ArrowUp className="h-4 w-4" strokeWidth={2} />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );

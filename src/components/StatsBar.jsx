@@ -14,6 +14,10 @@ export default function StatsBar({ stats, scrapeMeta }) {
     {
       label: 'Total Active',
       value: stats.totalActive,
+      sublabel:
+        typeof stats.fullTimeCount === 'number' && typeof stats.internshipCount === 'number'
+          ? `${stats.fullTimeCount} FT · ${stats.internshipCount} Intern`
+          : null,
       icon: Briefcase,
       glow: 'from-indigo-500/25 to-blue-500/10 text-indigo-600 dark:text-indigo-300',
     },
@@ -58,6 +62,11 @@ export default function StatsBar({ stats, scrapeMeta }) {
                   <p className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
                     {card.value}
                   </p>
+                  {card.sublabel && (
+                    <p className="mt-0.5 text-[10px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                      {card.sublabel}
+                    </p>
+                  )}
                 </div>
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-900/5 bg-gradient-to-br shadow-inner dark:border-white/10 ${card.glow}`}

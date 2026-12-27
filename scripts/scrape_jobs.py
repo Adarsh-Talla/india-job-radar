@@ -237,6 +237,7 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
             "financial analyst",
             "fp&a",
             "fpa",
+            "finops",
             "corporate finance",
             "equity research",
             "investment banking",
@@ -244,6 +245,11 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
             "valuation",
             "risk analyst",
             "credit analyst",
+            "credit controller",
+            "accounts payable",
+            "accounts receivable",
+            "reconciliation",
+            "billing",
             "treasury",
             "accounting",
             "finance analyst",
@@ -280,6 +286,7 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
             "sde",
             "software engineer",
             "software developer",
+            "site reliability",
             "frontend",
             "front-end",
             "backend",
@@ -298,6 +305,9 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
             "qa engineer",
             "test engineer",
             "solutions engineer",
+            "support analyst",
+            "sap ",
+            "sap-",
             "it analyst",
             "android developer",
             "ios developer",
@@ -330,6 +340,9 @@ TRACK_RULES: list[tuple[str, list[str]]] = [
             "sdr",
             "inside sales",
             "account executive",
+            "sales executive",
+            "field sales",
+            "territory sales",
             "partnerships",
             "key accounts",
             "pre-sales",
@@ -780,9 +793,21 @@ def classify_track(title: str, jd_text: str) -> str:
     return "Other Early-Career"
 
 
+RETAIL_NOISE_TITLE_RE = re.compile(
+    r"\b("
+    r"sales\s+advisor|visual\s+merchandiser|store\s+associate|store\s+keeper|"
+    r"cashier|barista|crew\s+member|farmer|warehouse\s+worker|delivery\s+partner|"
+    r"delivery\s+executive|rider|driver|housekeeping|security\s+guard"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
 def passes_title_experience_filter(title: str) -> bool:
     """Strict title-only check before making optional detail API requests."""
     norm = title.replace("_", " ")
+    if RETAIL_NOISE_TITLE_RE.search(norm):
+        return False
     # Avoid false positive on "Lead Generation" / "Lead Gen" marketing/sales roles
     norm_check = re.sub(r"\blead\s+gen(?:eration)?\b", " ", norm, flags=re.IGNORECASE)
     if SENIOR_TITLE_RE.search(norm_check):
@@ -2268,8 +2293,27 @@ def main() -> None:
         if j.get("jd_snippet") and len(j["jd_snippet"]) > 420:
             j["jd_snippet"] = make_jd_snippet(j["jd_snippet"], 420)
 
-    # Split outputs: active -> jobs.json (lean for mobile), expired (90-day retention) -> archived_jobs.json
+    # Cap repetitive multi-city postings of the exact same (company, title) to 2 active cards
     fresh_jobs.sort(key=sort_key_for_job, reverse=True)
+    title_counts: dict[tuple[str, str], int] = {}
+    capped_fresh: list[dict[str, Any]] = []
+    capped_dropped = 0
+    for j in fresh_jobs:
+        t_key = (
+            canonical_company_name(j.get("company", "")),
+            re.sub(r"[^a-z0-9]+", " ", (j.get("title") or "").lower()).strip(),
+        )
+        cnt = title_counts.get(t_key, 0)
+        if cnt >= 2:
+            capped_dropped += 1
+            continue
+        title_counts[t_key] = cnt + 1
+        capped_fresh.append(j)
+    if capped_dropped:
+        print(f"Capped {capped_dropped} duplicate same-company/same-title multi-city postings.")
+    fresh_jobs = capped_fresh
+
+    # Split outputs: active -> jobs.json (lean for mobile), expired (90-day retention) -> archived_jobs.json
     archived_jobs = prune_archived_jobs(expired_jobs, now_dt)
     archived_jobs.sort(key=sort_key_for_job, reverse=True)
     all_jobs = fresh_jobs + archived_jobs

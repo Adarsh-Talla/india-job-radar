@@ -127,12 +127,17 @@ export default function JobCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: Math.min(index * 0.025, 0.25) }}
+      initial={{ opacity: 0, y: 14, scale: 0.988 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -2 }}
+      transition={{
+        duration: 0.34,
+        delay: Math.min(index * 0.022, 0.22),
+        ease: [0.22, 1, 0.36, 1],
+      }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`glass-panel group relative overflow-hidden rounded-2xl p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 ${
+      className={`glass-panel group relative overflow-hidden rounded-2xl p-4 sm:p-5 will-change-transform ${
         status === 'Ignored' ? 'opacity-60' : ''
       } ${!job.is_active ? 'ring-1 ring-amber-500/35' : ''}`}
       data-testid={`job-card-${job.id}`}
@@ -166,10 +171,16 @@ export default function JobCard({
             <button
               type="button"
               onClick={() => onOpenDetail && onOpenDetail(job)}
-              className="mt-1 text-left font-display text-base font-bold leading-snug text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-300"
+              className="mt-1 rounded-md text-left font-display text-base font-bold leading-snug text-slate-900 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 dark:text-white dark:hover:text-indigo-300"
             >
               {job.title}
             </button>
+
+            {job.jd_snippet && (
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                {job.jd_snippet}
+              </p>
+            )}
 
             <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
               <span className={`rounded-full border px-2.5 py-0.5 font-medium ${trackStyle}`}>
