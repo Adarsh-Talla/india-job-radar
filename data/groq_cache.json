@@ -2132,5 +2132,16 @@
       "Security"
     ],
     "checked_at": "2026-12-27T03:00:36Z"
+  },
+  "meetfrank_modulr_6b133727dc3627de784c7435": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "TechOps",
+      "Embedded Payments",
+      "Experimentation",
+      "Innovation"
+    ],
+    "checked_at": "2026-12-27T13:00:26Z"
   }
 }
