@@ -24,10 +24,11 @@ import {
 import StatsBar from './components/StatsBar';
 import JobCard from './components/JobCard';
 import EmptyState from './components/EmptyState';
+import WatchlistTab from './components/WatchlistTab';
+import ErrorBoundary from './components/ErrorBoundary';
 import { getUserSkills, saveUserSkills } from './utils/skillMatch';
 
 const JobDetailDrawer = lazy(() => import('./components/JobDetailDrawer'));
-const WatchlistTab = lazy(() => import('./components/WatchlistTab'));
 const CloudSyncModal = lazy(() => import('./components/CloudSyncModal'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const HiringPulse = lazy(() => import('./components/HiringPulse'));
@@ -1512,13 +1513,7 @@ export default function App() {
           )}
 
           {!loading && !loadError && activeTab === 'watchlist' && (
-            <Suspense
-              fallback={
-                <div className="glass-panel rounded-2xl p-10 text-center text-xs text-slate-400">
-                  Loading watchlist...
-                </div>
-              }
-            >
+            <ErrorBoundary>
               <WatchlistTab
                 watchlist={combinedWatchlist}
                 checks={watchlistChecks}
@@ -1526,7 +1521,7 @@ export default function App() {
                 onAddCompany={handleAddWatchlistCompany}
                 onRemoveCompany={handleRemoveWatchlistCompany}
               />
-            </Suspense>
+            </ErrorBoundary>
           )}
         </main>
 

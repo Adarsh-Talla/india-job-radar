@@ -71,8 +71,8 @@ function normalizeUrl(raw) {
 }
 
 export default function WatchlistTab({
-  watchlist,
-  checks,
+  watchlist = [],
+  checks = {},
   onMarkChecked,
   onAddCompany,
   onRemoveCompany,
@@ -124,11 +124,15 @@ export default function WatchlistTab({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const acceptedDomains = DOMAIN_ALIASES[domain] || [domain];
-    return watchlist.filter((item) => {
-      const check = checks[item.name];
+    const safeList = Array.isArray(watchlist) ? watchlist : [];
+    const safeChecks = checks && typeof checks === 'object' ? checks : {};
+    return safeList.filter((item) => {
+      if (!item || !item.name) return false;
+      const check = safeChecks[item.name];
       const portalStatus = check?.status || (check?.last_checked_at ? 'Checked — Active' : 'Not Checked');
+      const itemDomains = Array.isArray(item.domain_focus) ? item.domain_focus : [];
 
-      if (domain !== 'All' && !(item.domain_focus || []).some((d) => acceptedDomains.includes(d))) {
+      if (domain !== 'All' && !itemDomains.some((d) => acceptedDomains.includes(d))) {
         return false;
       }
       if (onlyUnchecked && check?.last_checked_at) {
@@ -138,7 +142,7 @@ export default function WatchlistTab({
         return false;
       }
       if (q) {
-        const hay = `${item.name} ${item.industry || ''} ${(item.domain_focus || []).join(' ')}`.toLowerCase();
+        const hay = `${item.name} ${item.industry || ''} ${itemDomains.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -357,7 +361,7 @@ export default function WatchlistTab({
                 <motion.div
                   key={item.name}
                   whileHover={{ y: -2 }}
-                  className={`glass-panel flex flex-col justify-between rounded-2xl p-4 transition-colors ${
+                  className={`glass-panel flex flex-col justify-between rounded-2xl p-4 will-change-transform ${
                     isBroken ? 'ring-1 ring-rose-500/35' : ''
                   }`}
                 >
