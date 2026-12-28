@@ -2143,5 +2143,29 @@
       "Innovation"
     ],
     "checked_at": "2026-12-27T13:00:26Z"
+  },
+  "greenhouse_stripe_8158943": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "fraud detection",
+      "data analysis",
+      "risk management",
+      "payment processing",
+      "communication"
+    ],
+    "checked_at": "2026-12-28T03:00:25Z"
+  },
+  "workday_mondelez-international_Sales-Executive---TT---Bangalore-UPC_R-185227-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "customer relationship",
+      "negotiation",
+      "product knowledge",
+      "communication"
+    ],
+    "checked_at": "2026-12-28T03:00:25Z"
   }
 }
