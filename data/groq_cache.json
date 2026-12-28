@@ -2167,5 +2167,92 @@
       "communication"
     ],
     "checked_at": "2026-12-28T03:00:25Z"
+  },
+  "greenhouse_razorpayx_4764211005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Financial Operations",
+      "Payments",
+      "FinTech"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_a-p-moller-maersk_Incident-Advisor_R199395": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Incident Management",
+      "Marine Operations",
+      "Landside Operations",
+      "Logistics"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_a-p-moller-maersk_Associate-Finance-Controller--Damco-ATR_R208308": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Accounting Operations",
+      "Cost Accounting",
+      "Budget Accounting",
+      "Financial Transactions"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_lseg-refinitiv_Assistant-Manager-Finance---Workforce--FP-A-_R0125674": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Finance",
+      "FP&A",
+      "Workforce",
+      "Financial Markets"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_wells-fargo_Commercial-Loan-Closing-representative_R-536347": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Commercial Loan",
+      "Closing",
+      "Pre-close Documents",
+      "Loan Closing"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_wells-fargo_Wealth-Underwriting-Assistant_R-584418": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "underwriting",
+      "financial analysis",
+      "Excel",
+      "communication"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_wells-fargo_Associate-Operations-Processor_R-587655-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "operations",
+      "processing",
+      "workflow management",
+      "attention to detail"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_wells-fargo_Associate-Fraud---Claims-Operations-Representative_R-594176": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "fraud detection",
+      "claims processing",
+      "Reg. E compliance",
+      "transaction review"
+    ],
+    "checked_at": "2026-12-28T13:00:30Z"
   }
 }
