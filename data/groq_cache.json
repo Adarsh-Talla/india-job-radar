@@ -2341,5 +2341,119 @@
       "Risk Management"
     ],
     "checked_at": "2026-12-29T03:00:28Z"
+  },
+  "greenhouse_razorpay_4759101005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Marketing",
+      "Performance Marketing",
+      "Financial Technology",
+      "Payments",
+      "Business Growth"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_lseg-refinitiv_Content-Analyst_R0125217": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Process",
+      "Validate",
+      "Maintain",
+      "Financial Data",
+      "Market Data",
+      "Databases",
+      "Content Platforms",
+      "Accounting Concepts",
+      "Market Practices"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_lseg-refinitiv_Software-Engineer_R0126100": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "C++",
+      "Software Development",
+      "Real-time Applications",
+      "Infrastructure",
+      "Analysis",
+      "Design",
+      "Construction",
+      "Testing",
+      "Installation",
+      "Modification",
+      "Maintenance",
+      "Information Systems"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_salesforce_Software-Engineering--MTS--Backend---Infra-_JR350272": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Software Engineering",
+      "Backend",
+      "Infrastructure",
+      "AI",
+      "CRM"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_wells-fargo_Commercial-Loan-Closing-Associate---Loan-IQ--LIQ----Loan-Syndication--Loan-Operations_R-586945-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Commercial Loan",
+      "Closing",
+      "Loan IQ",
+      "Loan Syndication",
+      "Loan Operations",
+      "Documentation",
+      "Processes",
+      "Controls",
+      "Client Management",
+      "Lending"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_wells-fargo_Commercial-Loan-Closing-Specialist---Loan-IQ--LIQ----Loan-Syndication--Loan-Operations_R-591641": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "documentation",
+      "process management",
+      "control compliance",
+      "client partnership",
+      "lending operations"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_wells-fargo_Associate-Fraud---Claims-Operations-Representative_R-592049": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "fraud investigation",
+      "customer service",
+      "authentication practices",
+      "issue resolution",
+      "communication"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_wells-fargo_Securities-Operations-Associate_R-593368": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "securities transactions",
+      "settlements",
+      "reconciliations",
+      "cash operations",
+      "risk management",
+      "process efficiency",
+      "stakeholder collaboration"
+    ],
+    "checked_at": "2026-12-29T13:00:28Z"
   }
 }
