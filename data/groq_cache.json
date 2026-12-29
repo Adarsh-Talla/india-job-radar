@@ -2254,5 +2254,92 @@
       "transaction review"
     ],
     "checked_at": "2026-12-28T13:00:30Z"
+  },
+  "workday_a-p-moller-maersk_Claims-Associate_R204428": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "claims handling",
+      "cargo claims",
+      "claim management",
+      "coordination",
+      "recovery management",
+      "settlement",
+      "administration"
+    ],
+    "checked_at": "2026-12-29T03:00:28Z"
+  },
+  "workday_a-p-moller-maersk_OTM-Process-Expert-Senior-Process-Expert_R208300": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Oracle Transportation Management",
+      "OTM processing",
+      "system testing",
+      "implementation",
+      "process knowledge",
+      "analytical skills"
+    ],
+    "checked_at": "2026-12-29T03:00:28Z"
+  },
+  "workday_a-p-moller-maersk_OTM-Senior-Project-Analyst_R208298-1": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Oracle Transportation Management",
+      "team management",
+      "functional knowledge",
+      "system implementation",
+      "testing",
+      "deployment",
+      "operational activities"
+    ],
+    "checked_at": "2026-12-29T03:00:28Z"
+  },
+  "workday_unilever-hul_Territory-Sales-Officer_R-1193618": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "territory management",
+      "customer relationship",
+      "brand promotion",
+      "market analysis",
+      "communication",
+      "teamwork"
+    ],
+    "checked_at": "2026-12-29T03:00:28Z"
+  },
+  "workday_wells-fargo_Commercial-Loan-Closing-Associate_R-567048-1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "loan closing",
+      "pre-close",
+      "post-close",
+      "commercial real estate",
+      "problem loans",
+      "customer coordination",
+      "diligence",
+      "portfolio maintenance",
+      "data upload",
+      "regulatory compliance"
+    ],
+    "checked_at": "2026-12-29T03:00:28Z"
+  },
+  "workday_wells-fargo_Securities-Operations-Associate---Trade-Settlement_R-585164": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Processing",
+      "Settlement",
+      "Reconciliation",
+      "Servicing",
+      "Trade Lifecycle",
+      "Cash Movement",
+      "Account Activity",
+      "Risk Management"
+    ],
+    "checked_at": "2026-12-29T03:00:28Z"
   }
 }
