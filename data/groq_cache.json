@@ -2455,5 +2455,34 @@
       "stakeholder collaboration"
     ],
     "checked_at": "2026-12-29T13:00:28Z"
+  },
+  "workday_a-p-moller-maersk_Survey-Review-Advisor_R198823": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "quality assurance",
+      "cargo survey",
+      "claims assessment",
+      "liability determination",
+      "recovery",
+      "loss prevention",
+      "documentation",
+      "communication"
+    ],
+    "checked_at": "2026-12-30T03:00:31Z"
+  },
+  "workday_wells-fargo_Securities-Operations-Representative_R-593356": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "securities processing",
+      "settlements",
+      "reconciliations",
+      "operational processes",
+      "risk management",
+      "customer satisfaction",
+      "securities operations"
+    ],
+    "checked_at": "2026-12-30T03:00:31Z"
   }
 }
