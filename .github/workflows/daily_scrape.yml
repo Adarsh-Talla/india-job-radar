@@ -29,6 +29,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
+          pip install requests
           if [ -f requirements.txt ]; then
             pip install -r requirements.txt
           fi
@@ -89,6 +90,7 @@ jobs:
           git add public/data/
           [ -f data/groq_cache.json ] && git add data/groq_cache.json
           [ -f data/workday_jd_cache.json ] && git add data/workday_jd_cache.json
+          [ -f data/jd_cache.json ] && git add data/jd_cache.json
           if git diff --cached --quiet; then
             echo "No job data changes to commit."
           else

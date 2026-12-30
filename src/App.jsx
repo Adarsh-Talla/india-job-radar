@@ -9,12 +9,14 @@ import EmptyState from './components/EmptyState';
 import WatchlistTab from './components/WatchlistTab';
 import ErrorBoundary from './components/ErrorBoundary';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
+import LoadMoreBar from './components/ui/LoadMoreBar';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { isWithinHours } from './utils/time';
 import { getUserSkills } from './utils/skillMatch';
 import { symbiote } from './utils/symbiote';
 import {
   CITY_HUBS,
+  PAGE_SIZE,
   getJobRoleType,
   readInitialUrlParams,
   useJobFilters,
@@ -195,9 +197,15 @@ export default function App() {
 
   const triageResetKey = `${filters.trackFilter}|${filters.roleTypeFilter}|${filters.cityFilter}|${filters.searchQuery}|${filters.minMatchOnly}|${filters.onlyNewSinceVisit}`;
 
+  const handleLoadMoreFeed = useCallback(() => {
+    filters.setVisibleFeedCount((prev) => prev + PAGE_SIZE);
+  }, [filters.setVisibleFeedCount]);
+
   const { activeIndex: triageIndex } = useKeyboardTriage({
     enabled: activeTab === 'feed' && !loading && !loadError && !selectedJobId && !syncModalOpen && !commandOpen && !shortcutsOpen,
-    jobs: visibleJobs,
+    jobs: filters.filteredFeedJobs,
+    visibleCount: filters.visibleFeedCount,
+    onNeedMore: handleLoadMoreFeed,
     onOpenDetail: handleOpenDetail,
     onToggleSave: handleToggleSaveJob,
     onApply: tracker.handleApplyClick,
@@ -416,6 +424,7 @@ export default function App() {
                 <FilterBar
                   filters={filters}
                   resultCount={filters.filteredFeedJobs.length}
+                  visibleCount={visibleJobs.length}
                   density={density}
                   onDensityChange={handleDensityChange}
                   savedRadars={savedRadars.presets}
@@ -458,19 +467,13 @@ export default function App() {
                       ))}
                     </div>
 
-                    {filters.filteredFeedJobs.length > filters.visibleFeedCount && (
-                      <div className="mt-5 flex justify-center">
-                        <motion.button
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.97 }}
-                          type="button"
-                          onClick={() => filters.setVisibleFeedCount((prev) => prev + 30)}
-                          className="glass-panel cursor-pointer rounded-full px-6 py-2.5 text-xs font-semibold text-slate-800 dark:text-white"
-                        >
-                          Show 30 more ({filters.filteredFeedJobs.length - filters.visibleFeedCount} left)
-                        </motion.button>
-                      </div>
-                    )}
+                    <LoadMoreBar
+                      visibleCount={visibleJobs.length}
+                      totalCount={filters.filteredFeedJobs.length}
+                      pageSize={PAGE_SIZE}
+                      onLoadMore={handleLoadMoreFeed}
+                      itemLabel="active roles"
+                    />
                   </>
                 )}
               </section>

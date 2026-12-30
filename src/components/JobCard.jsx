@@ -222,7 +222,7 @@ export default memo(function JobCard({
       whileHover={{ y: -2 }}
       transition={{
         duration: 0.32,
-        delay: Math.min(index * 0.02, 0.2),
+        delay: index < 10 ? index * 0.015 : 0,
         ease: [0.23, 1, 0.32, 1],
       }}
       onMouseMove={handleMouseMove}

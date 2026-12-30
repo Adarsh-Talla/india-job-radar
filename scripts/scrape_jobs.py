@@ -42,10 +42,95 @@ META_OUT = PUBLIC_DATA_DIR / "scrape_meta.json"
 WATCHLIST_OUT = PUBLIC_DATA_DIR / "manual_watchlist.json"
 GROQ_CACHE_FILE = DATA_DIR / "groq_cache.json"
 WORKDAY_JD_CACHE_FILE = DATA_DIR / "workday_jd_cache.json"
+JD_CACHE_FILE = DATA_DIR / "jd_cache.json"
 WORKDAY_CACHE_TTL_DAYS = 30
 WORKDAY_MAX_UNCACHED_DETAILS = 60
 _WORKDAY_CACHE_LOCK = threading.Lock()
 _WORKDAY_JD_CACHE: dict[str, dict[str, Any]] = {}
+
+POOL_MAX_WORKERS = 18
+STANDARD_TIMEOUT = (5.0, 12.0)
+HEAVY_TIMEOUT = (6.0, 18.0)
+HEAVY_ATS = frozenset({"workday", "oracle_hcm", "phenom", "jibe", "hiring_cafe"})
+NON_RETRYABLE_STATUSES = frozenset({400, 401, 403, 404, 410})
+RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
+RETRY_BACKOFF_SCHEDULE = (1.5, 3.5)
+
+_ATS_SEMAPHORES: dict[str, threading.Semaphore] = {
+    # Fast single-call JSON boards (limit 14)
+    **{
+        a: threading.Semaphore(14)
+        for a in (
+            "greenhouse", "lever", "ashby", "smartrecruiters", "recruitee",
+            "pinpoint", "breezy", "teamtailor", "keka", "darwinbox",
+            "zoho_recruit", "freshteam",
+        )
+    },
+    # Medium enterprise APIs (limit 5)
+    **{a: threading.Semaphore(5) for a in ("oracle_hcm", "successfactors", "eightfold", "rippling", "bamboohr")},
+    # Strict rate-limited portals (limit 2)
+    **{a: threading.Semaphore(2) for a in ("workday", "workable", "phenom", "jibe")},
+}
+_DEFAULT_SEMAPHORE = threading.Semaphore(12)
+
+_METRICS_LOCK = threading.Lock()
+_ATS_METRICS: dict[str, dict[str, Any]] = {}
+_BOARD_TIMINGS: list[tuple[float, str, str]] = []
+_CURRENT_ATS = threading.local()
+
+try:
+    import requests as _requests
+    from requests.adapters import HTTPAdapter as _HTTPAdapter
+
+    _HTTP_SESSION = _requests.Session()
+    _adapter = _HTTPAdapter(pool_connections=32, pool_maxsize=32)
+    _HTTP_SESSION.mount("https://", _adapter)
+    _HTTP_SESSION.mount("http://", _adapter)
+except ImportError:
+    _requests = None
+    _HTTP_SESSION = None
+
+
+def _metric_bucket(ats: str) -> dict[str, Any]:
+    bucket = _ATS_METRICS.get(ats)
+    if bucket is None:
+        bucket = {"boards": 0, "wall_time_s": 0.0, "http_429s": 0, "errors": 0, "cache_hits": 0}
+        _ATS_METRICS[ats] = bucket
+    return bucket
+
+
+def _record_metric(ats: str, **deltas: Any) -> None:
+    with _METRICS_LOCK:
+        b = _metric_bucket(ats)
+        for k, v in deltas.items():
+            b[k] = b.get(k, 0) + v
+
+
+def _timeout_for_ats(ats: str | None = None) -> tuple[float, float]:
+    tag = (ats or getattr(_CURRENT_ATS, "name", "") or "").lower()
+    return HEAVY_TIMEOUT if tag in HEAVY_ATS else STANDARD_TIMEOUT
+
+
+def jd_cache_get(cache_key: str, ats: str) -> dict[str, Any] | None:
+    with _WORKDAY_CACHE_LOCK:
+        hit = _WORKDAY_JD_CACHE.get(cache_key)
+    if hit and len(hit.get("jd_snippet") or "") >= 60:
+        _record_metric(ats, cache_hits=1)
+        return hit
+    return None
+
+
+def jd_cache_set(cache_key: str, snippet: str, emp_type: str = "", posted_at: Any = None) -> None:
+    clean = make_jd_snippet(snippet, 420)
+    if len(clean) < 60:
+        return
+    with _WORKDAY_CACHE_LOCK:
+        _WORKDAY_JD_CACHE[cache_key] = {
+            "jd_snippet": clean,
+            "emp_type": emp_type,
+            "posted_at": posted_at,
+            "cached_at": now_iso(),
+        }
 
 ARCHIVE_RETENTION_DAYS = 90
 SUSPECT_DEAD_404_STREAK = 5
@@ -692,6 +777,79 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def _pooled_request(
+    url: str,
+    method: str = "GET",
+    payload: dict[str, Any] | None = None,
+    extra_headers: dict[str, str] | None = None,
+    accept: str = "application/json",
+    retry_429: bool = True,
+    timeout: tuple[float, float] | float | None = None,
+) -> tuple[int, str]:
+    """Thread-safe pooled HTTP request with split timeouts, zero-retry on 4xx, and max 2 jittered retries."""
+    ats_tag = (getattr(_CURRENT_ATS, "name", "") or "other").lower()
+    headers = {"User-Agent": USER_AGENT, "Accept": accept}
+    if extra_headers:
+        headers.update(extra_headers)
+    body_bytes = None
+    if payload is not None:
+        body_bytes = json.dumps(payload).encode("utf-8")
+        headers.setdefault("Content-Type", "application/json")
+
+    eff_timeout = timeout if timeout is not None else _timeout_for_ats(ats_tag)
+    attempts = (len(RETRY_BACKOFF_SCHEDULE) + 1) if retry_429 else 1
+
+    for attempt in range(attempts):
+        if _HTTP_SESSION is not None and _requests is not None:
+            try:
+                resp = _HTTP_SESSION.request(
+                    method=method,
+                    url=url,
+                    data=body_bytes,
+                    headers=headers,
+                    timeout=eff_timeout,
+                )
+                status = resp.status_code
+                if status == 429:
+                    _record_metric(ats_tag, http_429s=1)
+                if status >= 400:
+                    if status in NON_RETRYABLE_STATUSES:
+                        raise urllib.error.HTTPError(url, status, resp.reason or "Error", resp.headers, None)
+                    if status in RETRYABLE_STATUSES and retry_429 and attempt < len(RETRY_BACKOFF_SCHEDULE):
+                        time.sleep(RETRY_BACKOFF_SCHEDULE[attempt] + random.uniform(0.2, 0.7))
+                        continue
+                    raise urllib.error.HTTPError(url, status, resp.reason or "Error", resp.headers, None)
+                return status, resp.text
+            except urllib.error.HTTPError:
+                raise
+            except (_requests.exceptions.Timeout, _requests.exceptions.ConnectionError):
+                if retry_429 and attempt < len(RETRY_BACKOFF_SCHEDULE):
+                    time.sleep(RETRY_BACKOFF_SCHEDULE[attempt] + random.uniform(0.15, 0.5))
+                    continue
+                raise
+        else:
+            req = urllib.request.Request(url, data=body_bytes, headers=headers, method=method)
+            rd_timeout = eff_timeout[1] if isinstance(eff_timeout, tuple) else eff_timeout
+            try:
+                with urllib.request.urlopen(req, timeout=rd_timeout, context=SSL_CONTEXT) as resp:
+                    return resp.getcode(), resp.read().decode("utf-8", errors="replace")
+            except urllib.error.HTTPError as exc:
+                if exc.code == 429:
+                    _record_metric(ats_tag, http_429s=1)
+                if exc.code in NON_RETRYABLE_STATUSES:
+                    raise
+                if exc.code in RETRYABLE_STATUSES and retry_429 and attempt < len(RETRY_BACKOFF_SCHEDULE):
+                    time.sleep(RETRY_BACKOFF_SCHEDULE[attempt] + random.uniform(0.2, 0.7))
+                    continue
+                raise
+            except (TimeoutError, urllib.error.URLError):
+                if retry_429 and attempt < len(RETRY_BACKOFF_SCHEDULE):
+                    time.sleep(RETRY_BACKOFF_SCHEDULE[attempt] + random.uniform(0.15, 0.5))
+                    continue
+                raise
+    return 0, ""
+
+
 def http_json(
     url: str,
     method: str = "GET",
@@ -699,76 +857,49 @@ def http_json(
     extra_headers: dict[str, str] | None = None,
     retry_429: bool = True,
 ) -> tuple[int, Any]:
-    headers = {
-        "User-Agent": USER_AGENT,
-        "Accept": "application/json",
-    }
-    if extra_headers:
-        headers.update(extra_headers)
-    data = None
-    if payload is not None:
-        data = json.dumps(payload).encode("utf-8")
-        headers.setdefault("Content-Type", "application/json")
-
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    backoff_schedule = (2.0, 5.0, 10.0)
-    attempts = (len(backoff_schedule) + 1) if retry_429 else 1
-    for attempt in range(attempts):
-        try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as resp:
-                status = resp.getcode()
-                raw = resp.read().decode("utf-8", errors="replace")
-                return status, json.loads(raw) if raw.strip() else None
-        except urllib.error.HTTPError as exc:
-            if exc.code in (429, 503) and retry_429 and attempt < len(backoff_schedule):
-                delay = backoff_schedule[attempt] + random.uniform(0.25, 0.9)
-                time.sleep(delay)
-                continue
-            raise
-        except (TimeoutError, urllib.error.URLError):
-            if retry_429 and attempt < 1:
-                time.sleep(1.0 + random.uniform(0.2, 0.6))
-                continue
-            raise
-    return 0, None
+    status, raw = _pooled_request(
+        url, method=method, payload=payload, extra_headers=extra_headers, accept="application/json", retry_429=retry_429
+    )
+    return status, json.loads(raw) if raw.strip() else None
 
 
 def load_workday_jd_cache() -> dict[str, dict[str, Any]]:
-    """Load persistent Workday JD cache and prune entries older than WORKDAY_CACHE_TTL_DAYS."""
-    if not WORKDAY_JD_CACHE_FILE.exists():
-        return {}
-    try:
-        raw = json.loads(WORKDAY_JD_CACHE_FILE.read_text(encoding="utf-8"))
-        if not isinstance(raw, dict):
-            return {}
-        now_dt = datetime.now(timezone.utc)
-        cutoff_secs = WORKDAY_CACHE_TTL_DAYS * 86400
-        pruned: dict[str, dict[str, Any]] = {}
-        for key, val in raw.items():
-            if not isinstance(val, dict):
+    """Load unified 30-day JD cache (auto-importing legacy workday_jd_cache.json entries)."""
+    now_dt = datetime.now(timezone.utc)
+    cutoff_secs = WORKDAY_CACHE_TTL_DAYS * 86400
+    merged: dict[str, dict[str, Any]] = {}
+    for path in (WORKDAY_JD_CACHE_FILE, JD_CACHE_FILE):
+        if not path.exists():
+            continue
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict):
                 continue
-            ts = val.get("cached_at") or ""
-            try:
-                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                if (now_dt - dt).total_seconds() <= cutoff_secs:
-                    pruned[key] = val
-            except Exception:
-                continue
-        return pruned
-    except Exception:
-        return {}
+            for key, val in raw.items():
+                if not isinstance(val, dict):
+                    continue
+                ts = val.get("cached_at") or ""
+                try:
+                    dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
+                    if (now_dt - dt).total_seconds() <= cutoff_secs:
+                        merged[key] = val
+                except Exception:
+                    continue
+        except Exception:
+            continue
+    return merged
 
 
 def save_workday_jd_cache(cache: dict[str, dict[str, Any]]) -> None:
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        tmp = WORKDAY_JD_CACHE_FILE.with_suffix(".tmp")
+        tmp = JD_CACHE_FILE.with_suffix(".tmp")
         tmp.write_text(json.dumps(cache, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        tmp.replace(WORKDAY_JD_CACHE_FILE)
+        tmp.replace(JD_CACHE_FILE)
     except Exception as exc:
-        print(f"[WARN] Failed to save workday_jd_cache.json: {exc}")
+        print(f"[WARN] Failed to save jd_cache.json: {exc}")
 
 
 def is_india_location(location: str) -> bool:
@@ -1170,10 +1301,14 @@ def fetch_smartrecruiters(
             jd_text = f"{dept_label} {exp_label}".strip()
             if is_india_location(loc) and passes_title_experience_filter(title):
                 stable_id = f"smartrecruiters_{comp_slug}_{job_id}"
+                sr_key = f"sr:{slug}:{job_id}"
+                sr_cached = jd_cache_get(sr_key, "smartrecruiters")
                 cached = (existing_by_id or {}).get(stable_id)
-                cached_snip = (cached or {}).get("jd_snippet") or ""
+                cached_snip = (sr_cached or {}).get("jd_snippet") or (cached or {}).get("jd_snippet") or ""
                 if len(cached_snip) >= 60 and not SENIOR_JD_META_RE.search(cached_snip):
                     jd_text = f"{jd_text} {cached_snip}".strip()
+                    if not sr_cached:
+                        jd_cache_set(sr_key, cached_snip, emp_type, j.get("releasedDate"))
                 else:
                     try:
                         _, detail = http_json(
@@ -1189,6 +1324,7 @@ def fetch_smartrecruiters(
                         full_jd = " ".join(t for t in sec_texts if t)
                         if full_jd:
                             jd_text = f"{jd_text} {full_jd}".strip()
+                            jd_cache_set(sr_key, full_jd, emp_type, j.get("releasedDate"))
                     except Exception:
                         pass
 
@@ -1222,6 +1358,7 @@ def fetch_workday(
 
     results = []
     details_fetched = 0
+    consecutive_429 = 0
     seen_ext_paths: set[str] = set()
     raw_postings: list[dict[str, Any]] = []
 
@@ -1280,8 +1417,7 @@ def fetch_workday(
             and not is_senior_url(apply_url)
         ):
             cache_key = ext_path or apply_url
-            with _WORKDAY_CACHE_LOCK:
-                wd_cached = _WORKDAY_JD_CACHE.get(cache_key)
+            wd_cached = jd_cache_get(cache_key, "workday")
             if wd_cached and len(wd_cached.get("jd_snippet") or "") >= 80:
                 jd_text = f"{bullets} {wd_cached['jd_snippet']}".strip()
                 if not emp_type and wd_cached.get("emp_type"):
@@ -1294,19 +1430,14 @@ def fetch_workday(
                 cached_snip = (cached or {}).get("jd_snippet") or ""
                 if len(cached_snip) >= 80:
                     jd_text = f"{bullets} {cached_snip}".strip()
-                    with _WORKDAY_CACHE_LOCK:
-                        _WORKDAY_JD_CACHE[cache_key] = {
-                            "jd_snippet": cached_snip[:420],
-                            "emp_type": emp_type,
-                            "posted_at": posted_raw,
-                            "cached_at": now_iso(),
-                        }
-                elif details_fetched < WORKDAY_MAX_UNCACHED_DETAILS:
+                    jd_cache_set(cache_key, cached_snip, emp_type, posted_raw)
+                elif details_fetched < WORKDAY_MAX_UNCACHED_DETAILS and consecutive_429 < 3:
                     try:
                         details_fetched += 1
-                        time.sleep(random.uniform(0.35, 0.55))
+                        time.sleep(random.uniform(0.3, 0.5))
                         detail_url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}{ext_path}"
                         _, detail = http_json(detail_url, retry_429=True)
+                        consecutive_429 = 0
                         info = (detail or {}).get("jobPostingInfo") or {}
                         desc = strip_html(info.get("jobDescription") or "")
                         if desc:
@@ -1323,13 +1454,10 @@ def fetch_workday(
                         if not posted_raw:
                             posted_raw = info.get("postedOn") or info.get("startDate")
                         if desc:
-                            with _WORKDAY_CACHE_LOCK:
-                                _WORKDAY_JD_CACHE[cache_key] = {
-                                    "jd_snippet": make_jd_snippet(desc, 420),
-                                    "emp_type": emp_type,
-                                    "posted_at": posted_raw,
-                                    "cached_at": now_iso(),
-                                }
+                            jd_cache_set(cache_key, desc, emp_type, posted_raw)
+                    except urllib.error.HTTPError as exc:
+                        if exc.code == 429:
+                            consecutive_429 += 1
                     except Exception:
                         pass
 
@@ -1787,24 +1915,34 @@ def fetch_bamboohr(company: dict[str, Any]) -> list[dict[str, Any]]:
             is_india_location(loc)
             and passes_title_experience_filter(title)
             and not is_senior_url(apply_url)
-            and details_fetched < 40
         ):
-            try:
-                details_fetched += 1
-                time.sleep(0.15)
-                _, detail = http_json(f"https://{slug}.bamboohr.com/careers/{jid}/detail", retry_429=False)
-                info = ((detail or {}).get("result") or {}).get("jobOpening") or {}
-                desc = strip_html(str(info.get("description") or ""))
-                if desc:
-                    jd_text = f"{dept} {desc}".strip()
-                if not emp_type and info.get("employmentStatusLabel"):
-                    emp_type = str(info["employmentStatusLabel"])
-                if not posted_raw and info.get("datePosted"):
-                    posted_raw = info["datePosted"]
-                if info.get("jobOpeningShareUrl"):
-                    apply_url = str(info["jobOpeningShareUrl"])
-            except Exception:
-                pass
+            bb_key = f"bamboohr:{slug}:{jid}"
+            bb_cached = jd_cache_get(bb_key, "bamboohr")
+            if bb_cached:
+                jd_text = f"{dept} {bb_cached['jd_snippet']}".strip()
+                if not emp_type and bb_cached.get("emp_type"):
+                    emp_type = str(bb_cached["emp_type"])
+                if not posted_raw and bb_cached.get("posted_at"):
+                    posted_raw = bb_cached["posted_at"]
+            elif details_fetched < 40:
+                try:
+                    details_fetched += 1
+                    time.sleep(0.15)
+                    _, detail = http_json(f"https://{slug}.bamboohr.com/careers/{jid}/detail", retry_429=False)
+                    info = ((detail or {}).get("result") or {}).get("jobOpening") or {}
+                    desc = strip_html(str(info.get("description") or ""))
+                    if desc:
+                        jd_text = f"{dept} {desc}".strip()
+                    if not emp_type and info.get("employmentStatusLabel"):
+                        emp_type = str(info["employmentStatusLabel"])
+                    if not posted_raw and info.get("datePosted"):
+                        posted_raw = info["datePosted"]
+                    if info.get("jobOpeningShareUrl"):
+                        apply_url = str(info["jobOpeningShareUrl"])
+                    if desc:
+                        jd_cache_set(bb_key, desc, emp_type, posted_raw)
+                except Exception:
+                    pass
 
         results.append(
             {
@@ -2127,35 +2265,45 @@ def fetch_rippling(company: dict[str, Any]) -> list[dict[str, Any]]:
                 is_india_location(loc)
                 and passes_title_experience_filter(title)
                 and not is_senior_url(apply_url)
-                and details_fetched < 30
             ):
-                try:
-                    details_fetched += 1
-                    time.sleep(0.15)
-                    _, det = http_json(
-                        f"https://api.rippling.com/platform/api/ats/v2/board/{slug}/jobs/{jid}",
-                        retry_429=False,
-                    )
-                    if isinstance(det, dict):
-                        desc_obj = det.get("description")
-                        if isinstance(desc_obj, dict):
-                            role_html = str(desc_obj.get("role") or "")
-                            comp_html = str(desc_obj.get("company") or "")
-                            desc = strip_html(f"{role_html} {comp_html}")
-                        else:
-                            desc = strip_html(str(desc_obj or ""))
-                        if desc:
-                            jd_text = f"{dept} {desc}".strip()
-                        et_obj = det.get("employmentType")
-                        if isinstance(et_obj, dict):
-                            emp_type = str(et_obj.get("id") or et_obj.get("label") or "")
-                        elif et_obj:
-                            emp_type = str(et_obj)
-                        posted_raw = det.get("createdOn")
-                        if det.get("url"):
-                            apply_url = str(det["url"]).strip()
-                except Exception:
-                    pass
+                rp_key = f"rippling:{slug}:{jid}"
+                rp_cached = jd_cache_get(rp_key, "rippling")
+                if rp_cached:
+                    jd_text = f"{dept} {rp_cached['jd_snippet']}".strip()
+                    if not emp_type and rp_cached.get("emp_type"):
+                        emp_type = str(rp_cached["emp_type"])
+                    if not posted_raw and rp_cached.get("posted_at"):
+                        posted_raw = rp_cached["posted_at"]
+                elif details_fetched < 30:
+                    try:
+                        details_fetched += 1
+                        time.sleep(0.15)
+                        _, det = http_json(
+                            f"https://api.rippling.com/platform/api/ats/v2/board/{slug}/jobs/{jid}",
+                            retry_429=False,
+                        )
+                        if isinstance(det, dict):
+                            desc_obj = det.get("description")
+                            if isinstance(desc_obj, dict):
+                                role_html = str(desc_obj.get("role") or "")
+                                comp_html = str(desc_obj.get("company") or "")
+                                desc = strip_html(f"{role_html} {comp_html}")
+                            else:
+                                desc = strip_html(str(desc_obj or ""))
+                            if desc:
+                                jd_text = f"{dept} {desc}".strip()
+                            et_obj = det.get("employmentType")
+                            if isinstance(et_obj, dict):
+                                emp_type = str(et_obj.get("id") or et_obj.get("label") or "")
+                            elif et_obj:
+                                emp_type = str(et_obj)
+                            posted_raw = det.get("createdOn")
+                            if det.get("url"):
+                                apply_url = str(det["url"]).strip()
+                            if desc:
+                                jd_cache_set(rp_key, desc, emp_type, posted_raw)
+                    except Exception:
+                        pass
 
             results.append(
                 {
@@ -2334,22 +2482,44 @@ def scrape_company(
     audit: dict[str, int] | None = None,
     audit_lock: threading.Lock | None = None,
 ) -> tuple[bool, list[dict[str, Any]], str]:
-    """Fetch and filter jobs for a single company, isolating errors."""
+    """Fetch and filter jobs for a single company, isolating errors and respecting per-ATS semaphores."""
     name = company["name"]
     ats = company["ats"]
     fetcher = FETCHERS.get(ats)
     if not fetcher:
         return False, [], f"Unsupported ATS: {ats}"
 
+    sem = _ATS_SEMAPHORES.get(ats, _DEFAULT_SEMAPHORE)
+    prev_ats = getattr(_CURRENT_ATS, "name", "")
+    _CURRENT_ATS.name = ats
+    t0 = time.monotonic()
+    ok = False
+    err_str = ""
+    raw_jobs: list[dict[str, Any]] = []
     try:
-        if ats in ("smartrecruiters", "workday", "eightfold"):
-            raw_jobs = fetcher(company, existing_by_id)
-        else:
-            raw_jobs = fetcher(company)
+        with sem:
+            if ats in ("smartrecruiters", "workday", "eightfold"):
+                raw_jobs = fetcher(company, existing_by_id)
+            else:
+                raw_jobs = fetcher(company)
+        ok = True
     except urllib.error.HTTPError as exc:
-        return False, [], f"HTTP {exc.code}"
+        err_str = f"HTTP {exc.code}"
     except Exception as exc:
-        return False, [], str(exc)
+        err_str = str(exc)
+    finally:
+        elapsed = time.monotonic() - t0
+        _CURRENT_ATS.name = prev_ats
+        with _METRICS_LOCK:
+            b = _metric_bucket(ats)
+            b["boards"] += 1
+            b["wall_time_s"] += elapsed
+            if not ok:
+                b["errors"] += 1
+            _BOARD_TIMINGS.append((elapsed, name, ats))
+
+    if not ok:
+        return False, [], err_str
 
     def _bump(key: str) -> None:
         if audit is None:
@@ -2441,12 +2611,15 @@ def is_remote_apac_or_india(location: str, title: str = "") -> bool:
 
 
 def http_text(url: str, timeout: int = TIMEOUT_SECONDS, extra_headers: dict[str, str] | None = None) -> str:
-    headers = {"User-Agent": USER_AGENT}
-    if extra_headers:
-        headers.update(extra_headers)
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+    _, raw = _pooled_request(
+        url,
+        method="GET",
+        extra_headers=extra_headers,
+        accept="text/html,application/xml,application/xhtml+xml,*/*",
+        retry_429=True,
+        timeout=(5.0, float(timeout)),
+    )
+    return raw
 
 
 def api_json(
@@ -2456,17 +2629,16 @@ def api_json(
     extra_headers: dict[str, str] | None = None,
     timeout: int = 12,
 ) -> Any:
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
-    if extra_headers:
-        headers.update(extra_headers)
-    data = None
-    if payload is not None:
-        data = json.dumps(payload).encode("utf-8")
-        headers.setdefault("Content-Type", "application/json")
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp:
-        raw = resp.read().decode("utf-8", errors="replace")
-        return json.loads(raw) if raw.strip() else None
+    _, raw = _pooled_request(
+        url,
+        method=method,
+        payload=payload,
+        extra_headers=extra_headers,
+        accept="application/json",
+        retry_429=True,
+        timeout=(5.0, float(timeout)),
+    )
+    return json.loads(raw) if raw.strip() else None
 
 
 def normalize_remote_feed_job(
@@ -3261,9 +3433,6 @@ def main() -> None:
             job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
         fresh_jobs.append(job)
 
-    non_workday = [c for c in companies if c.get("ats") not in ("workday", "workable")]
-    workday_comps = [c for c in companies if c.get("ats") in ("workday", "workable")]
-
     def _process_future_result(comp: dict[str, Any], res: tuple[bool, list[dict[str, Any]], str]) -> None:
         nonlocal succeeded, failed
         ok, jobs, err = res
@@ -3294,30 +3463,58 @@ def main() -> None:
         for job in jobs:
             _add_with_dedup(job)
 
-    print(f"Scraping live India jobs from {len(companies)} verified companies...")
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {
-            pool.submit(scrape_company, comp, run_ts, existing_by_id, audit, audit_lock): comp
-            for comp in non_workday
-        }
-        for fut in as_completed(futures):
-            _process_future_result(futures[fut], fut.result())
+    def _run_feed(label: str, feed_key: str, fn: Any) -> tuple[str, list[dict[str, Any]], int]:
+        prev_ats = getattr(_CURRENT_ATS, "name", "")
+        _CURRENT_ATS.name = feed_key
+        t0 = time.monotonic()
+        err_hit = False
+        try:
+            items, raw_cnt = fn(run_ts, audit)
+            return label, items, raw_cnt
+        except Exception as exc:
+            err_hit = True
+            print(f"[WARN] Feed {label} failed: {exc}")
+            return label, [], 0
+        finally:
+            elapsed = time.monotonic() - t0
+            _CURRENT_ATS.name = prev_ats
+            with _METRICS_LOCK:
+                b = _metric_bucket(feed_key)
+                b["boards"] += 1
+                b["wall_time_s"] += elapsed
+                if err_hit:
+                    b["errors"] += 1
+                _BOARD_TIMINGS.append((elapsed, label, feed_key))
 
-    # Scrape Workday gently (max 2 concurrent) to avoid HTTP 429 rate-limiting
-    with ThreadPoolExecutor(max_workers=2) as wd_pool:
-        wd_futures = {}
-        for idx, comp in enumerate(workday_comps):
-            if idx > 0:
-                time.sleep(0.25)
-            wd_futures[
-                wd_pool.submit(scrape_company, comp, run_ts, existing_by_id, audit, audit_lock)
-            ] = comp
-        for fut in as_completed(wd_futures):
-            _process_future_result(wd_futures[fut], fut.result())
-
+    feed_specs = [
+        ("Startup Jobs", "startupjobs", fetch_startup_jobs),
+        ("MeetFrank", "meetfrank", fetch_meetfrank_jobs),
+        ("Unstop", "unstop", fetch_unstop_jobs),
+        ("Hiring.cafe", "hiring_cafe", fetch_hiring_cafe_jobs),
+        ("Amazon Jobs", "amazon_jobs", fetch_amazon_jobs),
+    ]
     source_audit: dict[str, tuple[int, int]] = {}
-    for job in fetch_free_remote_feeds(run_ts, audit, source_audit):
-        _add_with_dedup(job)
+    pool_label = "pooled requests.Session(32)" if _HTTP_SESSION is not None else "urllib fallback"
+    print(
+        f"Scraping {len(companies)} verified boards + {len(feed_specs)} feeds "
+        f"in shared pool (max_workers={POOL_MAX_WORKERS}, {pool_label})..."
+    )
+    with ThreadPoolExecutor(max_workers=POOL_MAX_WORKERS) as pool:
+        board_futures = {
+            pool.submit(scrape_company, comp, run_ts, existing_by_id, audit, audit_lock): comp
+            for comp in companies
+        }
+        feed_futures = {
+            pool.submit(_run_feed, label, fkey, fn): label
+            for label, fkey, fn in feed_specs
+        }
+        for fut in as_completed(board_futures):
+            _process_future_result(board_futures[fut], fut.result())
+        for fut in as_completed(feed_futures):
+            label, items, raw_cnt = fut.result()
+            source_audit[label] = (raw_cnt, len(items))
+            for job in items:
+                _add_with_dedup(job)
 
     # Purge past leaks & stale (>30d) listings, re-apply role_type & filters, and auto-expire missing jobs
     expired_jobs: list[dict[str, Any]] = []
@@ -3521,6 +3718,19 @@ def main() -> None:
     print("-" * 72)
     for ats, cnt in sorted(ats_counts.items()):
         print(f"  ATS    | {ats:<26} : {cnt}")
+    print("-" * 72)
+    print("Per-ATS Telemetry (ATS / Source | Boards | Wall Time (s) | HTTP 429s | Errors | Cache Hits):")
+    with _METRICS_LOCK:
+        for ats_key, m in sorted(_ATS_METRICS.items(), key=lambda kv: kv[1]["wall_time_s"], reverse=True):
+            print(
+                f"  {ats_key:<18} | {m['boards']:>6} | {m['wall_time_s']:>13.1f} | "
+                f"{m['http_429s']:>9} | {m['errors']:>6} | {m['cache_hits']:>10}"
+            )
+        slowest = sorted(_BOARD_TIMINGS, key=lambda x: x[0], reverse=True)[:5]
+    if slowest:
+        print("Top 5 Slowest Individual Boards:")
+        for secs, cname, ats_key in slowest:
+            print(f"  - {cname} ({ats_key}): {secs:.1f}s")
     print("-" * 72)
     active_sorted = [j for j in all_jobs if j.get("is_active")]
     print("20 Random Kept Jobs (Spot-Check):")

@@ -20,6 +20,8 @@ function isTypingTarget(el) {
 export function useKeyboardTriage({
   enabled,
   jobs,
+  visibleCount = Infinity,
+  onNeedMore,
   onOpenDetail,
   onToggleSave,
   onApply,
@@ -55,6 +57,9 @@ export function useKeyboardTriage({
         e.preventDefault();
         setActiveIndex((prev) => {
           const next = Math.min(prev + 1, jobs.length - 1);
+          if (next >= visibleCount && jobs.length > visibleCount) {
+            onNeedMore?.();
+          }
           const id = jobs[next]?.id;
           if (id) {
             window.requestAnimationFrame(() => {
@@ -101,7 +106,7 @@ export function useKeyboardTriage({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [enabled, jobs, activeIndex, onOpenDetail, onToggleSave, onApply, onIgnore, onOpenHelp]);
+  }, [enabled, jobs, visibleCount, onNeedMore, activeIndex, onOpenDetail, onToggleSave, onApply, onIgnore, onOpenHelp]);
 
   return { activeIndex, setActiveIndex };
 }

@@ -18,6 +18,7 @@ export const ALL_CATEGORIES = [
   'Other Early-Career',
 ];
 
+export const PAGE_SIZE = 40;
 export const EXP_OPTIONS = ['All', 'Fresher (0-1 yr)', 'Early Career (0-2 yrs)'];
 
 export const FRESHNESS_OPTIONS = [
@@ -218,7 +219,7 @@ export function useJobFilters({
   );
   const [minMatchOnly, setMinMatchOnly] = useState(false);
   const [onlyNewSinceVisit, setOnlyNewSinceVisit] = useState(false);
-  const [visibleFeedCount, setVisibleFeedCount] = useState(30);
+  const [visibleFeedCount, setVisibleFeedCount] = useState(PAGE_SIZE);
 
   // Sync active filters to shareable URL query params (no reload)
   useEffect(() => {
@@ -241,8 +242,9 @@ export function useJobFilters({
   }, [activeTab, roleTypeFilter, trackFilter, expFilter, cityFilter, workModeFilter, freshnessFilter, searchQuery]);
 
   useEffect(() => {
-    setVisibleFeedCount(30);
+    setVisibleFeedCount(PAGE_SIZE);
   }, [
+    activeTab,
     roleTypeFilter,
     trackFilter,
     industryFilter,

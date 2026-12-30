@@ -26,6 +26,7 @@ import {
 export default function FilterBar({
   filters,
   resultCount,
+  visibleCount,
   density,
   onDensityChange,
   savedRadars = [],
@@ -268,7 +269,16 @@ export default function FilterBar({
             aria-atomic="true"
             className="text-xs text-slate-500 tabular-nums dark:text-slate-400"
           >
-            <strong className="text-slate-900 dark:text-white">{resultCount}</strong> jobs
+            {typeof visibleCount === 'number' && visibleCount < resultCount ? (
+              <>
+                Showing <strong className="text-slate-900 dark:text-white">{visibleCount.toLocaleString()}</strong> of{' '}
+                <strong className="text-slate-900 dark:text-white">{resultCount.toLocaleString()}</strong> active roles
+              </>
+            ) : (
+              <>
+                Showing <strong className="text-slate-900 dark:text-white">{resultCount.toLocaleString()}</strong> active roles
+              </>
+            )}
           </p>
 
           <a

@@ -14,6 +14,9 @@ import { WATCHLIST_STATUSES } from '../services/storage';
 import { formatRelativeTime, formatShortDate } from '../utils/time';
 import CompanyAvatar from './CompanyAvatar';
 import EmptyState from './EmptyState';
+import LoadMoreBar from './ui/LoadMoreBar';
+
+const WATCHLIST_PAGE_SIZE = 50;
 
 const DOMAIN_OPTIONS = [
   'All',
@@ -82,7 +85,7 @@ export default function WatchlistTab({
   const [onlyUnchecked, setOnlyUnchecked] = useState(false);
   const [hideBroken, setHideBroken] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(30);
+  const [visibleCount, setVisibleCount] = useState(WATCHLIST_PAGE_SIZE);
 
   const [newName, setNewName] = useState('');
   const [newUrl, setNewUrl] = useState('');
@@ -92,7 +95,7 @@ export default function WatchlistTab({
   const [saveNotice, setSaveNotice] = useState('');
 
   useEffect(() => {
-    setVisibleCount(30);
+    setVisibleCount(WATCHLIST_PAGE_SIZE);
   }, [query, domain, onlyUnchecked, hideBroken]);
 
   function handleAddSubmit(e) {
@@ -495,17 +498,13 @@ export default function WatchlistTab({
               );
             })}
           </div>
-          {filtered.length > visibleCount && (
-            <div className="mt-5 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((prev) => prev + 30)}
-                className="glass-panel rounded-full px-5 py-2 text-xs font-semibold text-slate-800 transition hover:scale-[1.02] dark:text-white"
-              >
-                Show 30 More ({filtered.length - visibleCount} remaining)
-              </button>
-            </div>
-          )}
+          <LoadMoreBar
+            visibleCount={Math.min(visibleCount, filtered.length)}
+            totalCount={filtered.length}
+            pageSize={WATCHLIST_PAGE_SIZE}
+            onLoadMore={() => setVisibleCount((prev) => prev + WATCHLIST_PAGE_SIZE)}
+            itemLabel="companies"
+          />
         </>
       )}
     </section>
