@@ -2484,5 +2484,327 @@
       "securities operations"
     ],
     "checked_at": "2026-12-30T03:00:31Z"
+  },
+  "ashby_allwyn-corp_2e38f548-9b6d-4e93-a97c-9908dea1b1e3": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sourcing",
+      "recruiting",
+      "qualifying candidates",
+      "salary negotiations",
+      "tracking",
+      "understanding requirements"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_cynlr_f272aaf8-cd5f-475d-9c41-5b1325291775": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "testing",
+      "certification"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_aiprise_4994f7fc-b974-420f-9823-32d6c493f5c2": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "frontend",
+      "JavaScript",
+      "React",
+      "UI/UX",
+      "compliance",
+      "KYB",
+      "AML",
+      "sanctions screening",
+      "risk scoring",
+      "AI"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_bolna_2ceb7349-ccd0-46b8-957c-03321846cf59": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "compliance",
+      "audit",
+      "security questionnaires",
+      "IT administration",
+      "SaaS tools",
+      "vendor management",
+      "SOC 2",
+      "ISO 27001"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_bolna_b193b75d-93b3-40b4-93fa-43a2c9d50583": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "go-to-market",
+      "sales",
+      "account management",
+      "pipeline building",
+      "deal closure",
+      "relationship building",
+      "enterprise customers"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_bolna_13723577-e495-4ba5-b604-356d9465ff03": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Voice AI",
+      "Customer Support",
+      "Sales",
+      "Conversation Analysis"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_bolna_5224acad-a878-41ae-88da-b2be6678b3d0": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Voice AI",
+      "Data Science",
+      "Machine Learning"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_bolna_dae9d4f0-fcef-478d-a774-86e80eb437ac": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Backend Engineering",
+      "Voice AI",
+      "Speech-to-Text",
+      "LLM",
+      "Text-to-Speech",
+      "Telephony",
+      "Billing",
+      "Analytics"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_bolna_a001799a-515e-4616-ab3e-ed2ffe66d71e": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Strategy",
+      "Product Management",
+      "Engineering",
+      "Systems Building",
+      "Leadership"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_airbound_a4e90a0d-10a9-4d09-888e-bfce3d938f48": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "People Operations",
+      "Administration"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_certa_f526ed60-d978-46a6-b44a-a0bdb17ce7ea": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Client Experience",
+      "AI-native",
+      "third-party risk management",
+      "onboarding",
+      "continuous monitoring",
+      "offboarding",
+      "no-code platform",
+      "vendor management",
+      "compliance",
+      "ESG"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_certa_2eee37a0-31f5-4302-bbaf-0e729b61c9e2": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Professional Services",
+      "AI-native",
+      "third-party risk management",
+      "onboarding",
+      "continuous monitoring",
+      "offboarding",
+      "no-code platform",
+      "vendor management",
+      "compliance",
+      "ESG"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_kantiv_3babc809-c055-497d-b9c4-8cd4ebe58777": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Sales",
+      "Sales Development",
+      "AI",
+      "AEC",
+      "Coaching",
+      "Detail-oriented",
+      "Self-driven"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_interview-kickstart_c8d03b58-fa5d-4eae-a333-9ce1b4a1dc6c": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Employee Engagement",
+      "Employee Experience",
+      "Internal Communications",
+      "Engagement Activities",
+      "Feedback",
+      "Workplace Culture",
+      "Coordination"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_commure_2eb7810d-b2ae-4365-9c1d-2fe94dcb7cfc": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "healthcare",
+      "documentation",
+      "ambient AI",
+      "dictation",
+      "intelligent agents",
+      "patient workflow",
+      "revenue workflow",
+      "RCM",
+      "claims processing"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_commure_04219043-e214-415c-a4a7-eea5338e2289": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "healthcare",
+      "documentation",
+      "ambient AI",
+      "dictation",
+      "intelligent agents",
+      "patient workflow",
+      "revenue workflow",
+      "RCM",
+      "claims processing"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_commure_5f060e64-f46b-44b0-b86d-cd7c4ba56328": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "healthcare",
+      "documentation",
+      "ambient AI",
+      "dictation",
+      "intelligent agents",
+      "patient workflow",
+      "revenue workflow",
+      "RCM",
+      "claims processing"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_meraki-labs_c9a37f82-b27a-42aa-b1bd-26bf0f5ba51d": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "marketing",
+      "growth marketing",
+      "administrative",
+      "communication",
+      "project coordination"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_meraki-labs_cc22be2a-8bdd-4bbb-a0d1-c9a12f1a06a1": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "web",
+      "digital",
+      "project coordination",
+      "marketing",
+      "content management",
+      "communication"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_meraki-labs_aebeef15-436c-4569-8b11-cd9fd2852469": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Human Resources",
+      "Recruitment",
+      "Talent Acquisition",
+      "Interviewing",
+      "Communication"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_oaknorth_bad0d11f-9d31-4fdc-9b0c-e53c53427958": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Software Engineering",
+      "Application Security",
+      "Cyber Security"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_jellyfishcareers_83e0a3a6-5aeb-49b3-9046-1ccf03fd6c56": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Project Management",
+      "Creative Production",
+      "Branding",
+      "Workflow Management",
+      "Marketing"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_sarvam-ai_a0ccec8b-c0da-4394-b29c-f4a98c4e514d": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Technical Writing",
+      "Documentation",
+      "AI",
+      "Sovereign AI",
+      "Communication"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_sarvam-ai_9d8a0c6b-c391-46bf-960d-1b733f999863": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Deployment Strategy",
+      "AI Deployment",
+      "Infrastructure",
+      "Business Strategy",
+      "Project Management",
+      "Stakeholder Management"
+    ],
+    "checked_at": "2026-12-30T13:00:34Z"
   }
 }
