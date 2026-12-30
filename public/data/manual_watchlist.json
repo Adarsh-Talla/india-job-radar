@@ -50,15 +50,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Acko Technology",
-    "careers_url": "https://www.acko.com/careers/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Acuity Knowledge Partners",
     "careers_url": "https://www.acuitykp.com/careers/",
     "domain_focus": [
@@ -203,17 +194,6 @@
     "domain_focus": [
       "Product Management",
       "Business Analytics & Strategy"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Amazon",
-    "careers_url": "https://www.amazon.jobs/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Supply Chain & Operations",
-      "Finance"
     ],
     "reason": "non-api-portal"
   },
@@ -443,16 +423,6 @@
       "Finance",
       "Supply Chain & Operations",
       "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Bain Capability Network",
-    "careers_url": "https://www.bain.com/careers/",
-    "domain_focus": [
-      "Business Analytics & Strategy",
-      "Finance",
-      "Supply Chain & Operations"
     ],
     "reason": "non-api-portal"
   },
@@ -890,16 +860,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Cisco",
-    "careers_url": "https://jobs.cisco.com/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Supply Chain & Operations"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Citi",
     "careers_url": "https://jobs.citi.com/",
     "domain_focus": [
@@ -1286,16 +1246,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Delhivery Tech",
-    "careers_url": "https://www.delhivery.com/careers/",
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Dell Technologies",
     "careers_url": "https://jobs.dell.com/",
     "domain_focus": [
@@ -1353,15 +1303,6 @@
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "DHL Group",
-    "careers_url": "https://careers.dhl.com/",
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy"
     ],
     "reason": "non-api-portal"
   },
@@ -1685,16 +1626,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Fi.Money",
-    "careers_url": "https://fi.money/careers",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Fidelity International",
     "careers_url": "https://careers.fidelityinternational.com/",
     "domain_focus": [
@@ -1835,15 +1766,6 @@
   },
   {
     "name": "Gartner",
-    "careers_url": "https://jobs.gartner.com/",
-    "domain_focus": [
-      "Business Analytics & Strategy",
-      "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Gartner India",
     "careers_url": "https://jobs.gartner.com/",
     "domain_focus": [
       "Business Analytics & Strategy",
@@ -2260,16 +2182,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "IDFC FIRST Bank",
-    "careers_url": "https://www.idfcfirstbank.com/careers",
-    "domain_focus": [
-      "Finance",
-      "Business Analytics & Strategy",
-      "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "IDfy",
     "careers_url": "https://www.idfy.com/careers/",
     "domain_focus": [
@@ -2452,16 +2364,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Jar App",
-    "careers_url": "https://www.myjar.app/careers",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Jio",
     "careers_url": "https://careers.jio.com/",
     "domain_focus": [
@@ -2609,15 +2511,6 @@
   },
   {
     "name": "Keka HR",
-    "careers_url": "https://www.keka.com/careers",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Keka Technologies",
     "careers_url": "https://www.keka.com/careers",
     "domain_focus": [
       "Product Management",
@@ -2902,26 +2795,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Lenskart",
-    "careers_url": "https://hiring.lenskart.com/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Supply Chain & Operations"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Lenskart Solutions",
-    "careers_url": "https://hiring.lenskart.com/",
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Licious",
     "careers_url": "https://www.licious.in/careers",
     "domain_focus": [
@@ -3065,15 +2938,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "MakeMyTrip (Goibibo)",
-    "careers_url": "https://careers.makemytrip.com/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Mamaearth (Honasa)",
     "careers_url": "https://honasa.in/careers/",
     "domain_focus": [
@@ -3106,16 +2970,6 @@
   {
     "name": "Marico",
     "careers_url": "https://marico.com/india/careers",
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Mars India",
-    "careers_url": "https://careers.mars.com/",
     "domain_focus": [
       "Supply Chain & Operations",
       "Business Analytics & Strategy",
@@ -3187,16 +3041,6 @@
       "Finance",
       "Supply Chain & Operations",
       "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "McKinsey Knowledge Center",
-    "careers_url": "https://www.mckinsey.com/careers",
-    "domain_focus": [
-      "Business Analytics & Strategy",
-      "Finance",
-      "Supply Chain & Operations"
     ],
     "reason": "non-api-portal"
   },
@@ -3452,16 +3296,6 @@
   },
   {
     "name": "Niyo",
-    "careers_url": "https://goniyo.com/careers/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Niyo Solutions",
     "careers_url": "https://goniyo.com/careers/",
     "domain_focus": [
       "Product Management",
@@ -3772,16 +3606,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Perfios Software",
-    "careers_url": "https://www.perfios.com/careers/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Persistent Systems",
     "careers_url": "https://www.persistent.com/careers/",
     "domain_focus": [
@@ -3869,16 +3693,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Pine Labs Tech",
-    "careers_url": "https://www.pinelabs.com/careers",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Pipedrive",
     "careers_url": "https://www.pipedrive.com/en/jobs",
     "domain_focus": [
@@ -3918,15 +3732,6 @@
   },
   {
     "name": "Postman",
-    "careers_url": "https://www.postman.com/company/careers/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Postman India",
     "careers_url": "https://www.postman.com/company/careers/",
     "domain_focus": [
       "Product Management",
@@ -4195,26 +4000,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Rippling",
-    "careers_url": "https://www.rippling.com/careers",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Rippling India",
-    "careers_url": "https://www.rippling.com/careers",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy",
-      "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Rivigo",
     "careers_url": "https://www.rivigo.com/careers/",
     "domain_focus": [
@@ -4404,16 +4189,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Shadowfax Tech",
-    "careers_url": "https://www.shadowfax.in/careers",
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "ShareChat",
     "careers_url": "https://sharechat.com/careers",
     "domain_focus": [
@@ -4434,16 +4209,6 @@
   },
   {
     "name": "Shiprocket",
-    "careers_url": "https://www.shiprocket.in/careers/",
-    "domain_focus": [
-      "Supply Chain & Operations",
-      "Business Analytics & Strategy",
-      "Product Management"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Shiprocket Tech",
     "careers_url": "https://www.shiprocket.in/careers/",
     "domain_focus": [
       "Supply Chain & Operations",
@@ -5355,15 +5120,6 @@
     "reason": "non-api-portal"
   },
   {
-    "name": "Wingify (VWO)",
-    "careers_url": "https://wingify.com/careers/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
     "name": "Wint Wealth",
     "careers_url": "https://www.wintwealth.com/careers/",
     "domain_focus": [
@@ -5551,15 +5307,6 @@
       "Product Management",
       "Business Analytics & Strategy",
       "Finance"
-    ],
-    "reason": "non-api-portal"
-  },
-  {
-    "name": "Zoho Corp",
-    "careers_url": "https://www.zoho.com/careers/",
-    "domain_focus": [
-      "Product Management",
-      "Business Analytics & Strategy"
     ],
     "reason": "non-api-portal"
   },

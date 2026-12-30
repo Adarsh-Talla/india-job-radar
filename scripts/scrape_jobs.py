@@ -1651,6 +1651,528 @@ def fetch_successfactors(company: dict[str, Any]) -> list[dict[str, Any]]:
     return results
 
 
+def fetch_workable(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Workable public widget JSON API (?details=true) with polite delay & 429 backoff."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    time.sleep(random.uniform(0.4, 0.6))
+    url = f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true"
+    _, data = http_json(url, retry_429=True)
+    jobs = (data or {}).get("jobs") or [] if isinstance(data, dict) else []
+    results: list[dict[str, Any]] = []
+    for j in jobs:
+        if not isinstance(j, dict):
+            continue
+        loc_parts = [j.get("city"), j.get("state"), j.get("country")]
+        loc = ", ".join(str(p).strip() for p in loc_parts if p and str(p).strip())
+        if isinstance(j.get("locations"), list):
+            extra_locs = []
+            for lo in j["locations"]:
+                if isinstance(lo, dict):
+                    lp = ", ".join(
+                        str(p).strip()
+                        for p in (lo.get("city"), lo.get("region"), lo.get("country"))
+                        if p and str(p).strip()
+                    )
+                    if lp and lp.lower() not in loc.lower():
+                        extra_locs.append(lp)
+            if extra_locs:
+                loc = f"{loc}; {'; '.join(extra_locs)}".strip("; ")
+        if j.get("telecommuting") and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        desc = strip_html(str(j.get("description") or ""))
+        reqs = strip_html(str(j.get("requirements") or ""))
+        jd = f"{desc} {reqs}".strip()
+        dept = str(j.get("department") or "").strip()
+        if dept:
+            jd = f"{dept} {jd}".strip()
+        raw_id = str(j.get("shortcode") or j.get("id") or "")
+        results.append(
+            {
+                "raw_id": raw_id,
+                "title": str(j.get("title") or "").strip(),
+                "location": loc,
+                "apply_url": str(j.get("url") or j.get("application_url") or "").strip(),
+                "jd_text": jd,
+                "employment_type": str(j.get("employment_type") or ""),
+                "posted_at": j.get("published_on") or j.get("created_at"),
+            }
+        )
+    return results
+
+
+def fetch_recruitee(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Recruitee public /api/offers/ JSON endpoint."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    url = f"https://{slug}.recruitee.com/api/offers/"
+    _, data = http_json(url, retry_429=False)
+    offers = (data or {}).get("offers") or [] if isinstance(data, dict) else []
+    results: list[dict[str, Any]] = []
+    for j in offers:
+        if not isinstance(j, dict):
+            continue
+        loc = str(j.get("location") or "").strip()
+        if not loc:
+            loc = ", ".join(
+                str(p).strip()
+                for p in (j.get("city"), j.get("state_name"), j.get("country"))
+                if p and str(p).strip()
+            )
+        if j.get("remote") and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        desc = strip_html(str(j.get("description") or ""))
+        reqs = strip_html(str(j.get("requirements") or ""))
+        jd = f"{desc} {reqs}".strip()
+        dept = str(j.get("department") or "").strip()
+        if dept:
+            jd = f"{dept} {jd}".strip()
+        results.append(
+            {
+                "raw_id": str(j.get("id") or ""),
+                "title": str(j.get("title") or "").strip(),
+                "location": loc,
+                "apply_url": str(j.get("careers_url") or j.get("careers_apply_url") or "").strip(),
+                "jd_text": jd,
+                "employment_type": str(j.get("employment_type_code") or ""),
+                "posted_at": j.get("published_at") or j.get("created_at"),
+            }
+        )
+    return results
+
+
+def fetch_bamboohr(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """BambooHR /careers/list + Gate 1 & Gate 2 pre-filtered /careers/{id}/detail."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    url = f"https://{slug}.bamboohr.com/careers/list"
+    _, data = http_json(url, retry_429=False)
+    items = (data or {}).get("result") or [] if isinstance(data, dict) else []
+    results: list[dict[str, Any]] = []
+    details_fetched = 0
+    for j in items:
+        if not isinstance(j, dict):
+            continue
+        jid = str(j.get("id") or "").strip()
+        title = str(j.get("jobOpeningName") or "").strip()
+        if not jid or not title:
+            continue
+        loc_obj = j.get("location") if isinstance(j.get("location"), dict) else {}
+        loc = ", ".join(
+            str(p).strip()
+            for p in (loc_obj.get("city"), loc_obj.get("state"), loc_obj.get("country"))
+            if p and str(p).strip()
+        )
+        if not loc and j.get("atsLocation"):
+            al = j["atsLocation"]
+            if isinstance(al, dict):
+                loc = ", ".join(
+                    str(p).strip()
+                    for p in (al.get("city"), al.get("state"), al.get("country"))
+                    if p and str(p).strip()
+                )
+        if j.get("isRemote") and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        apply_url = f"https://{slug}.bamboohr.com/careers/{jid}"
+        dept = str(j.get("departmentLabel") or "").strip()
+        jd_text = dept
+        emp_type = str(j.get("employmentStatusLabel") or "")
+        posted_raw = j.get("datePosted") or None
+
+        # Pre-filter Gate 1 + Gate 2 BEFORE spending detail requests
+        if (
+            is_india_location(loc)
+            and passes_title_experience_filter(title)
+            and not is_senior_url(apply_url)
+            and details_fetched < 40
+        ):
+            try:
+                details_fetched += 1
+                time.sleep(0.15)
+                _, detail = http_json(f"https://{slug}.bamboohr.com/careers/{jid}/detail", retry_429=False)
+                info = ((detail or {}).get("result") or {}).get("jobOpening") or {}
+                desc = strip_html(str(info.get("description") or ""))
+                if desc:
+                    jd_text = f"{dept} {desc}".strip()
+                if not emp_type and info.get("employmentStatusLabel"):
+                    emp_type = str(info["employmentStatusLabel"])
+                if not posted_raw and info.get("datePosted"):
+                    posted_raw = info["datePosted"]
+                if info.get("jobOpeningShareUrl"):
+                    apply_url = str(info["jobOpeningShareUrl"])
+            except Exception:
+                pass
+
+        results.append(
+            {
+                "raw_id": jid,
+                "title": title,
+                "location": loc,
+                "apply_url": apply_url,
+                "jd_text": jd_text,
+                "employment_type": emp_type,
+                "posted_at": posted_raw,
+            }
+        )
+    return results
+
+
+def fetch_breezy(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Breezy HR public /json?verbose=true feed."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    url = f"https://{slug}.breezy.hr/json?verbose=true"
+    _, data = http_json(url, retry_429=False)
+    items = data if isinstance(data, list) else []
+    results: list[dict[str, Any]] = []
+    for j in items:
+        if not isinstance(j, dict):
+            continue
+        loc_obj = j.get("location") if isinstance(j.get("location"), dict) else {}
+        loc = str(loc_obj.get("name") or "").strip()
+        if not loc:
+            loc = ", ".join(
+                str(p).strip()
+                for p in (loc_obj.get("city"), loc_obj.get("state", {}).get("name") if isinstance(loc_obj.get("state"), dict) else loc_obj.get("state"), loc_obj.get("country", {}).get("name") if isinstance(loc_obj.get("country"), dict) else loc_obj.get("country"))
+                if p and str(p).strip()
+            )
+        if loc_obj.get("is_remote") and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        desc = strip_html(str(j.get("description") or ""))
+        dept = str(j.get("department") or "").strip()
+        if dept:
+            desc = f"{dept} {desc}".strip()
+        type_obj = j.get("type") if isinstance(j.get("type"), dict) else {}
+        emp_type = str(type_obj.get("name") or j.get("type") or "")
+        results.append(
+            {
+                "raw_id": str(j.get("id") or j.get("friendly_id") or ""),
+                "title": str(j.get("name") or "").strip(),
+                "location": loc,
+                "apply_url": str(j.get("url") or "").strip(),
+                "jd_text": desc,
+                "employment_type": emp_type,
+                "posted_at": j.get("published_date") or j.get("creation_date"),
+            }
+        )
+    return results
+
+
+def fetch_teamtailor(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Teamtailor public /jobs.json feed with automatic /jobs.rss XML fallback."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    prefer_rss = (company.get("feed_mode") or "").lower() == "rss"
+    results: list[dict[str, Any]] = []
+
+    if not prefer_rss:
+        try:
+            _, data = http_json(f"https://{slug}.teamtailor.com/jobs.json", retry_429=False)
+            jobs = (data or {}).get("data") or [] if isinstance(data, dict) else (data if isinstance(data, list) else [])
+            for j in jobs:
+                if not isinstance(j, dict):
+                    continue
+                loc = str(j.get("location") or "").strip()
+                if j.get("remote-status") and "remote" in str(j["remote-status"]).lower() and "remote" not in loc.lower():
+                    loc = f"{loc} (Remote)".strip()
+                results.append(
+                    {
+                        "raw_id": str(j.get("id") or ""),
+                        "title": str(j.get("title") or "").strip(),
+                        "location": loc,
+                        "apply_url": str(j.get("url") or "").strip(),
+                        "jd_text": strip_html(str(j.get("body") or j.get("description") or "")),
+                        "employment_type": str(j.get("employment-type") or ""),
+                        "posted_at": j.get("created-at") or j.get("published-at"),
+                    }
+                )
+            if results:
+                return results
+        except Exception:
+            pass
+
+    xml_raw = http_text(f"https://{slug}.teamtailor.com/jobs.rss", timeout=12)
+    root = ET.fromstring(xml_raw)
+    tt_ns = "{https://teamtailor.com/locations}"
+    for idx, item in enumerate(root.findall("./channel/item")):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        if not title or not link:
+            continue
+        guid = (item.findtext("guid") or link).strip()
+        raw_id = guid.rstrip("/").split("/")[-1] or str(idx)
+        loc_parts: list[str] = []
+        for loc_el in item.findall(f"{tt_ns}locations/{tt_ns}location"):
+            name = (loc_el.findtext(f"{tt_ns}name") or "").strip()
+            city = (loc_el.findtext(f"{tt_ns}city") or "").strip()
+            country = (loc_el.findtext(f"{tt_ns}country") or "").strip()
+            lbl = ", ".join(p for p in (city or name, country) if p)
+            if lbl and lbl not in loc_parts:
+                loc_parts.append(lbl)
+        loc = "; ".join(loc_parts)
+        rem_status = (item.findtext("remoteStatus") or "").strip().lower()
+        if "remote" in rem_status and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        desc = strip_html(item.findtext("description") or "")
+        pub_date = (item.findtext("pubDate") or "").strip()
+        results.append(
+            {
+                "raw_id": raw_id,
+                "title": title,
+                "location": loc,
+                "apply_url": link,
+                "jd_text": desc,
+                "employment_type": "",
+                "posted_at": pub_date,
+            }
+        )
+    return results
+
+
+def fetch_pinpoint(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Pinpoint HQ public /postings.json endpoint."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    url = f"https://{slug}.pinpointhq.com/postings.json"
+    _, data = http_json(url, retry_429=False)
+    items = (data or {}).get("data") or [] if isinstance(data, dict) else (data if isinstance(data, list) else [])
+    results: list[dict[str, Any]] = []
+    for j in items:
+        if not isinstance(j, dict):
+            continue
+        loc_obj = j.get("location") if isinstance(j.get("location"), dict) else {}
+        loc = str(loc_obj.get("name") or "").strip()
+        if not loc:
+            loc = ", ".join(
+                str(p).strip()
+                for p in (loc_obj.get("city"), loc_obj.get("province"))
+                if p and str(p).strip()
+            )
+        wt = str(j.get("workplace_type") or "").lower()
+        if "remote" in wt and "remote" not in loc.lower():
+            loc = f"{loc} (Remote)".strip()
+        desc = " ".join(
+            filter(
+                None,
+                [
+                    strip_html(str(j.get("description") or "")),
+                    strip_html(str(j.get("skills_knowledge_expertise") or "")),
+                    strip_html(str(j.get("key_responsibilities") or "")),
+                ],
+            )
+        )
+        results.append(
+            {
+                "raw_id": str(j.get("id") or ""),
+                "title": str(j.get("title") or "").strip(),
+                "location": loc,
+                "apply_url": str(j.get("url") or "").strip(),
+                "jd_text": desc,
+                "employment_type": str(j.get("employment_type_text") or j.get("employment_type") or ""),
+                "posted_at": j.get("published_at") or j.get("created_at"),
+            }
+        )
+    return results
+
+
+_PHENOM_DDO_RE = re.compile(
+    r"phApp\.ddo\s*=\s*(\{.*?\});\s*(?:phApp|window|</script)", re.S
+)
+
+
+def fetch_phenom(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Phenom People career site reader using inline phApp.ddo JSON (zero CSRF/POST)."""
+    host = (company.get("host") or company.get("slug") or "").strip().rstrip("/")
+    search_path = (company.get("search_path") or "/in/en/search-results").strip()
+    if not host:
+        return []
+
+    base_path = search_path.split("?", 1)[0]
+    query_part = search_path.split("?", 1)[1] if "?" in search_path else ""
+    job_prefix = base_path.rsplit("/search-results", 1)[0] or "/global/en"
+    max_jobs = int(company.get("max_jobs") or 80)
+
+    results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    offset = 0
+    while offset < max_jobs:
+        if offset > 0:
+            time.sleep(0.3)
+        qs = f"{query_part}&from={offset}&s=1" if query_part else f"from={offset}&s=1"
+        url = f"https://{host}{base_path}?{qs}"
+        page_html = http_text(url, timeout=14)
+        m = _PHENOM_DDO_RE.search(page_html)
+        if not m:
+            break
+        try:
+            ddo = json.loads(m.group(1))
+        except Exception:
+            break
+        el = ddo.get("eagerLoadRefineSearch") or {}
+        jobs = (el.get("data") or {}).get("jobs") or []
+        total_hits = int(el.get("totalHits") or 0)
+        if not jobs:
+            break
+
+        new_on_page = 0
+        for j in jobs:
+            if not isinstance(j, dict):
+                continue
+            jid = str(j.get("jobId") or j.get("reqId") or j.get("jobSeqNo") or "").strip()
+            if not jid or jid in seen_ids:
+                continue
+            seen_ids.add(jid)
+            new_on_page += 1
+            title = str(j.get("title") or "").strip()
+            if not title:
+                continue
+            loc = str(j.get("location") or j.get("cityStateCountry") or "").strip()
+            if not loc:
+                loc = ", ".join(
+                    str(p).strip()
+                    for p in (j.get("city"), j.get("state"), j.get("country"))
+                    if p and str(p).strip()
+                )
+            slug_t = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-")
+            apply_url = str(j.get("applyUrl") or "").strip()
+            if not apply_url:
+                apply_url = f"https://{host}{job_prefix}/job/{urllib.parse.quote(jid)}/{urllib.parse.quote(slug_t)}"
+            desc = " ".join(
+                filter(
+                    None,
+                    [
+                        str(j.get("category") or "").strip(),
+                        str(j.get("department") or "").strip(),
+                        strip_html(str(j.get("descriptionTeaser") or "")),
+                        str(j.get("experience") or "").strip(),
+                        str(j.get("experienceLevel") or "").strip(),
+                    ],
+                )
+            )
+            results.append(
+                {
+                    "raw_id": jid,
+                    "title": title,
+                    "location": loc,
+                    "apply_url": apply_url,
+                    "jd_text": desc,
+                    "employment_type": str(j.get("type") or ""),
+                    "posted_at": j.get("postedDate") or j.get("dateCreated"),
+                }
+            )
+        offset += len(jobs)
+        if new_on_page == 0 or len(jobs) < 10 or (total_hits and offset >= total_hits):
+            break
+    return results
+
+
+def fetch_rippling(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Rippling ATS public v2 API (api.rippling.com) with Gate 1 & Gate 2 pre-filtered details."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    details_fetched = 0
+
+    for page in range(0, 3):
+        if page > 0:
+            time.sleep(0.25)
+        url = f"https://api.rippling.com/platform/api/ats/v2/board/{slug}/jobs?page={page}&pageSize=100&country=IN"
+        _, data = http_json(url, retry_429=False)
+        items = (data or {}).get("items") or [] if isinstance(data, dict) else []
+        total_pages = int((data or {}).get("totalPages") or 1) if isinstance(data, dict) else 1
+        if not items and page == 0:
+            # Fallback without country filter if tenant doesn't support country=IN
+            url = f"https://api.rippling.com/platform/api/ats/v2/board/{slug}/jobs?page=0&pageSize=100"
+            _, data = http_json(url, retry_429=False)
+            items = (data or {}).get("items") or [] if isinstance(data, dict) else []
+            total_pages = int((data or {}).get("totalPages") or 1) if isinstance(data, dict) else 1
+        if not items:
+            break
+
+        for j in items:
+            if not isinstance(j, dict):
+                continue
+            jid = str(j.get("id") or "").strip()
+            if not jid or jid in seen_ids:
+                continue
+            seen_ids.add(jid)
+            title = str(j.get("name") or "").strip()
+            apply_url = str(j.get("url") or f"https://ats.rippling.com/{slug}/jobs/{jid}").strip()
+            locs = j.get("locations") or []
+            loc_parts: list[str] = []
+            for lo in locs:
+                if isinstance(lo, dict):
+                    lbl = str(lo.get("name") or "").strip()
+                    wt = str(lo.get("workplaceType") or "").upper()
+                    if wt == "REMOTE" and "remote" not in lbl.lower():
+                        lbl = f"{lbl} (Remote)".strip()
+                    if lbl and lbl not in loc_parts:
+                        loc_parts.append(lbl)
+            loc = "; ".join(loc_parts) or "India"
+            dept_obj = j.get("department") if isinstance(j.get("department"), dict) else {}
+            dept = str(dept_obj.get("displayName") or dept_obj.get("name") or "").strip()
+            jd_text = dept
+            emp_type = ""
+            posted_raw = None
+
+            if (
+                is_india_location(loc)
+                and passes_title_experience_filter(title)
+                and not is_senior_url(apply_url)
+                and details_fetched < 30
+            ):
+                try:
+                    details_fetched += 1
+                    time.sleep(0.15)
+                    _, det = http_json(
+                        f"https://api.rippling.com/platform/api/ats/v2/board/{slug}/jobs/{jid}",
+                        retry_429=False,
+                    )
+                    if isinstance(det, dict):
+                        desc_obj = det.get("description")
+                        if isinstance(desc_obj, dict):
+                            role_html = str(desc_obj.get("role") or "")
+                            comp_html = str(desc_obj.get("company") or "")
+                            desc = strip_html(f"{role_html} {comp_html}")
+                        else:
+                            desc = strip_html(str(desc_obj or ""))
+                        if desc:
+                            jd_text = f"{dept} {desc}".strip()
+                        et_obj = det.get("employmentType")
+                        if isinstance(et_obj, dict):
+                            emp_type = str(et_obj.get("id") or et_obj.get("label") or "")
+                        elif et_obj:
+                            emp_type = str(et_obj)
+                        posted_raw = det.get("createdOn")
+                        if det.get("url"):
+                            apply_url = str(det["url"]).strip()
+                except Exception:
+                    pass
+
+            results.append(
+                {
+                    "raw_id": jid,
+                    "title": title,
+                    "location": loc,
+                    "apply_url": apply_url,
+                    "jd_text": jd_text,
+                    "employment_type": emp_type,
+                    "posted_at": posted_raw,
+                }
+            )
+        if page + 1 >= total_pages:
+            break
+    return results
+
+
 FETCHERS = {
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
@@ -1663,6 +2185,14 @@ FETCHERS = {
     "zoho_recruit": fetch_zoho_recruit,
     "freshteam": fetch_freshteam,
     "successfactors": fetch_successfactors,
+    "workable": fetch_workable,
+    "recruitee": fetch_recruitee,
+    "bamboohr": fetch_bamboohr,
+    "breezy": fetch_breezy,
+    "teamtailor": fetch_teamtailor,
+    "pinpoint": fetch_pinpoint,
+    "phenom": fetch_phenom,
+    "rippling": fetch_rippling,
 }
 
 
@@ -2321,6 +2851,109 @@ def fetch_hiring_cafe_jobs(run_ts: str, audit: dict[str, int] | None = None) -> 
     return matched, raw_count
 
 
+def fetch_amazon_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
+    """Amazon Jobs Direct public JSON feed for India student/intern + recent roles."""
+    matched: list[dict[str, Any]] = []
+    raw_count = 0
+    seen_ids: set[str] = set()
+    now_dt = datetime.now(timezone.utc)
+    passes = [
+        ("studentprograms", "category_type=studentprograms", 100),
+        ("recent", "sort=recent", 150),
+    ]
+    for label, extra_qs, max_offset in passes:
+        for offset in range(0, max_offset, 50):
+            if offset > 0:
+                time.sleep(0.35)
+            url = (
+                f"https://www.amazon.jobs/en/search.json"
+                f"?normalized_country_code[]=IND&{extra_qs}&result_limit=50&offset={offset}"
+            )
+            try:
+                data = api_json(url, timeout=15)
+                rows = (data or {}).get("jobs") or [] if isinstance(data, dict) else []
+                if not rows:
+                    break
+                for j in rows:
+                    if not isinstance(j, dict):
+                        continue
+                    jid = str(j.get("id_icims") or j.get("id") or "")
+                    if not jid or jid in seen_ids:
+                        continue
+                    seen_ids.add(jid)
+                    raw_count += 1
+
+                    title = str(j.get("title") or "").strip()
+                    job_path = str(j.get("job_path") or "").strip()
+                    if not title or not job_path:
+                        continue
+                    apply_url = job_path if job_path.startswith("http") else f"https://www.amazon.jobs{job_path}"
+                    loc = str(j.get("normalized_location") or j.get("location") or "India").strip()
+                    if not is_india_location(loc):
+                        continue
+                    if audit is not None:
+                        audit["total_fetched"] = audit.get("total_fetched", 0) + 1
+
+                    posted_at = parse_posted_date(j.get("posted_date") or j.get("updated_time"), run_ts)
+                    if is_stale_date(posted_at, now_dt):
+                        if audit is not None:
+                            audit["rejected_stale_30d"] = audit.get("rejected_stale_30d", 0) + 1
+                        continue
+
+                    jd_text = " ".join(
+                        filter(
+                            None,
+                            [
+                                strip_html(str(j.get("description") or "")),
+                                strip_html(str(j.get("basic_qualifications") or "")),
+                                strip_html(str(j.get("preferred_qualifications") or "")),
+                            ],
+                        )
+                    )
+                    emp_type = "Internship" if label == "studentprograms" and "intern" in title.lower() else str(j.get("job_schedule_type") or "")
+                    passes_exp, exp_tag, fresher_signal, reject_reason = evaluate_job_eligibility(
+                        title, jd_text, emp_type, apply_url
+                    )
+                    if not passes_exp:
+                        if audit is not None:
+                            key = f"rejected_{reject_reason}"
+                            audit[key] = audit.get(key, 0) + 1
+                        continue
+
+                    role_type = classify_role_type(title, emp_type)
+                    track = classify_track(title, jd_text)
+                    matched.append(
+                        {
+                            "id": f"amazon_jobs_amazon_{jid}",
+                            "company": "Amazon",
+                            "ats": "amazon_jobs",
+                            "source": "Amazon Jobs",
+                            "title": title,
+                            "role_type": role_type,
+                            "track": track,
+                            "industry": "E-Commerce & Consumer",
+                            "skills": extract_skills(title, jd_text),
+                            "jd_snippet": make_jd_snippet(jd_text),
+                            "experience_level": exp_tag,
+                            "fresher_signal": fresher_signal,
+                            "location": loc,
+                            "work_mode": detect_work_mode(loc, title, jd_text),
+                            "apply_url": apply_url,
+                            "posted_at": posted_at,
+                            "first_seen_at": run_ts,
+                            "last_seen_at": run_ts,
+                            "is_active": True,
+                        }
+                    )
+                if len(rows) < 50:
+                    break
+            except Exception as exc:
+                print(f"[WARN] Amazon Jobs API failed ({label} offset={offset}): {exc}")
+                break
+    print(f"Amazon Jobs fetched {raw_count}, matched {len(matched)} India early-career/internship roles.")
+    return matched, raw_count
+
+
 def fetch_free_remote_feeds(
     run_ts: str,
     audit: dict[str, int] | None = None,
@@ -2332,6 +2965,7 @@ def fetch_free_remote_feeds(
         ("MeetFrank", fetch_meetfrank_jobs),
         ("Unstop", fetch_unstop_jobs),
         ("Hiring.cafe", fetch_hiring_cafe_jobs),
+        ("Amazon Jobs", fetch_amazon_jobs),
     ]
     for label, fn in active_sources:
         items, raw_cnt = fn(run_ts, audit)
@@ -2627,8 +3261,8 @@ def main() -> None:
             job["first_seen_at"] = existing_by_id[jid].get("first_seen_at", run_ts)
         fresh_jobs.append(job)
 
-    non_workday = [c for c in companies if c.get("ats") != "workday"]
-    workday_comps = [c for c in companies if c.get("ats") == "workday"]
+    non_workday = [c for c in companies if c.get("ats") not in ("workday", "workable")]
+    workday_comps = [c for c in companies if c.get("ats") in ("workday", "workable")]
 
     def _process_future_result(comp: dict[str, Any], res: tuple[bool, list[dict[str, Any]], str]) -> None:
         nonlocal succeeded, failed
