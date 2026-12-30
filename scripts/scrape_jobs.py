@@ -41,6 +41,11 @@ ARCHIVED_OUT = PUBLIC_DATA_DIR / "archived_jobs.json"
 META_OUT = PUBLIC_DATA_DIR / "scrape_meta.json"
 WATCHLIST_OUT = PUBLIC_DATA_DIR / "manual_watchlist.json"
 GROQ_CACHE_FILE = DATA_DIR / "groq_cache.json"
+WORKDAY_JD_CACHE_FILE = DATA_DIR / "workday_jd_cache.json"
+WORKDAY_CACHE_TTL_DAYS = 30
+WORKDAY_MAX_UNCACHED_DETAILS = 60
+_WORKDAY_CACHE_LOCK = threading.Lock()
+_WORKDAY_JD_CACHE: dict[str, dict[str, Any]] = {}
 
 ARCHIVE_RETENTION_DAYS = 90
 SUSPECT_DEAD_404_STREAK = 5
@@ -134,10 +139,29 @@ NON_INDIA_NCR_RE = re.compile(
 
 NON_INDIA_REMOTE_TITLE_RE = re.compile(
     r"(?:"
-    r"\bus[\s-]+remote\b|\bremote[\s-]+us\b|\bus[\s-]+only\b|\busa[\s-]+only\b|"
-    r"\bu\.s\.[\s-]+only\b|\bnorth\s+america\s+only\b|\bemea\s+only\b|"
-    r"\blatam\s+only\b|\beurope\s+only\b|\buk\s+only\b|\bcanada\s+only\b|"
-    r"\bamericas\s+only\b|\beu\s+only\b|\bus\s+citizens?\s+only\b"
+    r"\bus[\s-]+remote\b|\bremote[\s-]+us\b|\bremote\s*\(us\)|\bus[\s-]+only\b|\busa[\s-]+only\b|"
+    r"\bu\.s\.[\s-]+only\b|\bnorth\s+america(?:\s+only)?\b|\bremote[\s-]+emea\b|\bemea\s+only\b|"
+    r"\bremote[\s-]+europe\b|\beurope\s+only\b|\bremote[\s-]+uk\b|\buk\s+only\b|"
+    r"\blatam\b|\bcanada\s+only\b|\bamericas\s+only\b|\beu\s+only\b|\bus\s+citizens?\s+only\b"
+    r")",
+    re.IGNORECASE,
+)
+
+GLOBAL_APAC_REMOTE_RE = re.compile(
+    r"(?:"
+    r"\bremote\s*\(\s*global\s*\)|\bremote\s*[,/\-–]\s*global\b|\bglobal\s+remote\b|"
+    r"\bworldwide\b|\banywhere\b|"
+    r"\bremote\s*[,/\-–]\s*apac\b|\bremote\s*\(\s*apac\s*\)|\bapac\s*\(\s*remote\s*\)|"
+    r"\bindia\s*/\s*apac\b"
+    r")",
+    re.IGNORECASE,
+)
+
+LOCKED_NON_INDIA_REMOTE_RE = re.compile(
+    r"(?:"
+    r"\bremote\s*[-–/]\s*(?:us|usa|uk|emea|europe|eu|latam|canada|north\s+america)\b|"
+    r"\bremote\s*\(\s*(?:us|usa|uk|emea|europe|eu|latam|canada|north\s+america)\s*\)|"
+    r"\b(?:us|usa|uk|emea|europe|eu|latam|canada|north\s+america)\s+only\b"
     r")",
     re.IGNORECASE,
 )
@@ -168,6 +192,8 @@ SENIOR_URL_RE = re.compile(
 REMOTE_FEED_SOURCES = {
     "startupjobs",
     "meetfrank",
+    "unstop",
+    "hiring_cafe",
 }
 
 REMOVED_SOURCES = {
@@ -405,7 +431,9 @@ SENIOR_TITLE_RE = re.compile(
 ALLOWED_MANAGER_RE = re.compile(
     r"\b("
     r"associate\s+product\s+manager|assistant\s+manager|junior\s+product\s+manager|"
-    r"management\s+trainee|campus|graduate|get"
+    r"management\s+trainee|graduate\s+engineer\s+trainee|graduate\s+trainee|"
+    r"business\s+analyst|operations\s+associate|analyst\s*-|"
+    r"campus|graduate|get"
     r")\b",
     re.IGNORECASE,
 )
@@ -452,7 +480,8 @@ EDUCATION_DURATION_RE = re.compile(
 )
 
 ENTRY_ROLE_FALLBACK_RE = re.compile(
-    r"\b(analyst|associate|software\s+engineer|developer|data\s+engineer|operations|coordinator|executive|get|apm)\b",
+    r"\b(analyst|associate|specialist|software\s+engineer|developer|data\s+engineer|"
+    r"operations|coordinator|executive|trainee|intern|fresher|graduate|get|apm)\b",
     re.IGNORECASE,
 )
 
@@ -682,7 +711,8 @@ def http_json(
         headers.setdefault("Content-Type", "application/json")
 
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    attempts = 3 if retry_429 else 1
+    backoff_schedule = (2.0, 5.0, 10.0)
+    attempts = (len(backoff_schedule) + 1) if retry_429 else 1
     for attempt in range(attempts):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS, context=SSL_CONTEXT) as resp:
@@ -690,16 +720,55 @@ def http_json(
                 raw = resp.read().decode("utf-8", errors="replace")
                 return status, json.loads(raw) if raw.strip() else None
         except urllib.error.HTTPError as exc:
-            if exc.code == 429 and retry_429 and attempt < attempts - 1:
-                time.sleep(2.0 * (attempt + 1) + 0.5)
+            if exc.code in (429, 503) and retry_429 and attempt < len(backoff_schedule):
+                delay = backoff_schedule[attempt] + random.uniform(0.25, 0.9)
+                time.sleep(delay)
                 continue
             raise
         except (TimeoutError, urllib.error.URLError):
             if retry_429 and attempt < 1:
-                time.sleep(1.0)
+                time.sleep(1.0 + random.uniform(0.2, 0.6))
                 continue
             raise
     return 0, None
+
+
+def load_workday_jd_cache() -> dict[str, dict[str, Any]]:
+    """Load persistent Workday JD cache and prune entries older than WORKDAY_CACHE_TTL_DAYS."""
+    if not WORKDAY_JD_CACHE_FILE.exists():
+        return {}
+    try:
+        raw = json.loads(WORKDAY_JD_CACHE_FILE.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return {}
+        now_dt = datetime.now(timezone.utc)
+        cutoff_secs = WORKDAY_CACHE_TTL_DAYS * 86400
+        pruned: dict[str, dict[str, Any]] = {}
+        for key, val in raw.items():
+            if not isinstance(val, dict):
+                continue
+            ts = val.get("cached_at") or ""
+            try:
+                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                if (now_dt - dt).total_seconds() <= cutoff_secs:
+                    pruned[key] = val
+            except Exception:
+                continue
+        return pruned
+    except Exception:
+        return {}
+
+
+def save_workday_jd_cache(cache: dict[str, dict[str, Any]]) -> None:
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = WORKDAY_JD_CACHE_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cache, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(WORKDAY_JD_CACHE_FILE)
+    except Exception as exc:
+        print(f"[WARN] Failed to save workday_jd_cache.json: {exc}")
 
 
 def is_india_location(location: str) -> bool:
@@ -717,6 +786,9 @@ def is_india_location(location: str) -> bool:
     if INDIA_WORD_RE.search(loc):
         return True
     if re.search(r"\bncr\b", loc) and not NON_INDIA_NCR_RE.search(loc):
+        return True
+    # Allow explicit global/APAC remote roles on direct ATS boards (reject region-locked US/EMEA/UK/LATAM)
+    if GLOBAL_APAC_REMOTE_RE.search(loc) and not LOCKED_NON_INDIA_REMOTE_RE.search(loc):
         return True
     return False
 
@@ -1068,10 +1140,14 @@ def fetch_smartrecruiters(
     slug = company["slug"]
     comp_slug = slugify(company["name"])
     results = []
-    for offset in range(0, 100, 100):
+    offset = 0
+    while offset < 500:
         url = f"https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100&offset={offset}"
         _, data = http_json(url)
         content = data.get("content", []) if isinstance(data, dict) else []
+        total_found = int(data.get("totalFound") or 0) if isinstance(data, dict) else 0
+        if not content:
+            break
         for j in content:
             loc_obj = j.get("location") or {}
             country_code = (loc_obj.get("country") or "").strip().lower()
@@ -1127,7 +1203,8 @@ def fetch_smartrecruiters(
                     "posted_at": j.get("releasedDate"),
                 }
             )
-        if len(content) < 100:
+        offset += 100
+        if len(content) < 100 or (total_found and offset >= min(total_found, 500)):
             break
     return results
 
@@ -1176,7 +1253,7 @@ def fetch_workday(
                 break
         return added
 
-    india_hits = _collect_workday_pages("India", 100)
+    india_hits = _collect_workday_pages("India", 200)
     # City-indexed Workday fallback when searchText="India" yields very few postings
     if india_hits < 5:
         _collect_workday_pages("", 40)
@@ -1194,41 +1271,67 @@ def fetch_workday(
         posted_raw = j.get("postedOn")
         emp_type = ""
 
-        # Fetch Workday detail JSON for India + non-senior title candidates (capped at 30 per tenant)
+        # Fetch Workday detail JSON for India + non-senior title candidates
+        # (read persistent 30-day cache first; cap uncached calls at WORKDAY_MAX_UNCACHED_DETAILS)
         if (
             ext_path
             and is_india_location(loc)
             and passes_title_experience_filter(title)
             and not is_senior_url(apply_url)
         ):
-            stable_id = f"workday_{comp_slug}_{raw_id}"
-            cached = (existing_by_id or {}).get(stable_id)
-            cached_snip = (cached or {}).get("jd_snippet") or ""
-            if len(cached_snip) >= 80:
-                jd_text = f"{bullets} {cached_snip}".strip()
-            elif details_fetched < 20:
-                try:
-                    details_fetched += 1
-                    time.sleep(0.15)
-                    detail_url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}{ext_path}"
-                    _, detail = http_json(detail_url, retry_429=False)
-                    info = (detail or {}).get("jobPostingInfo") or {}
-                    desc = strip_html(info.get("jobDescription") or "")
-                    if desc:
-                        jd_text = desc
-                    if info.get("externalUrl"):
-                        apply_url = info["externalUrl"]
-                    if info.get("timeType"):
-                        emp_type = str(info["timeType"])
-                    add_locs = info.get("additionalLocations") or []
-                    if isinstance(add_locs, list) and add_locs:
-                        extra = ", ".join(str(x) for x in add_locs if x and str(x).lower() not in loc.lower())
-                        if extra:
-                            loc = f"{loc}, {extra}".strip(", ")
-                    if not posted_raw:
-                        posted_raw = info.get("postedOn") or info.get("startDate")
-                except Exception:
-                    pass
+            cache_key = ext_path or apply_url
+            with _WORKDAY_CACHE_LOCK:
+                wd_cached = _WORKDAY_JD_CACHE.get(cache_key)
+            if wd_cached and len(wd_cached.get("jd_snippet") or "") >= 80:
+                jd_text = f"{bullets} {wd_cached['jd_snippet']}".strip()
+                if not emp_type and wd_cached.get("emp_type"):
+                    emp_type = str(wd_cached["emp_type"])
+                if not posted_raw and wd_cached.get("posted_at"):
+                    posted_raw = wd_cached["posted_at"]
+            else:
+                stable_id = f"workday_{comp_slug}_{raw_id}"
+                cached = (existing_by_id or {}).get(stable_id)
+                cached_snip = (cached or {}).get("jd_snippet") or ""
+                if len(cached_snip) >= 80:
+                    jd_text = f"{bullets} {cached_snip}".strip()
+                    with _WORKDAY_CACHE_LOCK:
+                        _WORKDAY_JD_CACHE[cache_key] = {
+                            "jd_snippet": cached_snip[:420],
+                            "emp_type": emp_type,
+                            "posted_at": posted_raw,
+                            "cached_at": now_iso(),
+                        }
+                elif details_fetched < WORKDAY_MAX_UNCACHED_DETAILS:
+                    try:
+                        details_fetched += 1
+                        time.sleep(random.uniform(0.35, 0.55))
+                        detail_url = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{board}{ext_path}"
+                        _, detail = http_json(detail_url, retry_429=True)
+                        info = (detail or {}).get("jobPostingInfo") or {}
+                        desc = strip_html(info.get("jobDescription") or "")
+                        if desc:
+                            jd_text = desc
+                        if info.get("externalUrl"):
+                            apply_url = info["externalUrl"]
+                        if info.get("timeType"):
+                            emp_type = str(info["timeType"])
+                        add_locs = info.get("additionalLocations") or []
+                        if isinstance(add_locs, list) and add_locs:
+                            extra = ", ".join(str(x) for x in add_locs if x and str(x).lower() not in loc.lower())
+                            if extra:
+                                loc = f"{loc}, {extra}".strip(", ")
+                        if not posted_raw:
+                            posted_raw = info.get("postedOn") or info.get("startDate")
+                        if desc:
+                            with _WORKDAY_CACHE_LOCK:
+                                _WORKDAY_JD_CACHE[cache_key] = {
+                                    "jd_snippet": make_jd_snippet(desc, 420),
+                                    "emp_type": emp_type,
+                                    "posted_at": posted_raw,
+                                    "cached_at": now_iso(),
+                                }
+                    except Exception:
+                        pass
 
         results.append(
             {
@@ -1339,6 +1442,215 @@ def fetch_eightfold(
     return results
 
 
+def fetch_oracle_hcm(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Oracle Cloud HCM Candidate Experience REST API (paginated up to offset 100)."""
+    host = (company.get("host") or "").strip()
+    site = (company.get("site") or "CX_1").strip()
+    if not host:
+        return []
+    results: list[dict[str, Any]] = []
+    for offset in range(0, 100, 25):
+        if offset > 0:
+            time.sleep(0.25)
+        finder = f"findReqs;siteNumber={site},facetsList=LOCATIONS,limit=25,offset={offset},keyword=India"
+        url = (
+            f"https://{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
+            f"?onlyData=true&expand=requisitionList.secondaryLocations&finder={urllib.parse.quote(finder)}"
+        )
+        _, data = http_json(url, retry_429=False)
+        items = (data or {}).get("items") or []
+        reqs = (items[0].get("requisitionList") or []) if items and isinstance(items[0], dict) else []
+        if not reqs:
+            break
+        for j in reqs:
+            jid = str(j.get("Id") or "")
+            if not jid:
+                continue
+            loc = (j.get("PrimaryLocation") or "").strip() or "India"
+            desc = " ".join(
+                filter(
+                    None,
+                    [
+                        strip_html(str(j.get("ShortDescriptionStr") or "")),
+                        strip_html(str(j.get("ExternalDescriptionStr") or "")),
+                        strip_html(str(j.get("ExternalResponsibilitiesStr") or "")),
+                        strip_html(str(j.get("ExternalQualificationsStr") or "")),
+                    ],
+                )
+            )
+            results.append(
+                {
+                    "raw_id": jid,
+                    "title": str(j.get("Title") or "").strip(),
+                    "location": loc,
+                    "apply_url": f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/job/{jid}",
+                    "jd_text": desc,
+                    "employment_type": str(j.get("WorkplaceType") or ""),
+                    "posted_at": j.get("PostedDate"),
+                }
+            )
+        if len(reqs) < 25:
+            break
+    return results
+
+
+def fetch_keka(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Keka Hire public careers API (single HTTP call using verified company_id UUID)."""
+    slug = (company.get("slug") or "").strip()
+    cid = (company.get("company_id") or "").strip()
+    if not slug or not cid:
+        return []
+    url = f"https://{slug}.keka.com/careers/api/embedjobs/default/active/{cid}"
+    _, data = http_json(url, retry_429=False)
+    items = data if isinstance(data, list) else []
+    results: list[dict[str, Any]] = []
+    for j in items:
+        if not isinstance(j, dict):
+            continue
+        jid = str(j.get("id") or "")
+        locs = j.get("jobLocations") or []
+        if isinstance(locs, list) and locs:
+            loc_parts = []
+            for lo in locs:
+                if isinstance(lo, dict):
+                    p = ", ".join(filter(None, [lo.get("city"), lo.get("state"), lo.get("countryName")]))
+                    if p:
+                        loc_parts.append(p)
+                elif lo:
+                    loc_parts.append(str(lo))
+            loc = "; ".join(loc_parts) or "India"
+        else:
+            # Default blank locations on verified India-HQ Keka boards to "India"
+            loc = str(j.get("location") or "").strip() or "India"
+        results.append(
+            {
+                "raw_id": jid,
+                "title": str(j.get("title") or "").strip(),
+                "location": loc,
+                "apply_url": f"https://{slug}.keka.com/careers/jobdetails/{jid}",
+                "jd_text": strip_html(str(j.get("description") or "")),
+                "employment_type": str(j.get("jobType") or ""),
+                "posted_at": j.get("publishedOn") or j.get("createdOn"),
+            }
+        )
+    return results
+
+
+def fetch_zoho_recruit(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Zoho Recruit public career portal parser (extracts embedded job JSON/links)."""
+    host = (company.get("slug") or "").strip().rstrip("/")
+    if not host:
+        return []
+    raw_html = http_text(f"https://{host}/jobs/Careers", timeout=12)
+    results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    # Zoho embeds JSON arrays with Posting_Title / Job_Opening_Name + Job_Opening_ID / id
+    for m in re.finditer(
+        r'"(?:Job_Opening_ID|id)"\s*:\s*"(\d{6,})"[^{}]{0,600}?"(?:Posting_Title|Job_Opening_Name)"\s*:\s*"([^"]{3,120})"',
+        raw_html,
+    ):
+        jid, title = m.group(1), html.unescape(m.group(2)).strip()
+        if jid in seen_ids:
+            continue
+        seen_ids.add(jid)
+        results.append(
+            {
+                "raw_id": jid,
+                "title": title,
+                "location": "India",
+                "apply_url": f"https://{host}/jobs/Careers/{jid}",
+                "jd_text": title,
+                "employment_type": "",
+                "posted_at": None,
+            }
+        )
+    if not results:
+        for m in re.finditer(
+            r'href="(/jobs/Careers/(\d{6,})[^"]*)"[^>]*>\s*([^<]{3,120})\s*<',
+            raw_html,
+        ):
+            path, jid, title = m.group(1), m.group(2), html.unescape(m.group(3)).strip()
+            if jid in seen_ids:
+                continue
+            seen_ids.add(jid)
+            results.append(
+                {
+                    "raw_id": jid,
+                    "title": title,
+                    "location": "India",
+                    "apply_url": f"https://{host}{path}",
+                    "jd_text": title,
+                    "employment_type": "",
+                    "posted_at": None,
+                }
+            )
+    return results
+
+
+def fetch_freshteam(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """Freshteam public /jobs HTML parser (India-HQ default location='India')."""
+    slug = (company.get("slug") or "").strip()
+    if not slug:
+        return []
+    raw_html = http_text(f"https://{slug}.freshteam.com/jobs", timeout=12)
+    results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for m in re.finditer(
+        r'href="(?:https?://' + re.escape(slug) + r'\.freshteam\.com)?(/jobs/([A-Za-z0-9_-]+)/([^"?#]+))"',
+        raw_html,
+    ):
+        path, jid, slug_title = m.group(1), m.group(2), m.group(3)
+        if jid in seen_ids or jid in ("search", "new"):
+            continue
+        seen_ids.add(jid)
+        title = urllib.parse.unquote(slug_title).replace("-", " ").replace("_", " ").strip().title()
+        results.append(
+            {
+                "raw_id": jid,
+                "title": title,
+                "location": "India",
+                "apply_url": f"https://{slug}.freshteam.com{path}",
+                "jd_text": title,
+                "employment_type": "",
+                "posted_at": None,
+            }
+        )
+    return results
+
+
+def fetch_successfactors(company: dict[str, Any]) -> list[dict[str, Any]]:
+    """SAP SuccessFactors RMK HTML /search/ parser."""
+    base_url = (company.get("slug") or "").strip().rstrip("/")
+    if not base_url:
+        return []
+    raw_html = http_text(f"{base_url}/search/?q=&locationsearch=India", timeout=12)
+    results: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for m in re.finditer(
+        r'<a[^>]*class="jobTitle-link"[^>]*href="([^"]+)"[^>]*>([^<]+)</a>',
+        raw_html,
+        re.I,
+    ):
+        href, title = m.group(1).strip(), html.unescape(m.group(2)).strip()
+        if href in seen:
+            continue
+        seen.add(href)
+        full_url = href if href.startswith("http") else f"{base_url}{href}"
+        jid = full_url.rstrip("/").split("/")[-1] or slugify(title)
+        results.append(
+            {
+                "raw_id": jid,
+                "title": title,
+                "location": "India",
+                "apply_url": full_url,
+                "jd_text": title,
+                "employment_type": "",
+                "posted_at": None,
+            }
+        )
+    return results
+
+
 FETCHERS = {
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
@@ -1346,6 +1658,11 @@ FETCHERS = {
     "smartrecruiters": fetch_smartrecruiters,
     "workday": fetch_workday,
     "eightfold": fetch_eightfold,
+    "oracle_hcm": fetch_oracle_hcm,
+    "keka": fetch_keka,
+    "zoho_recruit": fetch_zoho_recruit,
+    "freshteam": fetch_freshteam,
+    "successfactors": fetch_successfactors,
 }
 
 
@@ -1717,10 +2034,12 @@ def fetch_startup_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tupl
     if api_key:
         headers = {"Authorization": f"Bearer {api_key}"}
         queries = [
-            "https://api.startup.jobs/v1/jobs?country=IN",
-            "https://api.startup.jobs/v1/jobs?workplace_type=remote",
-            "https://api.startup.jobs/v1/jobs?q=intern",
-            "https://api.startup.jobs/v1/jobs?q=analyst",
+            "https://api.startup.jobs/v1/jobs?country=IN&page=1",
+            "https://api.startup.jobs/v1/jobs?country=IN&page=2",
+            "https://api.startup.jobs/v1/jobs?country=IN&q=intern",
+            "https://api.startup.jobs/v1/jobs?country=IN&q=entry",
+            "https://api.startup.jobs/v1/jobs?workplace_type=remote&q=intern",
+            "https://api.startup.jobs/v1/jobs?q=analyst&country=IN",
         ]
         for idx, url in enumerate(queries):
             if idx > 0:
@@ -1863,6 +2182,145 @@ def fetch_meetfrank_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tu
     return matched, raw_count
 
 
+UNSTOP_SPAM_RE = re.compile(
+    r"\b(hackathon|quiz|case\s+competition|treasure\s+hunt|workshop|webinar|"
+    r"campus\s+ambassador|brand\s+ambassador|ideathon|datathon|debate|contest)\b",
+    re.I,
+)
+
+
+def fetch_unstop_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
+    """Unstop public search API for open Indian internships and fresher/campus jobs."""
+    matched: list[dict[str, Any]] = []
+    raw_count = 0
+    seen: set[str] = set()
+    for opp in ("internships", "jobs"):
+        for page in (1, 2, 3):
+            url = (
+                f"https://unstop.com/api/public/opportunity/search-result"
+                f"?opportunity={opp}&oppstatus=open&page={page}&per_page=20"
+            )
+            try:
+                if page > 1:
+                    time.sleep(0.35)
+                data = api_json(url, timeout=12)
+                rows = ((data or {}).get("data") or {}).get("data") or []
+                if not rows:
+                    break
+                for item in rows:
+                    if not isinstance(item, dict):
+                        continue
+                    raw_id = str(item.get("id") or "")
+                    public_url = str(item.get("public_url") or "")
+                    link = public_url if public_url.startswith("http") else (f"https://unstop.com/{public_url.lstrip('/')}" if public_url else "")
+                    if not link or link in seen:
+                        continue
+                    seen.add(link)
+                    raw_count += 1
+                    title = str(item.get("title") or "").strip()
+                    if not title or UNSTOP_SPAM_RE.search(title):
+                        continue
+                    org = item.get("organisation") or {}
+                    company = str((org.get("name") if isinstance(org, dict) else org) or "Unstop Employer").strip()
+                    locs = item.get("jobDetail", {}).get("locations") if isinstance(item.get("jobDetail"), dict) else None
+                    loc = ", ".join(str(x) for x in locs if x) if isinstance(locs, list) and locs else "India"
+                    desc = strip_html(str(item.get("details") or item.get("seo_details", {}).get("description") or title))
+                    emp_type = "Internship" if opp == "internships" else "Full-Time"
+                    job = normalize_remote_feed_job(
+                        "unstop",
+                        raw_id or slugify(title),
+                        company,
+                        title,
+                        loc,
+                        link,
+                        desc,
+                        str(item.get("start_date") or item.get("updated_at") or ""),
+                        run_ts,
+                        audit,
+                        emp_type,
+                        "Unstop",
+                    )
+                    if job:
+                        matched.append(job)
+            except Exception as exc:
+                print(f"[WARN] Unstop API failed ({opp} p{page}): {exc}")
+                break
+    print(f"Unstop fetched {raw_count}, matched {len(matched)} India early-career/internship roles.")
+    return matched, raw_count
+
+
+def fetch_hiring_cafe_jobs(run_ts: str, audit: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], int]:
+    """Hiring.cafe public search via curl_cffi (gracefully skipped if unavailable or blocked)."""
+    try:
+        from curl_cffi import requests as cffi_requests
+    except ImportError:
+        print("Hiring.cafe skipped (curl_cffi not installed locally; runs automatically in CI via requirements.txt).")
+        return [], 0
+
+    matched: list[dict[str, Any]] = []
+    raw_count = 0
+    seen: set[str] = set()
+    try:
+        for page in range(0, 3):
+            payload = {
+                "size": 50,
+                "page": page,
+                "searchState": {
+                    "locations": [{"formatted_address": "India", "types": ["country"], "address_components": [{"long_name": "India", "short_name": "IN", "types": ["country"]}]}],
+                    "seniorityLevel": ["No Prior Experience Required", "Entry Level"],
+                },
+            }
+            resp = cffi_requests.post(
+                "https://hiring.cafe/api/search-jobs",
+                json=payload,
+                impersonate="chrome",
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                print(f"[WARN] Hiring.cafe HTTP {resp.status_code} on page {page}; stopping gracefully.")
+                break
+            results = (resp.json() or {}).get("results") or []
+            if not results:
+                break
+            for item in results:
+                if not isinstance(item, dict):
+                    continue
+                jinfo = item.get("job_information") or {}
+                vinfo = item.get("v5_processed_job_data") or {}
+                apply_url = str(item.get("apply_url") or jinfo.get("apply_url") or "").strip()
+                if not apply_url or apply_url in seen:
+                    continue
+                seen.add(apply_url)
+                raw_count += 1
+                title = str(jinfo.get("title") or vinfo.get("core_job_title") or "").strip()
+                company = str(vinfo.get("company_name") or item.get("company_name") or "Employer").strip()
+                loc = str(vinfo.get("formatted_workplace_location") or "India").strip()
+                desc = strip_html(str(jinfo.get("description") or ""))
+                emp_type = str(vinfo.get("commitment") or "")
+                job = normalize_remote_feed_job(
+                    "hiring_cafe",
+                    str(item.get("id") or slugify(title)),
+                    company,
+                    title,
+                    loc,
+                    apply_url,
+                    desc,
+                    str(vinfo.get("estimated_publish_date") or ""),
+                    run_ts,
+                    audit,
+                    emp_type,
+                    "Hiring.cafe",
+                )
+                if job:
+                    matched.append(job)
+            if len(results) < 50:
+                break
+    except Exception as exc:
+        print(f"[WARN] Hiring.cafe fetch failed (graceful skip): {exc}")
+    print(f"Hiring.cafe fetched {raw_count}, matched {len(matched)} India early-career roles.")
+    return matched, raw_count
+
+
 def fetch_free_remote_feeds(
     run_ts: str,
     audit: dict[str, int] | None = None,
@@ -1872,6 +2330,8 @@ def fetch_free_remote_feeds(
     active_sources = [
         ("Startup Jobs", fetch_startup_jobs),
         ("MeetFrank", fetch_meetfrank_jobs),
+        ("Unstop", fetch_unstop_jobs),
+        ("Hiring.cafe", fetch_hiring_cafe_jobs),
     ]
     for label, fn in active_sources:
         items, raw_cnt = fn(run_ts, audit)
@@ -2075,6 +2535,10 @@ def prune_archived_jobs(jobs: list[dict[str, Any]], now_dt: datetime) -> list[di
 
 def main() -> None:
     PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    global _WORKDAY_JD_CACHE
+    _WORKDAY_JD_CACHE = load_workday_jd_cache()
+    if _WORKDAY_JD_CACHE:
+        print(f"Loaded {len(_WORKDAY_JD_CACHE)} cached Workday JDs (TTL {WORKDAY_CACHE_TTL_DAYS}d).")
 
     companies: list[dict[str, Any]] = json.loads(COMPANIES_FILE.read_text(encoding="utf-8"))
     existing_jobs: list[dict[str, Any]] = []
@@ -2320,6 +2784,14 @@ def main() -> None:
 
     JOBS_OUT.write_text(json.dumps(fresh_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     ARCHIVED_OUT.write_text(json.dumps(archived_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    save_workday_jd_cache(_WORKDAY_JD_CACHE)
+
+    if WATCHLIST_SRC.exists():
+        shutil.copy2(WATCHLIST_SRC, WATCHLIST_OUT)
+    try:
+        wl_count = len(json.loads(WATCHLIST_OUT.read_text(encoding="utf-8"))) if WATCHLIST_OUT.exists() else 0
+    except Exception:
+        wl_count = 0
 
     meta = {
         "last_run_at": run_ts,
@@ -2327,6 +2799,7 @@ def main() -> None:
         "companies_failed": failed,
         "total_active_jobs": len(fresh_jobs),
         "total_archived_jobs": len(archived_jobs),
+        "watchlist_count": wl_count,
         "last_alerted_at": prev_meta.get("last_alerted_at") or "",
         "company_health": company_health,
     }
@@ -2335,9 +2808,6 @@ def main() -> None:
     jobs_kb = JOBS_OUT.stat().st_size / 1024.0
     arch_kb = ARCHIVED_OUT.stat().st_size / 1024.0
     dead_count = sum(1 for v in company_health.values() if v.get("suspect_dead"))
-
-    if WATCHLIST_SRC.exists():
-        shutil.copy2(WATCHLIST_SRC, WATCHLIST_OUT)
 
     # Audit & breakdown
     track_counts: dict[str, int] = {}

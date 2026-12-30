@@ -7,13 +7,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-ats-scrape
+  group: daily-scrape
   cancel-in-progress: false
 
 jobs:
   scrape-jobs:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -38,6 +38,28 @@ jobs:
           STARTUP_JOBS_API_KEY: ${{ secrets.STARTUP_JOBS_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python scripts/scrape_jobs.py
+
+      - name: Verify scraped jobs.json integrity
+        run: |
+          python -c "
+          import json, pathlib, sys
+          jobs_p = pathlib.Path('public/data/jobs.json')
+          meta_p = pathlib.Path('public/data/scrape_meta.json')
+          if not jobs_p.exists():
+              sys.exit('Missing public/data/jobs.json')
+          if not meta_p.exists():
+              sys.exit('Missing public/data/scrape_meta.json')
+          jobs = json.loads(jobs_p.read_text(encoding='utf-8'))
+          meta = json.loads(meta_p.read_text(encoding='utf-8'))
+          if not isinstance(jobs, list):
+              sys.exit(f'Expected jobs.json list, got {type(jobs).__name__}')
+          if not isinstance(meta, dict):
+              sys.exit(f'Expected scrape_meta.json dict, got {type(meta).__name__}')
+          active = sum(1 for j in jobs if isinstance(j, dict) and j.get('is_active', True))
+          if active <= 0:
+              sys.exit('Sanity check failed: 0 active jobs in public/data/jobs.json')
+          print(f'Validated {active} active jobs in public/data/jobs.json')
+          "
 
       - name: Send Instant Job Alerts
         env:
@@ -64,14 +86,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/jobs.json public/data/archived_jobs.json public/data/scrape_meta.json public/data/manual_watchlist.json
-          if [ -f data/groq_cache.json ]; then
-            git add data/groq_cache.json
-          fi
-          if git diff --staged --quiet; then
+          git add public/data/
+          [ -f data/groq_cache.json ] && git add data/groq_cache.json
+          [ -f data/workday_jd_cache.json ] && git add data/workday_jd_cache.json
+          if git diff --cached --quiet; then
             echo "No job data changes to commit."
           else
             git commit -m "chore(data): update scraped India jobs"
-            git pull --rebase --autostash origin main
+            git pull --rebase origin main
             git push
           fi
