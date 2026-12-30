@@ -79,12 +79,27 @@ export function clearGroqKey() {
   }
 }
 
+const skillRegexCache = new Map();
+
+function getSkillRegex(skill) {
+  const norm = (skill || '').trim().toLowerCase();
+  if (!norm) return null;
+  let cached = skillRegexCache.get(norm);
+  if (!cached) {
+    const escaped = escapeRegExp(norm);
+    cached = new RegExp(`(^|[^a-zA-Z0-9])${escaped}($|[^a-zA-Z0-9])`, 'i');
+    if (skillRegexCache.size > 200) {
+      skillRegexCache.clear();
+    }
+    skillRegexCache.set(norm, cached);
+  }
+  return cached;
+}
+
 function skillMatchesText(skill, text) {
   if (!skill || !text) return false;
-  const escaped = escapeRegExp(skill.trim());
-  if (!escaped) return false;
-  const re = new RegExp(`(^|[^a-zA-Z0-9])${escaped}($|[^a-zA-Z0-9])`, 'i');
-  return re.test(text);
+  const re = getSkillRegex(skill);
+  return re ? re.test(text) : false;
 }
 
 /**

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { X, ExternalLink, MapPin, Calendar, Briefcase, Layers, AlertCircle, Link2, Check, Sparkles, KeyRound, Trash2 } from 'lucide-react';
+import Dialog from './ui/Dialog';
 import { JOB_STATUSES } from '../services/storage';
 import { formatShortDate } from '../utils/time';
 import { formatPostedDate } from '../utils/formatPostedDate';
@@ -22,15 +23,7 @@ export default function JobDetailDrawer({
   onStatusChange,
   onNotesChange,
 }) {
-  useEffect(() => {
-    if (!job) return undefined;
-    function onKeyDown(e) {
-      if (e.key === 'Escape') onClose();
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [job, onClose]);
-
+  const closeBtnRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [groqKeyInput, setGroqKeyInput] = useState(() => getGroqKey());
   const [groqSavedKey, setGroqSavedKey] = useState(() => getGroqKey());
@@ -94,23 +87,30 @@ export default function JobDetailDrawer({
   const skillMatch = job ? matchJobSkills(job, userSkills) : { matched: [], missing: [], total: 0, scorePct: 0 };
 
   return (
-    <AnimatePresence>
+    <Dialog
+      isOpen={Boolean(job)}
+      onClose={onClose}
+      labelledBy="drawer-job-title"
+      initialFocusRef={closeBtnRef}
+      modal={true}
+      containerClassName="fixed inset-0 z-50 flex justify-end"
+      backdrop={
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.18 }}
+          onClick={onClose}
+          className="fixed inset-0 bg-slate-950/45 backdrop-blur-sm"
+        />
+      }
+      className="relative z-10 h-full w-full max-w-lg"
+    >
       {job && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-slate-950/45 backdrop-blur-sm"
-          />
-
           <motion.aside
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="glass-panel relative z-10 flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-white/20 p-6 shadow-2xl"
+            transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.8 }}
+            className="glass-panel flex h-full w-full flex-col overflow-y-auto border-l border-white/20 p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -124,17 +124,21 @@ export default function JobDetailDrawer({
                       </span>
                     )}
                   </p>
-                  <h2 className="mt-0.5 font-display text-lg font-bold text-slate-900 dark:text-white">
+                  <h2
+                    id="drawer-job-title"
+                    className="mt-0.5 font-display text-lg font-bold text-slate-900 dark:text-white"
+                  >
                     {job.title}
                   </h2>
                 </div>
               </div>
 
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Close detail drawer"
-                className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-900/5 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                className="cursor-pointer rounded-xl p-2 text-slate-400 hover:bg-slate-900/5 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
@@ -401,8 +405,7 @@ export default function JobDetailDrawer({
               Job ID: <span className="font-mono">{job.id}</span>
             </div>
           </motion.aside>
-        </div>
       )}
-    </AnimatePresence>
+    </Dialog>
   );
 }

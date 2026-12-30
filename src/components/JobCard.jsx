@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { memo, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, MapPin, Calendar, StickyNote, AlertCircle, Check, Link2, Bookmark } from 'lucide-react';
 import { JOB_STATUSES } from '../services/storage';
@@ -61,10 +61,12 @@ const STATUS_COLORS = {
     'border-slate-900/10 bg-slate-900/5 text-slate-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-500',
 };
 
-export default function JobCard({
+export default memo(function JobCard({
   job,
   tracker,
   index = 0,
+  density = 'comfort',
+  isTriageActive = false,
   userSkills = [],
   onApplyClick,
   onStatusChange,
@@ -88,7 +90,7 @@ export default function JobCard({
     !(isInternship && job.fresher_signal === 'Internship');
   const signalStyle = FRESHER_SIGNAL_STYLES[job.fresher_signal];
   const postedInfo = formatPostedDate(job.posted_at);
-  const skillMatch = matchJobSkills(job, userSkills);
+  const skillMatch = useMemo(() => matchJobSkills(job, userSkills), [job, userSkills]);
 
   function handleCopyLink() {
     if (navigator.clipboard && job.apply_url) {
@@ -125,21 +127,111 @@ export default function JobCard({
     }
   }
 
+  if (density === 'compact') {
+    const shortLoc = (job.location || '').split(',')[0].trim() || 'India';
+    const compactAge = postedInfo
+      ? postedInfo.label.replace(/^Posted\s+/i, '')
+      : '';
+
+    return (
+      <article
+        className={`glass-panel group relative flex flex-col gap-1.5 rounded-xl px-3 py-2 sm:flex-row sm:items-center sm:gap-3 ${
+          status === 'Ignored' ? 'opacity-55' : ''
+        } ${!job.is_active ? 'ring-1 ring-amber-500/35' : ''} ${
+          isTriageActive ? 'ring-2 ring-indigo-500/80 dark:ring-indigo-400/80' : ''
+        }`}
+        data-testid={`job-card-${job.id}`}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="w-24 shrink-0 truncate text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            {job.company}
+          </span>
+          <button
+            type="button"
+            onClick={() => onOpenDetail && onOpenDetail(job)}
+            className="min-w-0 flex-1 cursor-pointer truncate rounded text-left font-display text-xs font-semibold text-slate-900 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 sm:text-[13px] dark:text-white dark:hover:text-indigo-300"
+          >
+            {job.title}
+          </button>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+          <div className="flex items-center gap-1.5 text-[11px]">
+            {isInternship && (
+              <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-200">
+                Intern
+              </span>
+            )}
+            <span className="max-w-[100px] truncate text-slate-500 dark:text-slate-400">
+              {shortLoc}
+            </span>
+            {userSkills.length > 0 && skillMatch.total > 0 && skillMatch.matched.length > 0 && (
+              <span
+                className={`rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+                  skillMatch.scorePct >= 60
+                    ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200'
+                    : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-200'
+                }`}
+              >
+                {skillMatch.matched.length}/{skillMatch.total}
+              </span>
+            )}
+            {compactAge && (
+              <span
+                title={postedInfo.fullDate}
+                className="w-12 text-right font-mono text-[10px] text-slate-500 tabular-nums dark:text-slate-400"
+              >
+                {compactAge}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleToggleBookmark}
+              aria-label={isSaved ? 'Remove Bookmark' : 'Bookmark Job'}
+              className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border active:scale-[0.96] ${
+                isSaved
+                  ? 'border-blue-500/35 bg-blue-500/15 text-blue-600 dark:text-blue-300'
+                  : 'glass-input text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Bookmark className={`h-3 w-3 ${isSaved ? 'fill-current' : ''}`} strokeWidth={1.75} />
+            </button>
+            <a
+              href={job.apply_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onApplyClick(job)}
+              aria-label={`Apply to ${job.title} at ${job.company}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white active:scale-[0.96] dark:bg-white dark:text-slate-950"
+            >
+              <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+            </a>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 14, scale: 0.988 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       whileHover={{ y: -2 }}
       transition={{
-        duration: 0.34,
-        delay: Math.min(index * 0.022, 0.22),
-        ease: [0.22, 1, 0.36, 1],
+        duration: 0.32,
+        delay: Math.min(index * 0.02, 0.2),
+        ease: [0.23, 1, 0.32, 1],
       }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={`glass-panel group relative overflow-hidden rounded-2xl p-4 sm:p-5 will-change-transform ${
         status === 'Ignored' ? 'opacity-60' : ''
-      } ${!job.is_active ? 'ring-1 ring-amber-500/35' : ''}`}
+      } ${!job.is_active ? 'ring-1 ring-amber-500/35' : ''} ${
+        isTriageActive ? 'ring-2 ring-indigo-500/80 dark:ring-indigo-400/80' : ''
+      }`}
       data-testid={`job-card-${job.id}`}
     >
       {/* Subtle radial mouse-tracking spotlight sheen */}
@@ -380,4 +472,4 @@ export default function JobCard({
       )}
     </motion.article>
   );
-}
+});
