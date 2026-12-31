@@ -2806,5 +2806,354 @@
       "Stakeholder Management"
     ],
     "checked_at": "2026-12-30T13:00:34Z"
+  },
+  "ashby_bolna_f7cc2d1d-5fae-494e-9c5f-06404f82f43b": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "backend",
+      "APIs",
+      "production",
+      "debugging",
+      "AI coding tools",
+      "product engineering"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_pramaana-labs_07e93dce-ec07-4ce8-b4b1-e166f3b9c2bc": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "verification",
+      "formal representations",
+      "symbolic modeling",
+      "Lean 4",
+      "reasoning"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_supabase_f035bda1-b5d3-4c5b-8736-b9c335fe1c3b": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "deployment",
+      "operational infrastructure",
+      "Postgres",
+      "distributed systems",
+      "database",
+      "DevOps",
+      "monitoring"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_supabase_b75ba81e-54cc-4393-a575-bc41776b0113": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Spark",
+      "backend",
+      "database",
+      "Auth",
+      "storage",
+      "Edge Functions",
+      "Realtime",
+      "Vector Search"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_supabase_26f7817d-ca92-4094-a2b5-f22e07a218c4": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Developer Relations",
+      "marketing",
+      "community",
+      "documentation",
+      "outreach",
+      "developer experience",
+      "communication"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_supabase_8999613e-cbca-4a00-9516-09681a46749e": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Billing",
+      "Customer Support",
+      "EMEA",
+      "Cross-functional Collaboration",
+      "Workflow Improvement"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_supabase_62ad3b86-3a18-435a-ab29-dc62b77154e5": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Security",
+      "Product Security",
+      "Engineering",
+      "Postgres",
+      "Backend Development"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_supabase_d0d03493-8266-4cbc-ae78-cef4195e171d": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Software Engineering",
+      "Pipelines",
+      "Backend Development",
+      "Postgres"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "ashby_supabase_58bdebab-b544-41df-8c25-de6c7ba60723": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Observability",
+      "Logging",
+      "Backend Development",
+      "Postgres"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "breezy_alphanumeric-systems_cbd73a7db13201": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Pharmacovigilance",
+      "Quality Assurance",
+      "Compliance",
+      "QMS",
+      "Remote Work"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "breezy_anovia_57b9453c76b2": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "Data Engineering",
+      "Telecommunications",
+      "Workflow",
+      "Knowledge Processes",
+      "Technical Support",
+      "Helpdesk",
+      "Multilingual Support"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "breezy_anovia_536592703b98": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "DEX",
+      "Nexthink",
+      "Support Engineer",
+      "Telecommunications",
+      "Workflow",
+      "Knowledge Processes",
+      "Technical Support",
+      "Helpdesk",
+      "Multilingual Support"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "breezy_anovia_8b36e2d33902": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Help Desk",
+      "Technical Support",
+      "Telecommunications",
+      "Workflow",
+      "Knowledge Processes",
+      "Multilingual Support"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "breezy_ishir_1dc9a39b5883": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Accounts Receivable",
+      "AR",
+      "Invoicing",
+      "Revenue Recognition",
+      "Payment Follow-ups",
+      "Bank Reconciliations",
+      "Customer Communication",
+      "Accounting Principles",
+      "Analytical Skills"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "breezy_ishir_9f79c91039d4": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Prompt Engineering",
+      "LLM",
+      "Application Development",
+      "Prompt Design",
+      "Context Management",
+      "Integration",
+      "Product Workflows",
+      "Frontend",
+      "API"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_frost-sullivan_562": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales order review",
+      "invoicing",
+      "ERP systems",
+      "accounting operations",
+      "financial reporting",
+      "accounts receivables"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_frost-sullivan_565": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "end-to-end B2B sales",
+      "subscription-based sales",
+      "consultative selling",
+      "new client acquisition",
+      "hunter-focused",
+      "customer engagement"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_frost-sullivan_567": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "end-to-end B2B sales",
+      "subscription-based sales",
+      "consultative selling",
+      "new client acquisition",
+      "hunter-focused",
+      "customer engagement"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_frost-sullivan_569": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "end-to-end B2B sales",
+      "subscription-based sales",
+      "consultative selling",
+      "new client acquisition",
+      "hunter-focused",
+      "customer engagement",
+      "French speaking"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_frost-sullivan_570": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "end-to-end B2B sales",
+      "subscription-based sales",
+      "consultative selling",
+      "new client acquisition",
+      "hunter-focused",
+      "customer engagement"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_frost-sullivan_571": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "B2B sales",
+      "subscription sales",
+      "consultative selling",
+      "client acquisition",
+      "hunter sales"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_frost-sullivan_574": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "B2B sales",
+      "subscription sales",
+      "consultative selling",
+      "client acquisition",
+      "hunter sales"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_infrrd_238": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "data extraction",
+      "unstructured documents",
+      "invoices",
+      "contracts",
+      "engineering drawings",
+      "handwritten notes",
+      "end-to-end workflows",
+      "automation",
+      "accuracy",
+      "business operations",
+      "business development"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_infrrd_239": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "product marketing",
+      "positioning",
+      "messaging",
+      "launches",
+      "marketing",
+      "product",
+      "customer insight",
+      "industry solutions",
+      "cross-functional collaboration",
+      "verticals"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
+  },
+  "bamboohr_jord_421": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "mechanical engineering",
+      "design",
+      "build",
+      "install",
+      "service",
+      "mechanical machinery",
+      "components",
+      "tools",
+      "engineering problems",
+      "design calculations",
+      "drawings",
+      "reports",
+      "liaison"
+    ],
+    "checked_at": "2026-12-31T03:00:27Z"
   }
 }
