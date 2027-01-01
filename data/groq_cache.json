@@ -3839,5 +3839,282 @@
       "Feature Verification"
     ],
     "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_karya_5472414008": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "language technology",
+      "design",
+      "research",
+      "social impact",
+      "data",
+      "modeling",
+      "evaluation"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_instawork_4734632006": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "HR operations",
+      "background verification",
+      "robotics",
+      "AI",
+      "labor marketplace"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_konovo_5471523008": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "healthcare intelligence",
+      "patient voice",
+      "research",
+      "technology",
+      "data analytics",
+      "panel management"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8401798": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "accounting",
+      "data analytics",
+      "finance",
+      "banking",
+      "financial analysis",
+      "consulting"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8242597": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "ML",
+      "data analytics",
+      "engineering",
+      "consulting",
+      "finance",
+      "energy"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8411118": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Data Analytics",
+      "Consulting",
+      "Banking",
+      "Energy"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8398484": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "SQL",
+      "Python",
+      "Production Support",
+      "Cloud"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8416840": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Credit Risk",
+      "Stress Testing",
+      "Business Analysis"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8345849": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Regulatory Reporting",
+      "Business Analysis"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8401799": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "KYC",
+      "Business Analysis"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8497530": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Business Analysis",
+      "Stakeholder Management",
+      "Data Analysis",
+      "Risk Management"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8374644": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Stress Testing",
+      "Market Risk",
+      "Credit Risk",
+      "Business Analysis"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8401599": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "CRE Analysis",
+      "Risk Analysis",
+      "Business Analysis"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8432528": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Java",
+      "Full Stack",
+      "React",
+      "Node.js",
+      "Spring",
+      "REST",
+      "Microservices"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8494074": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Java",
+      "Full Stack",
+      "Spring",
+      "Hibernate",
+      "REST",
+      "Angular"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8348747": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Business Consulting",
+      "Ledger"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8280326": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Testing",
+      "Liquidity"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8345837": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Business Analysis",
+      "Regulatory Reporting"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8401483": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Software Testing",
+      "QA Processes",
+      "Test Automation",
+      "Defect Management",
+      "Functional Testing",
+      "Regression Testing"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8420056": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Quality Engineering",
+      "Automated QA",
+      "UI Testing",
+      "API Testing",
+      "Integration Testing",
+      "Playwright",
+      "Cypress",
+      "Pytest",
+      "Python"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8395777": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8410956": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Reporting",
+      "Analytics",
+      "Data Analysis"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8445986": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Sustainability",
+      "Finance",
+      "Transition"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8441668": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Sustainable Finance",
+      "Transition",
+      "Consulting"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_capco_8484378": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Technical",
+      "Analysis"
+    ],
+    "checked_at": "2027-01-01T13:00:25Z"
   }
 }
