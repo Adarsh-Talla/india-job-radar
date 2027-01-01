@@ -3514,5 +3514,330 @@
       "Accounting"
     ],
     "checked_at": "2026-12-31T13:00:44Z"
+  },
+  "breezy_uvation_6589cdc7fffa": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "email marketing",
+      "Klaviyo",
+      "B2B",
+      "copywriting",
+      "audience segmentation",
+      "automation",
+      "testing",
+      "performance analysis",
+      "email strategy"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_addepar1_8972723002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "data onboarding",
+      "alternatives data",
+      "portfolio data",
+      "AI platform",
+      "data integration",
+      "data management"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_addepar1_8968283002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "client support",
+      "data",
+      "AI platform",
+      "portfolio data",
+      "client workflows",
+      "support"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_addepar1_8968287002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "technical support",
+      "AI platform",
+      "data",
+      "portfolio",
+      "client workflows"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "bamboohr_ofti_91": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "marketing technology",
+      "product analytics",
+      "data-driven digital experiences",
+      "implementation",
+      "integration",
+      "reliability",
+      "governance",
+      "MarTech ecosystem",
+      "fintech",
+      "mobile-first"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "bamboohr_ofti_93": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Application Security",
+      "DevSecOps",
+      "Secure Platforms",
+      "Vulnerability Identification",
+      "Security Implementation"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_alphasense-india_8988028002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Compliance",
+      "Security Questionnaires",
+      "Client Assurance",
+      "Market Intelligence",
+      "AI",
+      "Data Analysis"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_alphasense-india_8507198002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Cloud Support",
+      "Customer Success",
+      "AI",
+      "Data",
+      "Troubleshooting",
+      "Support"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_alphasense-india_8929592002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Compliance",
+      "AI Governance",
+      "Policy",
+      "Risk",
+      "Data"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "breezy_univers_7b3ce8c98dc901": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Powergrid",
+      "Energy Utilities",
+      "AI Management",
+      "Industrial Intelligence",
+      "Monitoring",
+      "Delivery"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_cclfg_4524884009": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Data Analytics",
+      "Digital Transformation",
+      "Analytics Platform Development",
+      "Analytics Delivery Lifecycle"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_cloudsek_6264006004": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Threat Research",
+      "AI",
+      "Cybersecurity",
+      "Digital Threat Identification"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_conviva_8245201003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Support",
+      "Experience Analytics",
+      "AI",
+      "Streaming Analytics",
+      "Real-time Analytics",
+      "Stateful Analytics"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_box_8357305": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Internship",
+    "clean_skills": [],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_connectwise_4765411005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Billing",
+      "Finance Operations",
+      "Partner Management",
+      "Sales Automation",
+      "Service Delivery Automation",
+      "Remote Technology Management"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_connectwise_4751439005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "software engineering",
+      "product reliability",
+      "automation",
+      "remote control",
+      "service delivery"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_connectwise_4758635005": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "technical support",
+      "product support",
+      "service delivery",
+      "remote control"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_enterpret_8194486003": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "revenue operations",
+      "systems",
+      "data",
+      "customer feedback",
+      "knowledge graph",
+      "AI"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_enterpret_8215306003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "growth engineering",
+      "outbound marketing",
+      "sales",
+      "AI",
+      "customer feedback"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_cohere-health_8223241003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "accounting",
+      "bookkeeping",
+      "invoice processing",
+      "financial records",
+      "data entry"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_cohere-health_8232385003": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Machine Learning",
+      "Data Science",
+      "AI",
+      "Model Development",
+      "Model Evaluation",
+      "Model Deployment",
+      "Clinical Document Understanding",
+      "Information Extraction"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_cohere-health_8218335003": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Payroll Processing",
+      "Benefits",
+      "Compliance",
+      "Statutory Compliance",
+      "Employee Support",
+      "HR Operations",
+      "Finance",
+      "IT",
+      "Payroll Governance",
+      "Automation"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_gersonlehrmangroup_8237657003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Client Service",
+      "Insight Network",
+      "Client Solutions",
+      "Business Analysis",
+      "APAC",
+      "Mumbai"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_highradius_8046987003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Product Training",
+      "Cloud Software",
+      "CFO",
+      "Order-to-Cash",
+      "Treasury",
+      "Record-to-Report",
+      "Consulting",
+      "Training Delivery"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
+  },
+  "greenhouse_graphcore_8973784002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Verification",
+      "AI Processors",
+      "RTL",
+      "Testbench",
+      "Stimulus",
+      "Checkers",
+      "Assertions",
+      "Coverage",
+      "Debugging",
+      "Feature Verification"
+    ],
+    "checked_at": "2027-01-01T03:00:26Z"
   }
 }
