@@ -4116,5 +4116,356 @@
       "Analysis"
     ],
     "checked_at": "2027-01-01T13:00:25Z"
+  },
+  "greenhouse_gersonlehrmangroup_8219145003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "client service",
+      "insight network",
+      "performance-driven",
+      "team-oriented"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_modulrfinance_8995007002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "organization",
+      "communication",
+      "scheduling",
+      "administrative support",
+      "multitasking",
+      "confidentiality",
+      "time management"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_modulrfinance_8966737002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "IT support",
+      "security",
+      "troubleshooting",
+      "embedded payments",
+      "experimentation",
+      "innovation"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_capco_8312238": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "business analysis",
+      "risk management",
+      "consulting",
+      "third-party risk",
+      "technology",
+      "functional analysis"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_rzr_4531836009": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "analytics",
+      "operations",
+      "programmatic media",
+      "mobile growth",
+      "AI-native advertising",
+      "performance marketing",
+      "campaign management",
+      "CTV"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_rzr_4518535009": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Analytics",
+      "Operations",
+      "Machine Learning",
+      "Programmatic Media",
+      "Full-Funnel Mobile Growth",
+      "Performance Marketing",
+      "AI-native Advertising Platform",
+      "Campaign Management",
+      "Data Analysis",
+      "Mobile Growth",
+      "Advertising Technology"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_point72_8996505002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Application Support",
+      "Risk Technology",
+      "IT Infrastructure",
+      "Engineering",
+      "Open-Source Solutions",
+      "Modern Cloud Architectures",
+      "Sophisticated Technologies",
+      "Infrastructure Management",
+      "Cloud Computing",
+      "DevOps",
+      "Automation"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_point72_9003412002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Software Engineering",
+      "Access Management",
+      "Identity Management",
+      "IT Infrastructure",
+      "Open-Source Solutions",
+      "Cloud Architectures",
+      "Security",
+      "Identity and Access Management",
+      "Authentication",
+      "Authorization",
+      "DevOps",
+      "Cloud Security"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_point72_8932971002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "System Engineering",
+      "Endpoint Engineering",
+      "Windows Desktop",
+      "SCCM",
+      "Intune",
+      "IT Infrastructure",
+      "Enterprise Agile Methodology",
+      "End User Experience",
+      "Enterprise Mobility",
+      "Desktop Management",
+      "Cloud Management",
+      "Automation"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_sonicwall_8429688": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Test Associate",
+      "Quality Assurance",
+      "Networking",
+      "Cybersecurity",
+      "Network Security",
+      "Endpoint Security",
+      "Security Service Edge",
+      "Threat Response",
+      "Automation",
+      "Real-Time Threat Intelligence",
+      "Security Operations",
+      "Network Testing",
+      "Security Testing"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_tide_8216874003": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Product Security",
+      "Engineering",
+      "Security"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_tide_7712994003": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Salesforce",
+      "Administration",
+      "CRM"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_vml-enterprise-solutions_8923141002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "SFCC",
+      "Backend Development",
+      "JavaScript",
+      "Node.js"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "greenhouse_vml-enterprise-solutions_8923137002": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "SFCC",
+      "Frontend Development",
+      "JavaScript",
+      "React",
+      "CSS"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_awiros_16659": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Fullstack",
+      "AI",
+      "Computer Vision",
+      "API",
+      "Containerization"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_gdtc_150730": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Data",
+      "AI",
+      "Cloud",
+      "Enterprise Platforms",
+      "Engineering"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_gdtc_150681": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "GIS",
+      "QA",
+      "Esri ArcGIS",
+      "Geospatial Data Validation",
+      "Enterprise Application Testing"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_ginesys-one_170736": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Sales Development",
+      "Business Development",
+      "Inbound Calls",
+      "Outbound Calls",
+      "Lead Qualification",
+      "Revenue Generation"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_ginesys-one_170735": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "CRM",
+      "Data",
+      "Events",
+      "B2B Marketing Operations",
+      "Sales Operations",
+      "Marketing Data",
+      "Sales Cloud",
+      "Hygiene Checks",
+      "Workflow Changes",
+      "Testing",
+      "Reports",
+      "Dashboards"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_ginesys-one_170732": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Content Creation",
+      "Website",
+      "Email",
+      "WhatsApp",
+      "Social Media",
+      "Engagement",
+      "Clicks",
+      "Leads",
+      "Conversions",
+      "Data Analysis"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_prismforce_172462": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Frontend",
+      "JavaScript",
+      "React",
+      "CSS",
+      "HTML"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_prismforce_169092": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "HR",
+      "Talent Management",
+      "Recruitment",
+      "Employee Relations",
+      "HRIS",
+      "Communication"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_trinity-touch_175563": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Production Operations",
+      "Quality Assurance",
+      "Process Improvement",
+      "Lean Manufacturing",
+      "PPM",
+      "Process Compliance"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_trinity-touch_173610": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Sales",
+      "Business Development",
+      "Customer Support",
+      "Automotive",
+      "OEM",
+      "Sales Support"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "keka_trinity-touch_77520": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Procurement",
+      "Purchase Order",
+      "Supplier Management",
+      "Materials Management",
+      "Operations"
+    ],
+    "checked_at": "2027-01-02T03:00:25Z"
   }
 }
