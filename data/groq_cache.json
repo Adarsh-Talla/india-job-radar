@@ -4467,5 +4467,311 @@
       "Operations"
     ],
     "checked_at": "2027-01-02T03:00:25Z"
+  },
+  "lever_dozee_22e85900-b594-4969-accb-9df346b40b71": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Success",
+      "Operations",
+      "Remote Patient Monitoring",
+      "Healthcare"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_dozee_7354dbf0-2047-4718-ad21-e81ec553f468": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Success",
+      "Operations",
+      "Remote Patient Monitoring",
+      "Healthcare"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_dozee_782174ea-c2cc-46ac-8bfd-dd062af69bd2": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Success",
+      "Operations",
+      "Remote Patient Monitoring",
+      "Healthcare"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_dozee_f13c2794-e08e-481c-96b4-a517df768428": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Success",
+      "Operations",
+      "Remote Patient Monitoring",
+      "Healthcare"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_dozee_f9887683-4475-42e8-9a53-3f7bd4413442": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Customer Success",
+      "Operations",
+      "Remote Patient Monitoring",
+      "Healthcare"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_praxis-global-alliance_134955": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "HR",
+      "strategy",
+      "execution"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_praxis-global-alliance_134100": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Admin",
+      "Growth"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_fampay_d092c2d9-334c-454d-a11e-131369b9446e": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "GRC",
+      "Legal",
+      "Compliance",
+      "Analyst"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_fampay_a7e3ad38-e09a-4d2a-8b6f-83d74a6c122c": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "People Operations",
+      "Associate"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_saarthee_1540": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Salesforce",
+      "Administrator"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_dnb_12345146-a35e-48fd-9382-6f24260f6d4e": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "econometric modeling",
+      "time series forecasting",
+      "predictive analytics",
+      "large dataset handling",
+      "statistical modeling",
+      "economic trend analysis",
+      "business insight generation"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_vidushi-infotech_147821": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "French language proficiency",
+      "translation",
+      "content development",
+      "project coordination",
+      "project management"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_vidushi-infotech_146824": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "QA",
+      "manual testing",
+      "test case writing",
+      "test scenarios",
+      "regression testing",
+      "smoke testing",
+      "sanity testing",
+      "cross-browser testing",
+      "responsive testing",
+      "automation testing",
+      "Playwright",
+      "Cypress",
+      "Selenium",
+      "JavaScript",
+      "TypeScript",
+      "API testing"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_ion_fcb95884-d626-4786-9a17-affb6fc5f544": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "reporting",
+      "content writing",
+      "analysis",
+      "private credit coverage",
+      "structured finance",
+      "special situations financing",
+      "promoter lending",
+      "corporate lending",
+      "NBFC funding",
+      "stressed asset deals",
+      "institutional subscriber communication"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_sprinto_456ea4fc-3270-4dc8-8418-30b2c39f99cf": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales development",
+      "commercial sales",
+      "trust platform",
+      "compliance",
+      "audits",
+      "risk management",
+      "vendor risk",
+      "privacy",
+      "AI governance",
+      "sales pipeline",
+      "prospecting",
+      "lead generation"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_sprinto_83ef80b1-c6ef-40fa-960c-0939fbab72de": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "AI",
+      "GRC",
+      "risk management",
+      "audit",
+      "vendor oversight",
+      "continuous monitoring",
+      "compliance"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_sprinto_87917894-f1b7-4921-93aa-d28129783a63": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "full-stack",
+      "engineering",
+      "information security",
+      "compliance",
+      "automation",
+      "platform development"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_sprinto_c9624fc4-261f-40db-875a-4f5623e9f08b": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "performance marketing",
+      "analytics",
+      "data analysis",
+      "marketing strategy"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_sprinto_ac108b3b-9d20-4718-b020-7ecbee3f2036": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales",
+      "account management",
+      "SMB",
+      "US",
+      "EMEA",
+      "trust platform",
+      "compliance",
+      "risk management"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_sprinto_48e08392-303c-4334-8683-bd0bb4a4c7d9": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "sales development",
+      "lead generation",
+      "startups",
+      "US"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_teachmint_150364": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Field Service",
+      "Hardware Maintenance",
+      "AI",
+      "Education Technology"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_teachmint_150125": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Training",
+      "English",
+      "Hindi",
+      "Regional Languages"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_teachmint_136812": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Pre Sales",
+      "SDC",
+      "AI",
+      "Education Technology"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "keka_teachmint_84784": {
+    "eligible_0_2_yrs": true,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "HRBP",
+      "HR",
+      "Business Partner"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
+  },
+  "lever_drivetrain_c34d9b57-56ac-41e0-986c-ccdb88ea6a85": {
+    "eligible_0_2_yrs": false,
+    "role_type": "Full-Time",
+    "clean_skills": [
+      "Security Engineering",
+      "Financial Planning",
+      "Decision-Making"
+    ],
+    "checked_at": "2027-01-02T13:00:43Z"
   }
 }
